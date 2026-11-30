@@ -52,6 +52,9 @@ function weightsFor(spec, pvp, level) {
    compensa lo que cuesta activarla (poner gemas de un color que quizá no sean las mejores, o un Nightmare Tear, que cuenta
    como una gema de cada color pero es único). */
 
+const GEM_FAMILY = [[/Cardinal Ruby/i, ["red"]], [/Majestic Zircon/i, ["blue"]], [/King's Amber/i, ["yellow"]], [/Dreadstone/i, ["red", "blue"]], [/Ametrine/i, ["red", "yellow"]], [/Eye of Zul/i, ["yellow", "blue"]], [/Nightmare Tear/i, ["red", "yellow", "blue"]]];
+const gemColors = (name) => { const f = GEM_FAMILY.find(([re]) => re.test(name || "")); return f ? f[1] : []; };
+
 function gemContext(G, w, spec, gemVal) {
   const best = (list) => Math.max.apply(null, [0].concat((list || []).map(gemVal)));
   const ctx = { red: best(G.red), yellow: best(G.yellow), blue: best(G.blue), meta: 0, metaCost: 0, metaPlan: null };
@@ -494,4 +497,4 @@ function computeGear(spec, o) {
 
 /* ---------- Equipo actual del personaje ---------- */
 
-export { ENG, GEAR_ITEMS, ARMOR_KEYS, itemFactions, armorUnlock, preferredArmor, armorFactor, weightsFor, gemContext, scoreParts, isRelevant, availableLevel, poolsFor, ARMOR_PENALTY_SCALE, softArmor, SUFFIX_SLOPE, SUFFIXES, withSuffix, FRESH_CURRENCIES, FROST_CUR, raidGated, freshAccessible, evalItem, BEAM_SLOTS, jointOptimize, computeGear };
+export { ENG, GEAR_ITEMS, GEM_FAMILY, gemColors, ARMOR_KEYS, itemFactions, armorUnlock, preferredArmor, armorFactor, weightsFor, gemContext, scoreParts, isRelevant, availableLevel, poolsFor, ARMOR_PENALTY_SCALE, softArmor, SUFFIX_SLOPE, SUFFIXES, withSuffix, FRESH_CURRENCIES, FROST_CUR, raidGated, freshAccessible, evalItem, BEAM_SLOTS, jointOptimize, computeGear };
