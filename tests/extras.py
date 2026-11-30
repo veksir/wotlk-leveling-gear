@@ -92,7 +92,7 @@ def main():
         want = page.evaluate("JSON.stringify(equippedMap())")
         page2 = browser.new_page(viewport={"width": 1360, "height": 1000})
         page2.on("pageerror", lambda e: errors.append(str(e)))
-        page2.goto(link, wait_until="load"); page2.wait_for_timeout(1500)
+        page2.goto(link, wait_until="domcontentloaded"); page2.wait_for_timeout(2500)
         assert page2.evaluate("state.cls + '|' + state.spec") == "Paladin|Protection"
         assert page2.evaluate("JSON.stringify(equippedMap())") == want
         assert "#eq=" not in page2.url
@@ -258,6 +258,31 @@ def main():
         page.locator("#openRank").click(); page.wait_for_timeout(300)
         assert page.evaluate("document.getElementById('rankDetails').open")
         page.evaluate("state.gear[gearKey()] = {}; persist(); render();")
+
+        # 12. Gemas de lo que llevas puesto: la meta-gema se evalúa con tus piezas reales, no con el BiS
+        res = page.evaluate("""() => {
+          const out = { bad: [] };
+          for (const key of Object.keys(DATA.specs)) {
+            const [c, s] = key.split('|'); state.cls = c; state.spec = s; bisCache.clear();
+            const d = bisData(BIS_PHASES[4]), g = {};
+            d.rows.forEach((r) => { g[r.slot] = r.list[0].id; if (r.pair) g[r.slot.slice(0, -1) + '2'] = r.list[1].id; });
+            state.gear[gearKey()] = g;
+            const og = ownGems();
+            if (og.status && og.status !== 'ok') out.bad.push(key + ' ' + og.status);
+          }
+          state.cls = 'Paladin'; state.spec = 'Protection'; bisCache.clear();
+          const d = bisData(BIS_PHASES[4]);
+          const headRow = d.rows.find((r) => r.slot === 'head'), metaHead = headRow.list.find((e) => e.it.mt), plainHead = Object.keys(DATA.items).map((i) => ({ i, it: DATA.items[i] })).find((x) => x.it.s === 'head' && !x.it.mt && x.it.sub === 'Plate' && x.it.ilvl >= 200);
+          const oneSocket = Object.keys(DATA.items).find((i) => { const it = DATA.items[i]; return it.s === 'head' && it.mt && (it.sg || []).length === 1; });
+          out.hasOne = !!oneSocket; state.gear[gearKey()] = { head: oneSocket }; render(); out.few = ownGems().status; out.fewText = document.getElementById('gemBody').innerText;
+          state.gear[gearKey()] = { head: plainHead.i }; render(); out.nometa = ownGems().status; out.nometaRoute = document.getElementById('routeSummary').innerText;
+          state.gear[gearKey()] = {}; render(); out.empty = document.getElementById('gemBody').innerText;
+          return out;
+        }""")
+        assert not res["bad"], res["bad"][:5]
+        assert res["hasOne"] and res["few"] == "bad" and "no se puede activar" in res["fewText"], res["fewText"][:400]
+        assert res["nometa"] == "nometa" and "no tiene socket meta" in res["nometaRoute"], res["nometaRoute"]
+        assert "Indica tu equipo" in res["empty"]
         browser.close()
     assert not errors, errors
     print("extras OK")
