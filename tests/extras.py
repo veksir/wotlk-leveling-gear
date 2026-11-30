@@ -283,6 +283,39 @@ def main():
         assert res["hasOne"] and res["few"] == "bad" and "no se puede activar" in res["fewText"], res["fewText"][:400]
         assert res["nometa"] == "nometa" and "no tiene socket meta" in res["nometaRoute"], res["nometaRoute"]
         assert "Indica tu equipo" in res["empty"]
+
+        # 13. Cada socket lleva una gema que encaja con su color cuando se recomienda respetar el bonus, y el cinturón cuenta el socket de la hebilla
+        res = page.evaluate("""() => {
+          const bad = [];
+          for (const key of Object.keys(DATA.specs)) {
+            const [c, s] = key.split('|'); state.cls = c; state.spec = s; bisCache.clear();
+            const ref = ENG.refGems[key];
+            for (const idx of [0, 2, 5]) {
+              const d = bisData(BIS_TABS[idx]);
+              entriesFromRows(d).forEach((en) => {
+                const plan = gemPlan(en.it, ref, weightsFor(DATA.specs[key], false, 80), extraSocketsFor(en.key, ref));
+                if (!plan) return;
+                const n = (en.it.sg || []).length + extraSocketsFor(en.key, ref).length;
+                if (plan.gems.length !== n) bad.push(key + ' ' + en.name + ' sockets');
+                if (plan.respect) plan.cols.forEach((col, i) => { if (col !== 'prismatic' && !gemColors(plan.gems[i].name).includes(col)) bad.push(key + ' ' + en.name + ' color ' + col + ' ' + plan.gems[i].name); });
+              });
+            }
+          }
+          return bad;
+        }""")
+        assert not res, res[:6]
+        mine = {"head": "46175", "neck": "45821", "shoulder": "44312", "back": "44188", "chest": "49816", "wrist": "44341", "hands": "48633", "waist": "49853", "legs": "49794", "feet": "49795", "ring1": "43306", "ring2": "36961", "trinket1": "50235", "trinket2": "36993", "mainhand": "49783", "offhand": "37107", "ranged": "40707"}
+        res = page.evaluate("""(g) => {
+          state.cls = 'Paladin'; state.spec = 'Protection'; state.gear[gearKey()] = g; render();
+          const rows = [...document.querySelectorAll('.gem-own .gem-list li')].map((li) => li.innerText.replace(/\\n+/g, ' | '));
+          const status = ownGems().status; state.gear[gearKey()] = {}; persist(); render(); return { rows, status };
+        }""", mine)
+        by = {r.split(" | ")[0]: r for r in res["rows"]}
+        assert len(res["rows"]) == 5 and res["status"] == "ok", res
+        assert "Enduring Eye of Zul" in by["CABEZA"] and "activo" in by["CABEZA"], by["CABEZA"]
+        assert "Enduring Eye of Zul" in by["MANOS"] and "activo" in by["MANOS"], by["MANOS"]
+        assert "Titanium Links of Lore" in by["CINTURA"], by
+        assert "Solid Majestic Zircon" in by["PIERNAS"] and "activo" in by["PIERNAS"], by["PIERNAS"]
         browser.close()
     assert not errors, errors
     print("extras OK")

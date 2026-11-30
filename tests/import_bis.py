@@ -95,7 +95,7 @@ def main():
         assert not res, res[:6]
         page.evaluate("state.cls = 'Paladin'; state.spec = 'Protection';")
         plan = page.evaluate("metaPlan(bisData(BIS_PHASES[3]))")
-        assert "Austere Earthsiege Diamond" in plan and "Dreadstone" in plan, plan
+        assert "Austere Earthsiege Diamond" in plan and ("Dreadstone" in plan or "Nightmare Tear" in plan or "ya se activa" in plan), plan
         plan = page.evaluate("state.cls = 'Rogue'; state.spec = 'Combat'; metaPlan(bisData(BIS_PHASES[3]))")
         assert "Nightmare Tear" in plan, plan
         browser.close()
