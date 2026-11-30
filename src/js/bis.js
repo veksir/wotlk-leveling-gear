@@ -150,19 +150,24 @@ const gemLink = (g) => '<a class="gem-link" href="https://wotlk.evowow.com/?item
 const enchLink = (g) => (g.kind === "item" && g.id ? '<a class="gem-link" href="https://wotlk.evowow.com/?item=' + g.id + '" target="_blank" rel="noopener">' + esc(g.name) + "</a>" : '<a class="gem-link" href="https://wotlk.evowow.com/?search=' + encodeURIComponent(g.name) + '" target="_blank" rel="noopener">' + esc(g.name) + "</a>");
 
 const refFor = () => (ENG.refGems || {})[state.cls + "|" + state.spec] || null;
+// La hebilla de cinturón (encantamiento «Eternal Belt Buckle» de la guía) añade un socket prismático.
 
-function gemPlan(it, ref, w) {
-  const cols = it.sg || [];
+const extraSocketsFor = (key, ref) => (key === "waist" && ref.enchants.waist && /Belt Buckle/i.test(ref.enchants.waist.name) ? ["prismatic"] : []);
+
+function gemPlan(it, ref, w, extra) {
+  const cols = (it.sg || []).concat(extra || []);
   if (!cols.length) return null;
   const gv = (g) => Object.entries(g.st || {}).reduce((a, [k, v]) => a + v * (w[k] || 0), 0);
   const best = (list) => (list || []).reduce((m, g) => (!m || gv(g) > gv(m) ? g : m), null);
-  const any = best([].concat(ref.red, ref.yellow, ref.blue));
-  const matched = cols.map((c) => (c === "prismatic" ? any : best(ref[c]) || any));
+  const pool = [].concat(ref.red, ref.yellow, ref.blue).filter((g, i, a) => a.findIndex((h) => h.name === g.name) === i);
+  const fitting = (c) => (c === "prismatic" ? pool : pool.filter((g) => gemColors(g.name).includes(c)));
+  const any = best(pool);
+  const matched = cols.map((c) => best(fitting(c)) || any);
   const bonusVal = Object.entries(it.sb || {}).reduce((a, [k, v]) => a + v * (w[k] || 0), 0);
   const sumM = matched.reduce((a, g) => a + (g ? gv(g) : 0), 0) + bonusVal;
   const sumA = cols.length * (any ? gv(any) : 0);
   const respect = bonusVal > 0 && sumM >= sumA;
-  return { gems: respect ? matched : cols.map(() => any), respect, bonus: it.sb || {} };
+  return { gems: respect ? matched : cols.map(() => any), respect, bonus: it.sb || {}, cols };
 }
 
 const gemColorOf = (ref, g) => { const c = gemColors(g && g.name).slice().sort().join(); return { red: "red", yellow: "yellow", blue: "blue", "blue,red": "purple", "red,yellow": "orange", "blue,yellow": "green", "blue,red,yellow": "prismatic" }[c] || "prismatic"; };
@@ -204,7 +209,7 @@ function bisFx(r) {
   const ref = refFor(), e = r.list[0];
   if (!ref || !e) return "";
   const parts = [], spec = currentSpec(), w = weightsFor(spec, false, 80);
-  const plan = gemPlan(e.it, ref, w);
+  const plan = gemPlan(e.it, ref, w, extraSocketsFor(r.slot, ref));
   if (plan || e.it.mt) {
     const counts = [];
     (plan ? plan.gems : []).filter(Boolean).forEach((g) => { const f = counts.find((c) => c.g === g); if (f) f.n++; else counts.push({ g, n: 1 }); });
@@ -375,7 +380,6 @@ function bisCard(r, data, ph) {
   return '<article class="bis-card"><h3>' + esc(bisPairLabel(r.slot)) + "</h3>" + (items ? "<ol>" + items + "</ol>" + bisLaterHtml(r, ph) + bisFx(r) : '<div class="bis-empty">' + t("bisEmptySlot") + "</div>") + "</article>";
 }
 
-
 const colorWord = (c, n) => ({ red: ["roja", "rojas", "red"], yellow: ["amarilla", "amarillas", "yellow"], blue: ["azul", "azules", "blue"] }[c] || [c, c, c]);
 
 const colorNoun = (c, n) => { const w = colorWord(c, n); return state.lang === "en" ? w[2] : n > 1 ? w[1] : w[0]; };
@@ -385,13 +389,13 @@ const colorNoun = (c, n) => { const w = colorWord(c, n); return state.lang === "
 
 function entriesFromRows(data) {
   const labels = SLOT_LABEL[state.lang] || SLOT_LABEL.es, out = [];
-  data.rows.forEach((r) => r.list.slice(0, r.pair ? 2 : 1).forEach((e) => out.push({ slot: r.pair ? bisPairLabel(r.slot) : labels[r.slot] || r.slot, name: e.it.n, it: e.it })));
+  data.rows.forEach((r) => r.list.slice(0, r.pair ? 2 : 1).forEach((e) => out.push({ key: r.slot, slot: r.pair ? bisPairLabel(r.slot) : labels[r.slot] || r.slot, name: e.it.n, it: e.it })));
   return out;
 }
 
 function entriesFromEquipped() {
   const labels = SLOT_LABEL[state.lang] || SLOT_LABEL.es, out = [];
-  Object.entries(equippedMap()).forEach(([sl, id]) => { const it = gearItem(id); if (it) out.push({ slot: labels[sl] || sl, name: it.n, it }); });
+  Object.entries(equippedMap()).forEach(([sl, id]) => { const it = gearItem(id); if (it) out.push({ key: sl, slot: labels[sl] || sl, name: it.n, it }); });
   return out;
 }
 /* Plan de gemas de un set (el BiS de la pestaña o lo que llevas puesto): parte de las gemas recomendadas por pieza, cuenta los
@@ -405,10 +409,10 @@ function setGemPlan(entries) {
   const gv = (g) => Object.entries(g.st || {}).reduce((a, [k, v]) => a + v * (w[k] || 0), 0);
   const socks = [];
   entries.forEach((e) => {
-    const plan = gemPlan(e.it, ref, w);
+    const plan = gemPlan(e.it, ref, w, extraSocketsFor(e.key, ref));
     if (!plan) return;
     const bonus = Object.entries(e.it.sb || {}).reduce((a, [k, v]) => a + v * (w[k] || 0), 0);
-    (e.it.sg || []).forEach((c, i) => socks.push({ slot: e.slot, name: e.it.n, it: e.it, c, gem: plan.gems[i], respect: plan.respect, bonus: plan.respect ? bonus / Math.max(1, (e.it.sg || []).length) : 0, swap: null }));
+    plan.cols.forEach((c, i) => socks.push({ slot: e.slot, name: e.it.n, it: e.it, c, gem: plan.gems[i], respect: plan.respect, bonus: plan.respect && c !== "prismatic" ? bonus / Math.max(1, (e.it.sg || []).length) : 0, swap: null }));
   });
   const out = { M, ref, w, socks, hasMetaSocket: entries.some((e) => e.it.mt), unmet: 0, need: {}, tear: null, active: false };
   if (!M || !M.requires || !w.gc || !(w.gc.meta > 0)) return out;
@@ -642,4 +646,4 @@ function renderBis(spec) {
 }
 /* ---------- Pesos de estadísticas editables ---------- */
 
-export { BIS_PHASES, BIS_F80, BIS_TABS, bisTabShort, bisTabLabel, bisOpts, BIS_ALTS, bisCache, bisCtx, bisRows, bisGuideFor, applyRefBis, bisData, bisCompletes, bisPairLabel, bisOwned, GEM_COLORS, ES_MARK, NOTE_EN, noteText, gemColorName, gemLink, enchLink, refFor, gemPlan, gemColorOf, ENCH_EXTRA, sameStatKeys, statTotal, enchChoices, enchHtml, bisFx, enchValueText, renderGems, bisScore, ROUTE_MIN_GAIN, rowSlots, rowPool, equippedMark, rowCurrent, rowUpgrades, upLine, gameId, renderRoute, sourceGroup, renderPlan, bisLater, bisLaterHtml, bisCard, colorWord, colorNoun, entriesFromRows, entriesFromEquipped, setGemPlan, metaText, swapSteps, metaPlan, ownGems, BIS_FIRST, bisItemStatus, bisStatusText, bisFindShow, bisFindMatches, bisFindSearch, renderBisFind, renderBis };
+export { BIS_PHASES, BIS_F80, BIS_TABS, bisTabShort, bisTabLabel, bisOpts, BIS_ALTS, bisCache, bisCtx, bisRows, bisGuideFor, applyRefBis, bisData, bisCompletes, bisPairLabel, bisOwned, GEM_COLORS, ES_MARK, NOTE_EN, noteText, gemColorName, gemLink, enchLink, refFor, extraSocketsFor, gemPlan, gemColorOf, ENCH_EXTRA, sameStatKeys, statTotal, enchChoices, enchHtml, bisFx, enchValueText, renderGems, bisScore, ROUTE_MIN_GAIN, rowSlots, rowPool, equippedMark, rowCurrent, rowUpgrades, upLine, gameId, renderRoute, sourceGroup, renderPlan, bisLater, bisLaterHtml, bisCard, colorWord, colorNoun, entriesFromRows, entriesFromEquipped, setGemPlan, metaText, swapSteps, metaPlan, ownGems, BIS_FIRST, bisItemStatus, bisStatusText, bisFindShow, bisFindMatches, bisFindSearch, renderBisFind, renderBis };

@@ -53,11 +53,17 @@ function weightsFor(spec, pvp, level) {
    como una gema de cada color pero es único). */
 
 const GEM_FAMILY = [[/Cardinal Ruby/i, ["red"]], [/Majestic Zircon/i, ["blue"]], [/King's Amber/i, ["yellow"]], [/Dreadstone/i, ["red", "blue"]], [/Ametrine/i, ["red", "yellow"]], [/Eye of Zul/i, ["yellow", "blue"]], [/Nightmare Tear/i, ["red", "yellow", "blue"]]];
+
 const gemColors = (name) => { const f = GEM_FAMILY.find(([re]) => re.test(name || "")); return f ? f[1] : []; };
 
 function gemContext(G, w, spec, gemVal) {
   const best = (list) => Math.max.apply(null, [0].concat((list || []).map(gemVal)));
-  const ctx = { red: best(G.red), yellow: best(G.yellow), blue: best(G.blue), meta: 0, metaCost: 0, metaPlan: null };
+  // Cada color solo cuenta gemas que realmente encajan en un socket de ese color (una azul no sirve en un socket amarillo,
+  // aunque la guía la recomiende ahí ignorando el bonus); morada = roja o azul, naranja = roja o amarilla, verde = amarilla o azul.
+  const key = spec.cls + "|" + spec.name, R = (ENG.gems || {})[key] === G ? (ENG.refGems || {})[key] : null; // solo con los datos reales (no con listas de prueba)
+  const pool = R ? [].concat(R.red, R.yellow, R.blue) : null;
+  const bestFit = (c, list) => (pool ? Math.max.apply(null, [0].concat(pool.filter((g) => gemColors(g.name).includes(c)).map((g) => gemVal(g.st)))) : best(list));
+  const ctx = { red: bestFit("red", G.red), yellow: bestFit("yellow", G.yellow), blue: bestFit("blue", G.blue), meta: 0, metaCost: 0, metaPlan: null };
   ctx.any = Math.max(ctx.red, ctx.yellow, ctx.blue);
   ctx.prismatic = ctx.any;
   const M = G.meta;
@@ -497,4 +503,4 @@ function computeGear(spec, o) {
 
 /* ---------- Equipo actual del personaje ---------- */
 
-export { ENG, GEAR_ITEMS, GEM_FAMILY, gemColors, ARMOR_KEYS, itemFactions, armorUnlock, preferredArmor, armorFactor, weightsFor, gemContext, scoreParts, isRelevant, availableLevel, poolsFor, ARMOR_PENALTY_SCALE, softArmor, SUFFIX_SLOPE, SUFFIXES, withSuffix, FRESH_CURRENCIES, FROST_CUR, raidGated, freshAccessible, evalItem, BEAM_SLOTS, jointOptimize, computeGear };
+export { ENG, GEAR_ITEMS, ARMOR_KEYS, itemFactions, armorUnlock, preferredArmor, armorFactor, weightsFor, gemContext, scoreParts, isRelevant, availableLevel, poolsFor, ARMOR_PENALTY_SCALE, softArmor, SUFFIX_SLOPE, SUFFIXES, withSuffix, FRESH_CURRENCIES, FROST_CUR, raidGated, freshAccessible, evalItem, BEAM_SLOTS, jointOptimize, computeGear, GEM_FAMILY, gemColors };
