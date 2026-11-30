@@ -473,7 +473,7 @@
   .bis-fx-row b { color: var(--muted); font-size: 11px; letter-spacing: .04em; text-transform: uppercase; margin-right: 4px; }
   .bis-fx-st { color: #7d9bab; }
   .gem { display: inline-block; width: 9px; height: 9px; margin-right: 4px; border-radius: 2px; transform: rotate(45deg); vertical-align: baseline; }
-  .g-red { background: #e5484d; } .g-yellow { background: #f5c542; } .g-blue { background: #4f8ef7; } .g-prismatic { background: linear-gradient(135deg, #e5484d, #f5c542, #4f8ef7); } .g-meta { background: #c3b2f0; }
+  .g-purple { background: #a46bff; } .g-orange { background: #ff9a3c; } .g-green { background: #4fd18b; } .g-red { background: #e5484d; } .g-yellow { background: #f5c542; } .g-blue { background: #4f8ef7; } .g-prismatic { background: linear-gradient(135deg, #e5484d, #f5c542, #4f8ef7); } .g-meta { background: #c3b2f0; }
   .gem-link { color: #bfe3ff; text-decoration: none; font-weight: 600; } .gem-link:hover { text-decoration: underline; }
   .gem-list li { grid-template-columns: 34px minmax(0, 1fr); }
   .gem-ench { grid-column: span 2; } .gem-ench .gem-list li { grid-template-columns: 96px minmax(0, 1fr); }
@@ -552,6 +552,13 @@
   .up-out { color: #7d9bab; font-size: 11px; }
   .up-chip { display: inline-flex; gap: 4px; align-items: center; margin: 2px 6px 2px 0; padding: 1px 8px; border-radius: 999px; background: rgba(127, 212, 154, .12); color: #c3e8d0; font-size: 12px; }
   .route-summary .mini-btn { margin-left: 8px; }
+  .gem-ok { color: #7fd49a; } .gem-bad { color: #ff8f8f; } .gem-warn { color: #f5c542; }
+  .gem-own { border-color: var(--gold); }
+  .gem-own-meta { margin: 0 0 8px; font-size: 12.5px; line-height: 1.5; color: #c3d8e2; }
+  .gem-own-hint { margin: 0; padding: 4px 16px 0; color: var(--muted); font-size: 12.5px; }
+  .gem-own .gem-list li { grid-template-columns: 96px minmax(0, 1fr); }
+  .route-gems { margin-top: 6px; font-size: 12.5px; }
+  .route-gems a { color: var(--ice); margin-left: 8px; }
   .bis-empty { color: var(--muted); font-size: 12px; padding: 4px 0; }
   @media (max-width: 680px) { .bis-grid { grid-template-columns: 1fr; padding: 9px; } .gem-ench { grid-column: auto; } }
   a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, summary:focus-visible, textarea:focus-visible { outline: 2px solid var(--ice); outline-offset: 2px; border-radius: 4px; }
