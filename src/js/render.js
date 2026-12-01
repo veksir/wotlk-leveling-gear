@@ -5,7 +5,7 @@ import {
   bracketLabel, classNote, statList, statsHint, dungeonList, heirloomPanel,
   heirloomList, slotCount, allSpecsFor, specFor, clampLevel, armorText,
   bracketName, bracketAdvice, bracketFor, qColor, iconHtml, itemLink, statLine, ITEM_URL,
-  specSlots, runtime, persist, renderSeg, scheduleRefresh, clearLootUndo, load, save, STORE, applyLanguage
+  specSlots, equippedMap, gearKey, runtime, persist, renderSeg, scheduleRefresh, clearLootUndo, load, save, STORE, applyLanguage
 } from "./core.js";
 import { ENG, computeGear } from "./engine.js";
 import { averageItemLevel, fmtIlvl } from "./heroic.js";
@@ -389,6 +389,20 @@ function renderNav() {
   $("advState").textContent = act.join(" · ");
   $("deck").classList.toggle("collapsed", state.deckCollapsed);
 }
+document.addEventListener("change", (e) => {
+  const sel = e.target;
+  if (sel.classList && sel.classList.contains("gem-pick")) {
+    const slot = sel.dataset.slot, eq = equippedMap()[slot];
+    if (!eq) return;
+    const all = (state.gems[gearKey()] = state.gems[gearKey()] || {}), cur = all[slot] && String(all[slot].id) === String(eq) ? all[slot].g.slice() : [];
+    cur[Number(sel.dataset.raw)] = sel.value ? Number(sel.value) : 0;
+    all[slot] = { id: String(eq), g: cur };
+    persist(); render();
+  } else if (sel.classList && sel.classList.contains("gem-color")) {
+    if (sel.value) state.gemInfo[sel.dataset.id] = { c: sel.value }; else delete state.gemInfo[sel.dataset.id];
+    persist(); render();
+  }
+});
 STORE.rank = "wotlk-gear-rank-open";
 $("rankDetails").open = load(STORE.rank, "0") === "1";
 $("rankDetails").addEventListener("toggle", () => save(STORE.rank, $("rankDetails").open ? "1" : "0"));

@@ -552,6 +552,15 @@
   .up-out { color: #7d9bab; font-size: 11px; }
   .up-chip { display: inline-flex; gap: 4px; align-items: center; margin: 2px 6px 2px 0; padding: 1px 8px; border-radius: 999px; background: rgba(127, 212, 154, .12); color: #c3e8d0; font-size: 12px; }
   .route-summary .mini-btn { margin-left: 8px; }
+  .gem-tag { display: inline-block; margin-left: 4px; padding: 0 6px; border-radius: 4px; background: rgba(143, 173, 189, .14); color: #c3d8e2; font-size: 11px; }
+  .gem-tag.ok { background: rgba(127, 212, 154, .16); color: #7fd49a; } .gem-tag.chg { background: rgba(245, 197, 66, .16); color: #f5c542; }
+  .gem-unknown { color: #c3d8e2; font-weight: 600; }
+  .gem-edit { margin-top: 10px; padding-top: 8px; border-top: 1px dashed rgba(40, 88, 110, .7); }
+  .gem-edit > summary { cursor: pointer; color: var(--ice); font-size: 12.5px; font-weight: 700; }
+  .gem-edit-row { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; padding: 6px 0; border-top: 1px solid var(--line); font-size: 12px; }
+  .gem-edit-row > b { min-width: 230px; color: #c3d8e2; }
+  .gem-edit-sock { display: inline-flex; gap: 6px; align-items: center; color: var(--muted); }
+  .gem-edit select { max-width: 220px; padding: 3px 6px; border: 1px solid var(--line-2); border-radius: 4px; background: #071722; color: var(--text); font-size: 12px; }
   .gem-ok { color: #7fd49a; } .gem-bad { color: #ff8f8f; } .gem-warn { color: #f5c542; }
   .gem-own { border-color: var(--gold); }
   .gem-own-meta { margin: 0 0 8px; font-size: 12.5px; line-height: 1.5; color: #c3d8e2; }

@@ -1,5 +1,5 @@
 import { DATA } from "./data.js";
-import { state, $, t, L, esc, currentSpec, specSlots, equippedMap, gearItem, itemLink, persist, renderSeg, scheduleRefresh, SLOT_LABEL, levelItem, eqNorm, iconSrc, STORE, load, save } from "./core.js";
+import { state, $, t, L, esc, currentSpec, specSlots, equippedMap, gearKey, gearItem, itemLink, persist, renderSeg, scheduleRefresh, SLOT_LABEL, levelItem, eqNorm, iconSrc, STORE, load, save } from "./core.js";
 import { ENG, GEAR_ITEMS, gemColors, computeGear, weightsFor, freshAccessible, raidGated, itemFactions } from "./engine.js";
 import { evalEquip } from "./equipment.js";
 import { averageItemLevel, fmtIlvl, isHeroicOnlyDrop, heroicRequirement } from "./heroic.js";
@@ -317,7 +317,7 @@ function renderRoute(data, ph) {
     : L("Aún no indicaste tu equipo (paso 1). Esto es lo primero que te conviene conseguir en cada slot en <b>" + esc(stage) + "</b>.", "You have not entered your gear yet (step 1). This is what to get first in each slot in <b>" + esc(stage) + "</b>.");
   if (hasGear) {
     const og = ownGems();
-    if (og.status) $("routeSummary").insertAdjacentHTML("beforeend", '<div class="route-gems">' + (og.status === "ok" ? '<b class="gem-ok">✓ ' + L("La meta-gema de tu set actual queda activa con las gemas recomendadas.", "The meta gem of your current set stays active with the recommended gems.") + "</b>" : '<b class="gem-bad">✗ ' + (og.status === "nometa" ? L("Tu casco no tiene socket meta: la meta-gema no se activa.", "Your helmet has no meta socket: the meta gem is not active.") : L("Con tu set actual la meta-gema no se activa sola: revisa el cambio de gemas.", "With your current set the meta gem does not activate on its own: check the gem swap.")) + "</b>") + ' <a href="#gemPanel">' + L("Ver gemas de tu set", "See your set's gems") + "</a></div>");
+    if (og.status) $("routeSummary").insertAdjacentHTML("beforeend", '<div class="route-gems">' + (og.status === "ok" ? '<b class="gem-ok">✓ ' + L("La meta-gema de tu set actual queda activa con las gemas recomendadas.", "The meta gem of your current set stays active with the recommended gems.") + "</b>" : '<b class="gem-bad">✗ ' + (og.status === "nometa" ? L("Tu casco no tiene socket meta: la meta-gema no se activa.", "Your helmet has no meta socket: the meta gem is not active.") : og.status === "unknown" ? L("No sé el color de alguna gema que llevas: indícalo para saber si la meta está activa.", "I do not know the color of some gem you wear: set it to know whether the meta is active.") : L("Con tu set actual la meta-gema no se activa sola: revisa el cambio de gemas.", "With your current set the meta gem does not activate on its own: check the gem swap.")) + "</b>") + ' <a href="#gemPanel">' + L("Ver gemas de tu set", "See your set's gems") + "</a></div>");
   }
   if (hasGear) $("routeSummary").insertAdjacentHTML("beforeend", ' <button type="button" class="mini-btn" id="openRank">' + L("Ver el ranking con tus piezas marcadas", "See the ranking with your pieces marked") + "</button>");
   const shown = hasGear ? 3 : 2;
@@ -387,6 +387,29 @@ const colorNoun = (c, n) => { const w = colorWord(c, n); return state.lang === "
    (una morada cuenta como roja y azul; el Nightmare Tear, como las tres) y, si falta alguno, cambia las gemas que
    menos valor pierdan, cuidando de no perder el bonus de socket donde ya se aprovechaba. */
 
+const GEM_BY_ID = (() => {
+  const m = {};
+  Object.values(ENG.refGems || {}).forEach((v) => [].concat(v.red, v.yellow, v.blue, v.meta ? [v.meta] : []).forEach((g) => { if (g && g.id && !m[g.id]) m[g.id] = { id: g.id, name: g.name, st: g.st || {}, meta: !!(v.meta && v.meta.id === g.id) }; }));
+  return m;
+})();
+
+const GEM_COLOR_KEYS = { red: ["red"], yellow: ["yellow"], blue: ["blue"], purple: ["red", "blue"], orange: ["red", "yellow"], green: ["yellow", "blue"], prismatic: ["red", "yellow", "blue"] };
+
+function gemRef(id) {
+  if (!id) return null;
+  const k = GEM_BY_ID[id];
+  if (k) return { id, name: k.name, st: k.st, colors: gemColors(k.name), known: true, meta: k.meta };
+  const info = (state.gemInfo || {})[id];
+  return { id, name: L("Gema ID ", "Gem ID ") + id, st: {}, colors: info && GEM_COLOR_KEYS[info.c] ? GEM_COLOR_KEYS[info.c] : [], known: false, color: info ? info.c : "" };
+}
+
+const colorsOf = (g) => (g && (g.colors || gemColors(g.name))) || [];
+
+function curGems(slot) {
+  const rec = (state.gems[gearKey()] || {})[slot], eq = equippedMap()[slot];
+  return rec && String(rec.id) === String(eq) ? rec.g || [] : [];
+}
+
 function entriesFromRows(data) {
   const labels = SLOT_LABEL[state.lang] || SLOT_LABEL.es, out = [];
   data.rows.forEach((r) => r.list.slice(0, r.pair ? 2 : 1).forEach((e) => out.push({ key: r.slot, slot: r.pair ? bisPairLabel(r.slot) : labels[r.slot] || r.slot, name: e.it.n, it: e.it })));
@@ -395,7 +418,7 @@ function entriesFromRows(data) {
 
 function entriesFromEquipped() {
   const labels = SLOT_LABEL[state.lang] || SLOT_LABEL.es, out = [];
-  Object.entries(equippedMap()).forEach(([sl, id]) => { const it = gearItem(id); if (it) out.push({ key: sl, slot: labels[sl] || sl, name: it.n, it }); });
+  Object.entries(equippedMap()).forEach(([sl, id]) => { const it = gearItem(id); if (it) out.push({ key: sl, slot: labels[sl] || sl, name: it.n, it, g: curGems(sl) }); });
   return out;
 }
 /* Plan de gemas de un set (el BiS de la pestaña o lo que llevas puesto): parte de las gemas recomendadas por pieza, cuenta los
@@ -406,35 +429,50 @@ function setGemPlan(entries) {
   const spec = currentSpec(), G = (ENG.gems || {})[state.cls + "|" + state.spec], M = G && G.meta, ref = refFor();
   if (!ref) return null;
   const w = weightsFor(spec, false, 80);
-  const gv = (g) => Object.entries(g.st || {}).reduce((a, [k, v]) => a + v * (w[k] || 0), 0);
+  const gv = (g) => (g && g.known === false ? 0 : Object.entries((g && g.st) || {}).reduce((a, [k, v]) => a + v * (w[k] || 0), 0));
+  const fitsC = (g, c) => !g || c === "prismatic" || colorsOf(g).includes(c);
   const socks = [];
+  let metaHave = null;
   entries.forEach((e) => {
     const plan = gemPlan(e.it, ref, w, extraSocketsFor(e.key, ref));
     if (!plan) return;
-    const bonus = Object.entries(e.it.sb || {}).reduce((a, [k, v]) => a + v * (w[k] || 0), 0);
-    plan.cols.forEach((c, i) => socks.push({ slot: e.slot, name: e.it.n, it: e.it, c, gem: plan.gems[i], respect: plan.respect, bonus: plan.respect && c !== "prismatic" ? bonus / Math.max(1, (e.it.sg || []).length) : 0, swap: null }));
+    const raw = e.g || [], normal = e.it.mt ? raw.slice(1) : raw;
+    if (e.it.mt && raw[0]) metaHave = gemRef(raw[0]);
+    const have = plan.cols.map((c, i) => (normal[i] ? gemRef(normal[i]) : null));
+    const bonusVal = Object.entries(e.it.sb || {}).reduce((a, [k, v]) => a + v * (w[k] || 0), 0);
+    const pieceVal = (gems) => gems.reduce((a, g) => a + gv(g), 0) + (bonusVal > 0 && plan.cols.every((c, i) => fitsC(gems[i], c)) ? bonusVal : 0);
+    const keepAll = have.length && have.every(Boolean) && (have.some((g) => g.known === false) || pieceVal(have) >= pieceVal(plan.gems) * 0.98);
+    const finals = plan.cols.map((c, i) => {
+      const cur = have[i], rec = plan.gems[i];
+      if (!cur) return { gem: rec, action: "add" };
+      if (keepAll || cur.known === false || gv(cur) >= gv(rec) * 0.98) return { gem: cur, action: cur.known === false ? "keep-unknown" : "keep" };
+      return { gem: rec, action: "change" };
+    });
+    const bonusOn = bonusVal > 0 && plan.cols.every((c, i) => fitsC(finals[i].gem, c));
+    plan.cols.forEach((c, i) => socks.push({ slot: e.slot, name: e.it.n, it: e.it, c, gem: finals[i].gem, cur: have[i], rec: plan.gems[i], action: finals[i].action, bonus: bonusOn && c !== "prismatic" ? bonusVal / Math.max(1, (e.it.sg || []).length) : 0, swap: null }));
   });
-  const out = { M, ref, w, socks, hasMetaSocket: entries.some((e) => e.it.mt), unmet: 0, need: {}, tear: null, active: false };
+  const out = { M, ref, w, socks, hasMetaSocket: entries.some((e) => e.it.mt), metaHave, unmet: 0, need: {}, tear: null, active: false, unknownColors: socks.filter((x) => x.action === "keep-unknown" && !colorsOf(x.gem).length).length };
   if (!M || !M.requires || !w.gc || !(w.gc.meta > 0)) return out;
   const have = { red: 0, yellow: 0, blue: 0 };
-  socks.forEach((x) => gemColors(x.gem && x.gem.name).forEach((c) => { have[c]++; }));
+  socks.forEach((x) => colorsOf(x.gem).forEach((c) => { have[c]++; }));
   const need = {};
   Object.entries(M.requires).forEach(([c, n]) => { need[c] = Math.max(0, n - have[c]); });
+  out.reqTxt = Object.entries(M.requires).map(([c, n]) => n + " " + colorNoun(c, n)).join(" + ");
+  if (Object.values(need).some((n) => n > 0) && out.unknownColors > 0) { out.need = need; out.unmet = Object.values(need).reduce((a, n) => a + n, 0); out.pending = true; return out; }
   const pool = [].concat(ref.red, ref.yellow, ref.blue).filter((g, i, a) => a.findIndex((h) => h.name === g.name) === i);
   const tear = ENG.metaGems && ENG.metaGems.wildcard ? { id: ENG.metaGems.wildcard.id, name: ENG.metaGems.wildcard.name, st: ENG.metaGems.wildcard.st } : null;
   if (tear) pool.push(tear);
-  let tearUsed = false;
+  let tearUsed = socks.some((x) => x.gem && /Nightmare Tear/i.test(x.gem.name));
   const unmet = () => Object.values(need).reduce((a, n) => a + n, 0);
-  const fits = (g, c) => c === "prismatic" || gemColors(g.name).includes(c);
   while (unmet() > 0) {
     let best = null;
     socks.forEach((x) => {
-      if (x.swap) return;
+      if (x.swap || x.action === "keep-unknown") return;
       pool.forEach((g) => {
         if (g === tear && tearUsed) return;
         const gain = gemColors(g.name).filter((c) => need[c] > 0).length;
         if (!gain) return;
-        const loss = Math.max(0, gv(x.gem || {}) - gv(g)) + (x.bonus && !fits(g, x.c) ? x.bonus : 0);
+        const loss = Math.max(0, gv(x.gem) - gv(g)) + (x.bonus && !fitsC(g, x.c) ? x.bonus : 0);
         const score = loss / gain;
         if (!best || score < best.score - 1e-9 || (Math.abs(score - best.score) < 1e-9 && gain > best.gain)) best = { x, g, gain, score };
       });
@@ -452,11 +490,12 @@ function setGemPlan(entries) {
 function metaText(plan, who) {
   const M = plan.M, head = "<b>" + L("Meta-gema", "Meta gem") + ": " + esc(M.name) + "</b> — " + L("requiere ", "requires ") + esc(plan.reqTxt) + ". ";
   const swaps = plan.socks.filter((x) => x.swap);
+  if (plan.pending) return head + '<b class="gem-warn">? ' + L("No sé el color de " + plan.unknownColors + " gema(s) que llevas, así que no puedo saber si la meta está activa: indica su color abajo («Indicar las gemas que ya llevas»).", "I do not know the color of " + plan.unknownColors + " gem(s) you wear, so I cannot tell whether the meta is active: set their color below (\"Set the gems you already wear\").") + "</b>";
   if (plan.unmet > 0) {
     const lack = Object.entries(plan.need).filter(([, n]) => n > 0).map(([c, n]) => n + " " + colorNoun(c, n)).join(" + ");
     return head + "<b class=\"gem-bad\">✗ " + L("Con " + who + " no se puede activar: faltan " + lack + " (no hay sockets suficientes).", "With " + who + " it cannot be activated: " + lack + " missing (not enough sockets).") + "</b>" + (swaps.length ? " " + L("Lo más cerca que llegas: ", "Closest you can get: ") + esc(swapSteps(plan, swaps)) + "." : "");
   }
-  if (!swaps.length) return head + "<b class=\"gem-ok\">✓ " + L("Con las gemas recomendadas ya se activa, sin cambios.", "The recommended gems already activate it, no changes needed.") + "</b>";
+  if (!swaps.length) return head + "<b class=\"gem-ok\">✓ " + (plan.socks.some((x) => x.cur) ? L("Con las gemas que llevas ya se activa, sin cambios.", "With the gems you wear it is already active, no changes needed.") : L("Con las gemas recomendadas ya se activa, sin cambios.", "The recommended gems already activate it, no changes needed.")) + "</b>";
   return head + L("Para activarla cambia ", "To activate it, swap in ") + esc(swapSteps(plan, swaps)) + ".";
 }
 
@@ -474,26 +513,65 @@ function metaPlan(data) {
 }
 /* Gemas de lo que llevas puesto: cada socket con su gema, si el bonus de socket se activa y si la meta-gema queda activa. */
 
+const GEM_COLOR_LABEL = { "": ["¿color?", "color?"], red: ["Roja", "Red"], yellow: ["Amarilla", "Yellow"], blue: ["Azul", "Blue"], purple: ["Morada", "Purple"], orange: ["Naranja", "Orange"], green: ["Verde", "Green"], prismatic: ["Prismática", "Prismatic"] };
+
+function gemEditor(entries) {
+  const known = Object.values(GEM_BY_ID).filter((g) => !g.meta).sort((a, b) => a.name.localeCompare(b.name)), metas = Object.values(GEM_BY_ID).filter((g) => g.meta);
+  const eq = equippedMap(), unknownIds = new Set();
+  const opt = (g, cur) => '<option value="' + g.id + '"' + (String(cur) === String(g.id) ? " selected" : "") + ">" + esc(g.name) + "</option>";
+  const rows = entries.filter((e) => (e.it.sg || []).length || e.it.mt || extraSocketsFor(e.key, refFor()).length).map((e) => {
+    const raw = e.g || [], slots = [];
+    const ref = refFor(), nNormal = (e.it.sg || []).length + extraSocketsFor(e.key, ref).length;
+    const mk = (idx, isMeta, label) => {
+      const cur = raw[idx] || "", list = isMeta ? metas : known;
+      if (cur && !GEM_BY_ID[cur]) unknownIds.add(String(cur));
+      return '<label class="gem-edit-sock">' + esc(label) + ' <select class="gem-pick" data-slot="' + esc(e.key) + '" data-raw="' + idx + '" data-meta="' + (isMeta ? 1 : 0) + '"><option value="">' + L("— sin gema —", "— no gem —") + "</option>" + (cur && !GEM_BY_ID[cur] ? '<option value="' + esc(cur) + '" selected>' + L("Gema ID ", "Gem ID ") + esc(cur) + "</option>" : "") + list.map((g) => opt(g, cur)).join("") + "</select></label>";
+    };
+    if (e.it.mt) slots.push(mk(0, true, L("Meta", "Meta")));
+    for (let i = 0; i < nNormal; i++) slots.push(mk(i + (e.it.mt ? 1 : 0), false, L("Socket ", "Socket ") + (i + 1) + " (" + gemColorLabelOf((e.it.sg || [])[i] || "prismatic") + ")"));
+    return '<div class="gem-edit-row"><b>' + esc(e.slot) + " · " + esc(e.it.n) + "</b>" + slots.join("") + "</div>";
+  }).join("");
+  const colors = [...unknownIds].map((id) => '<label class="gem-edit-sock">' + L("Color de la gema ID ", "Color of gem ID ") + esc(id) + ' <select class="gem-color" data-id="' + esc(id) + '">' + Object.keys(GEM_COLOR_LABEL).map((k) => '<option value="' + k + '"' + (((state.gemInfo[id] || {}).c || "") === k ? " selected" : "") + ">" + GEM_COLOR_LABEL[k][state.lang === "en" ? 1 : 0] + "</option>").join("") + "</select></label>").join("");
+  return '<details class="gem-edit"' + (unknownIds.size ? " open" : "") + "><summary>" + L("Indicar las gemas que ya llevas", "Set the gems you already wear") + '</summary><p class="gem-own-hint" style="padding:6px 0">' + L("Si las indicas (o importas tu equipo en formato JSON de WoWSims), la herramienta las respeta y solo te recomienda cambios que de verdad mejoran. Las gemas que no conozco las mantengo tal cual; dime su color para contar la meta-gema.", "If you set them (or import your gear as WoWSims JSON), the tool keeps them and only recommends changes that really improve. Gems I do not know are kept as they are; tell me their color so the meta gem is counted.") + "</p>" + (colors ? '<div class="gem-edit-row">' + colors + "</div>" : "") + rows + "</details>";
+}
+
+const gemColorLabelOf = (c) => ({ red: L("roja", "red"), yellow: L("amarilla", "yellow"), blue: L("azul", "blue"), prismatic: L("prismático", "prismatic") }[c] || c);
+/* Gemas de lo que llevas puesto: cada socket con su gema (la que ya llevas si la indicaste, o la recomendada), si el bonus de
+   socket se activa y si la meta-gema queda activa. */
+
 function ownGems() {
   const entries = entriesFromEquipped();
   if (!entries.length) return { html: '<p class="gem-own-hint">' + L("Indica tu equipo en el paso 1 de «Tu ruta» y aquí verás qué gema poner en cada socket de tus piezas y si la meta-gema queda activa.", "Enter your gear in step 1 of \"Your route\" and here you will see which gem goes in each socket of your pieces and whether the meta gem stays active.") + "</p>", status: "" };
   const plan = setGemPlan(entries);
   if (!plan) return { html: "", status: "" };
-  const fits = (g, c) => !g || c === "prismatic" || gemColors(g.name).includes(c);
+  const fits = (g, c) => !g || c === "prismatic" || colorsOf(g).includes(c);
   const groups = new Map();
   plan.socks.forEach((x) => { const k = x.slot + "|" + x.name; if (!groups.has(k)) groups.set(k, { slot: x.slot, it: x.it, list: [] }); groups.get(k).list.push(x); });
   const lines = [...groups.values()].map((gr) => {
-    const gems = gr.list.map((x) => { const g = x.swap || x.gem; return g ? '<span class="gem g-' + gemColorOf(plan.ref, g) + '"></span>' + gemLink(g) : ""; }).filter(Boolean).join(" · ");
-    const allFit = gr.list.every((x) => fits(x.swap || x.gem, x.c)), bonus = Object.entries(gr.it.sb || {}).map(([k, v]) => "+" + v + " " + partLabel(k)).join(" ");
-    const bonusTxt = bonus ? ' <span class="bis-fx-st">· ' + L("bonus " + bonus + ": ", "bonus " + bonus + ": ") + (allFit ? '<b class="gem-ok">✓ ' + L("activo", "active") + "</b>" : '<b class="gem-warn">' + L("no se activa: la guía prioriza la estadística de la gema, no el color", "not active: the guide prefers the gem\'s stat over the color") + "</b>") + "</span>" : "";
+    const gems = gr.list.map((x) => {
+      const g = x.swap || x.gem;
+      if (!g) return "";
+      const link = g.known === false ? '<span class="gem-unknown">' + esc(g.name) + "</span>" : gemLink(g);
+      const tag = x.swap ? (x.cur ? ' <span class="gem-tag chg">' + L("cambia " + x.cur.name + " → esta, para activar la meta", "swap " + x.cur.name + " → this to activate the meta") + "</span>" : "")
+        : x.action === "keep" ? ' <span class="gem-tag ok">✓ ' + L("ya la llevas", "you already wear it") + "</span>"
+        : x.action === "change" ? ' <span class="gem-tag chg">' + L("cambia " + x.cur.name + " → esta (mejor)", "swap " + x.cur.name + " → this (better)") + "</span>"
+        : x.action === "keep-unknown" ? ' <span class="gem-tag">' + L("tu gema", "your gem") + "</span>" : "";
+      return '<span class="gem g-' + gemColorOf(plan.ref, g) + '"></span>' + link + tag;
+    }).filter(Boolean).join(" · ");
+    const finals = gr.list.map((x) => x.swap || x.gem), allFit = gr.list.every((x, i) => fits(finals[i], x.c)), unk = finals.some((g) => g && g.known === false && !colorsOf(g).length);
+    const bonus = Object.entries(gr.it.sb || {}).map(([k, v]) => "+" + v + " " + partLabel(k)).join(" ");
+    const bonusTxt = bonus ? ' <span class="bis-fx-st">· ' + L("bonus " + bonus + ": ", "bonus " + bonus + ": ") + (unk ? '<b class="gem-warn">' + L("no sé (falta el color de tu gema)", "unknown (your gem's color is missing)") + "</b>" : allFit ? '<b class="gem-ok">✓ ' + L("activo", "active") + "</b>" : '<b class="gem-warn">' + L("no se activa: la gema no encaja con el color del socket", "not active: the gem does not match the socket color") + "</b>") + "</span>" : "";
     return '<li><span class="gem-slot">' + esc(gr.slot) + '</span><div><b>' + esc(gr.it.n) + "</b>" + '<span class="bis-sub" style="display:block">' + gems + bonusTxt + "</span></div></li>";
   }).join("");
   let meta = "", status = "";
   if (plan.M && plan.w.gc && plan.w.gc.meta > 0) {
-    if (plan.hasMetaSocket) { meta = metaText(plan, L("tu set actual", "your current set")); status = plan.active ? "ok" : "bad"; }
-    else if (entries.some((e) => e.slot === ((SLOT_LABEL[state.lang] || SLOT_LABEL.es).head))) { meta = "<b>" + L("Meta-gema", "Meta gem") + ": " + esc(plan.M.name) + "</b> — <b class=\"gem-bad\">✗ " + L("tu casco actual no tiene socket meta, así que no se activa. Busca un casco con socket meta (mira «Tu ruta»).", "your current helmet has no meta socket, so it is not active. Look for a helmet with a meta socket (see \"Your route\").") + "</b>"; status = "nometa"; }
+    if (plan.hasMetaSocket) {
+      meta = metaText(plan, L("tu set actual", "your current set"));
+      if (plan.metaHave && plan.metaHave.name !== plan.M.name) meta += ' <span class="gem-tag">' + L("Tu meta-gema es " + plan.metaHave.name + "; la guía recomienda " + plan.M.name + ".", "Your meta gem is " + plan.metaHave.name + "; the guide recommends " + plan.M.name + ".") + "</span>";
+      status = plan.pending ? "unknown" : plan.active ? "ok" : "bad";
+    } else if (entries.some((e) => e.slot === ((SLOT_LABEL[state.lang] || SLOT_LABEL.es).head))) { meta = "<b>" + L("Meta-gema", "Meta gem") + ": " + esc(plan.M.name) + "</b> — <b class=\"gem-bad\">✗ " + L("tu casco actual no tiene socket meta, así que no se activa. Busca un casco con socket meta (mira «Tu ruta»).", "your current helmet has no meta socket, so it is not active. Look for a helmet with a meta socket (see \"Your route\").") + "</b>"; status = "nometa"; }
   }
-  return { html: '<article class="bis-card gem-own"><h3>' + L("Gemas de tu set actual", "Gems for your current set") + "</h3>" + (meta ? '<p class="gem-own-meta">' + meta + "</p>" : "") + (lines ? '<ol class="gem-list">' + lines + "</ol>" : '<p class="gem-own-hint">' + L("Ninguna de tus piezas tiene sockets.", "None of your pieces has sockets.") + "</p>") + "</article>", status, plan };
+  return { html: '<article class="bis-card gem-own"><h3>' + L("Gemas de tu set actual", "Gems for your current set") + "</h3>" + (meta ? '<p class="gem-own-meta">' + meta + "</p>" : "") + (lines ? '<ol class="gem-list">' + lines + "</ol>" : '<p class="gem-own-hint">' + L("Ninguna de tus piezas tiene sockets.", "None of your pieces has sockets.") + "</p>") + gemEditor(entries) + "</article>", status, plan };
 }
 /* ---------- Buscador: ¿me sirve este objeto? ---------- */
 
@@ -646,4 +724,4 @@ function renderBis(spec) {
 }
 /* ---------- Pesos de estadísticas editables ---------- */
 
-export { BIS_PHASES, BIS_F80, BIS_TABS, bisTabShort, bisTabLabel, bisOpts, BIS_ALTS, bisCache, bisCtx, bisRows, bisGuideFor, applyRefBis, bisData, bisCompletes, bisPairLabel, bisOwned, GEM_COLORS, ES_MARK, NOTE_EN, noteText, gemColorName, gemLink, enchLink, refFor, extraSocketsFor, gemPlan, gemColorOf, ENCH_EXTRA, sameStatKeys, statTotal, enchChoices, enchHtml, bisFx, enchValueText, renderGems, bisScore, ROUTE_MIN_GAIN, rowSlots, rowPool, equippedMark, rowCurrent, rowUpgrades, upLine, gameId, renderRoute, sourceGroup, renderPlan, bisLater, bisLaterHtml, bisCard, colorWord, colorNoun, entriesFromRows, entriesFromEquipped, setGemPlan, metaText, swapSteps, metaPlan, ownGems, BIS_FIRST, bisItemStatus, bisStatusText, bisFindShow, bisFindMatches, bisFindSearch, renderBisFind, renderBis };
+export { BIS_PHASES, BIS_F80, BIS_TABS, bisTabShort, bisTabLabel, bisOpts, BIS_ALTS, bisCache, bisCtx, bisRows, bisGuideFor, applyRefBis, bisData, bisCompletes, bisPairLabel, bisOwned, GEM_COLORS, ES_MARK, NOTE_EN, noteText, gemColorName, gemLink, enchLink, refFor, extraSocketsFor, gemPlan, gemColorOf, ENCH_EXTRA, sameStatKeys, statTotal, enchChoices, enchHtml, bisFx, enchValueText, renderGems, bisScore, ROUTE_MIN_GAIN, rowSlots, rowPool, equippedMark, rowCurrent, rowUpgrades, upLine, gameId, renderRoute, sourceGroup, renderPlan, bisLater, bisLaterHtml, bisCard, colorWord, colorNoun, GEM_BY_ID, GEM_COLOR_KEYS, gemRef, colorsOf, curGems, entriesFromRows, entriesFromEquipped, setGemPlan, metaText, swapSteps, metaPlan, GEM_COLOR_LABEL, gemEditor, gemColorLabelOf, ownGems, BIS_FIRST, bisItemStatus, bisStatusText, bisFindShow, bisFindMatches, bisFindSearch, renderBisFind, renderBis };

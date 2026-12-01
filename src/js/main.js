@@ -13,7 +13,7 @@ const { HEROIC_REQ, HEROIC_REQ_DEFAULT, heroicReqCache, heroicRequirement, isHer
 const { SHIELD_CLASSES, DW_CLASSES, CLASS_RELIC, CLASS_RANGED, equipPools, evalEquip, candCache, candidates, equippedEntry, lootFilterForSlot, slotScore, targetEquipSlot } = equipment;
 const { partLabel, reasonText, rivalNote, whyHtml, CURRENCY_LABEL, currencyLabel, goldLabel, obtainInfo, badgeHtml, DIFF_LABEL, diffLabel, normName, dungeonByName, bisLabel, rankClass, rankPill } = format;
 const { equipLoot, setEquipped, renderEquip, syncEquipHighlight, autoDungeon, LOOT_SLOT_LABEL, lootSlotText, lootFilterValues, lootMatchesSlot, lootSlotLabel, collapsedBosses, lootHoverCard, lootHoverTimer, hideLootHover, showLootHover, lootPartVal, lootWhyHtml, capWarning, renderLoot, bindLootEvents } = loot;
-const { BIS_PHASES, BIS_F80, BIS_TABS, bisTabShort, bisTabLabel, bisOpts, BIS_ALTS, bisCache, bisCtx, bisRows, bisGuideFor, applyRefBis, bisData, bisCompletes, bisPairLabel, bisOwned, GEM_COLORS, ES_MARK, NOTE_EN, noteText, gemColorName, gemLink, enchLink, refFor, extraSocketsFor, gemPlan, gemColorOf, ENCH_EXTRA, sameStatKeys, statTotal, enchChoices, enchHtml, bisFx, enchValueText, renderGems, bisScore, ROUTE_MIN_GAIN, rowSlots, rowPool, equippedMark, rowCurrent, rowUpgrades, upLine, gameId, renderRoute, sourceGroup, renderPlan, bisLater, bisLaterHtml, bisCard, colorWord, colorNoun, entriesFromRows, entriesFromEquipped, setGemPlan, metaText, swapSteps, metaPlan, ownGems, BIS_FIRST, bisItemStatus, bisStatusText, bisFindShow, bisFindMatches, bisFindSearch, renderBisFind, renderBis } = bis;
+const { BIS_PHASES, BIS_F80, BIS_TABS, bisTabShort, bisTabLabel, bisOpts, BIS_ALTS, bisCache, bisCtx, bisRows, bisGuideFor, applyRefBis, bisData, bisCompletes, bisPairLabel, bisOwned, GEM_COLORS, ES_MARK, NOTE_EN, noteText, gemColorName, gemLink, enchLink, refFor, extraSocketsFor, gemPlan, gemColorOf, ENCH_EXTRA, sameStatKeys, statTotal, enchChoices, enchHtml, bisFx, enchValueText, renderGems, bisScore, ROUTE_MIN_GAIN, rowSlots, rowPool, equippedMark, rowCurrent, rowUpgrades, upLine, gameId, renderRoute, sourceGroup, renderPlan, bisLater, bisLaterHtml, bisCard, colorWord, colorNoun, GEM_BY_ID, GEM_COLOR_KEYS, gemRef, colorsOf, curGems, entriesFromRows, entriesFromEquipped, setGemPlan, metaText, swapSteps, metaPlan, GEM_COLOR_LABEL, gemEditor, gemColorLabelOf, ownGems, BIS_FIRST, bisItemStatus, bisStatusText, bisFindShow, bisFindMatches, bisFindSearch, renderBisFind, renderBis } = bis;
 const { renderClasses, renderOptions, renderSpecs, renderFactions, updateClassNote, setLevel, renderSlot, renderCaps, renderHeroicStatus, renderSlots, renderStats, renderDungeons, renderHeirlooms, baseWeights, renderWeights, renderEqTools, arrangeSections, renderNav } = renderer;
 
 runtime.render = renderer.render;
@@ -99,7 +99,41 @@ $("eqImport").addEventListener("click", () => {
   $("eqIo").hidden = false; $("eqText").value = ""; $("eqText").focus();
   eqMsg(L("Pega aquí tu lista (una pieza por línea) y pulsa Aplicar.", "Paste your list here (one piece per line) and press Apply."));
 });
+
+const WOWSIMS_SLOTS = ["head", "neck", "shoulder", "back", "chest", "wrist", "hands", "waist", "legs", "feet", "ring1", "ring2", "trinket1", "trinket2", "mainhand", "offhand", "ranged"];
+
+const WOWSIMS_CLASS = { deathknight: "Death Knight", druid: "Druid", hunter: "Hunter", mage: "Mage", paladin: "Paladin", priest: "Priest", rogue: "Rogue", shaman: "Shaman", warlock: "Warlock", warrior: "Warrior" };
+
+function parseWowSims(text) {
+  const t = String(text || "").trim();
+  if (t[0] !== "{") return null;
+  let j;
+  try { j = JSON.parse(t); } catch (e) { return null; }
+  const items = j && j.gear && j.gear.items;
+  if (!Array.isArray(items)) return null;
+  const gear = {}, gems = {};
+  let bad = 0;
+  items.forEach((x, i) => {
+    const sl = WOWSIMS_SLOTS[i];
+    if (!sl || !x || !x.id) return;
+    if (!gearItem(String(x.id))) { bad++; return; }
+    gear[sl] = String(x.id);
+    gems[sl] = { id: String(x.id), g: (x.gems || []).map((g) => g || 0) };
+  });
+  return { gear, gems, bad, cls: WOWSIMS_CLASS[String(j.class || "").toLowerCase()] || "" };
+}
 $("eqApply").addEventListener("click", () => {
+  const ws = parseWowSims($("eqText").value);
+  if (ws) {
+    const n = Object.keys(ws.gear).length;
+    if (!n) { eqMsg(L("No se reconoció ninguna pieza del JSON.", "No piece in the JSON was recognised.")); return; }
+    if (ws.cls && ws.cls !== state.cls) { eqMsg(L("Este equipo es de " + ws.cls + ": selecciona esa clase y su especialidad y vuelve a importarlo.", "This gear is for " + ws.cls + ": select that class and spec and import it again.")); return; }
+    clearLootUndo();
+    state.gear[gearKey()] = ws.gear; state.gems[gearKey()] = ws.gems; persist(); runtime.render();
+    const ng = Object.values(ws.gems).reduce((a, x) => a + x.g.filter(Boolean).length, 0);
+    eqMsg(L("Importadas " + n + " piezas y " + ng + " gemas" + (ws.bad ? "; sin reconocer: " + ws.bad : "") + ".", "Imported " + n + " pieces and " + ng + " gems" + (ws.bad ? "; not recognised: " + ws.bad : "") + "."));
+    return;
+  }
   const r = parseEquipText($("eqText").value), n = Object.keys(r.set).length;
   if (!n) { eqMsg(L("No se reconoció ninguna pieza.", "No piece was recognised.")); return; }
   clearLootUndo();
