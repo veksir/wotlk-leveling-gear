@@ -1,6 +1,7 @@
 """Prueba de las funciones extra: guía BiS (T10), plan de farmeo, gemas por pieza, pesos editables,
 exportar/importar/compartir equipo, traducción de notas de gemas y tamaño del HTML comprimido.
 Uso: python tests/extras.py   (requiere tolltip.html construido y Playwright)."""
+import json
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 
@@ -316,6 +317,33 @@ def main():
         assert "Enduring Eye of Zul" in by["MANOS"] and "activo" in by["MANOS"], by["MANOS"]
         assert "Titanium Links of Lore" in by["CINTURA"], by
         assert "Solid Majestic Zircon" in by["PIERNAS"] and "activo" in by["PIERNAS"], by["PIERNAS"]
+
+        # 14. Se respetan las gemas que ya llevas (importadas con el JSON de WoWSims): no se rebaja el pecho y la meta se evalúa con ellas
+        sims = json.dumps({"class": "paladin", "gear": {"items": [
+            {"gems": [41380, 40167, 0, 0], "id": 46175}, {"gems": [0], "id": 45821}, {"gems": [0], "id": 44312}, {"gems": [0], "id": 44188},
+            {"gems": [40119, 0, 0, 0], "id": 49816}, {"gems": [0], "id": 44341}, {"gems": [23115, 0, 0, 0], "id": 48633}, {"gems": [39934, 0, 0, 0], "id": 49853},
+            {"gems": [39919, 0, 0, 0], "id": 49794}, {"gems": [0], "id": 49795}, {"gems": [0], "id": 43306}, {"gems": [0], "id": 36961}, {"gems": [0], "id": 50235},
+            {"gems": [0], "id": 36993}, {"gems": [0], "id": 49783}, {"gems": [0], "id": 37107}, {"gems": [0], "id": 40707}]}})
+        page.get_by_role("button", name="Paladin", exact=True).click(); page.get_by_role("button", name="Protection", exact=True).click()
+        page.locator("#levelInput").fill("80"); page.locator("#levelInput").dispatch_event("change"); page.wait_for_timeout(500)
+        page.locator("#eqImport").click(); page.locator("#eqText").fill(sims); page.locator("#eqApply").click(); page.wait_for_timeout(600)
+        assert "17 piezas y 6 gemas" in page.locator("#eqIoMsg").inner_text()
+        rows = {r.split(" | ")[0]: r for r in page.evaluate("[...document.querySelectorAll('.gem-own .gem-list li')].map((li) => li.innerText.replace(/\\n+/g, ' | '))")}
+        assert "Solid Majestic Zircon" in rows["PECHO"] and "ya la llevas" in rows["PECHO"] and "Dreadstone" not in rows["PECHO"], rows["PECHO"]
+        assert "Enduring Eye of Zul" in rows["CABEZA"] and "ya la llevas" in rows["CABEZA"]
+        assert "Gema ID 23115" in rows["MANOS"]
+        assert page.evaluate("ownGems().status") == "unknown" and "No sé el color" in page.locator(".gem-own-meta").inner_text()
+        page.locator('.gem-color[data-id="23115"]').select_option("red"); page.wait_for_timeout(400)
+        assert page.evaluate("ownGems().status") == "ok" and "ya se activa" in page.locator(".gem-own-meta").inner_text()
+        # una gema conocida peor que la recomendada se marca como cambio; la mejor se mantiene
+        res = page.evaluate("""() => { const eq = equippedMap(); const lowGem = Object.values(GEM_BY_ID).filter((g) => !g.meta).sort((a, b) => Object.values(a.st).reduce((x, y) => x + y, 0) - Object.values(b.st).reduce((x, y) => x + y, 0))[0];
+          state.gems[gearKey()].legs = { id: String(eq.legs), g: [lowGem.id] }; render();
+          return { low: lowGem.name, txt: document.querySelector('.gem-own .gem-list').innerText }; }""")
+        assert "cambia " + res["low"] in res["txt"], res
+        # al cambiar la pieza equipada se descartan las gemas guardadas de esa pieza
+        page.evaluate("state.gear[gearKey()].legs = '36993'; render();")
+        assert page.evaluate("curGems('legs').length") == 0
+        page.evaluate("state.gear[gearKey()] = {}; state.gems[gearKey()] = {}; state.gemInfo = {}; persist(); render();")
         browser.close()
     assert not errors, errors
     print("extras OK")
