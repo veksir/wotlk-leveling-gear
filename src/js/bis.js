@@ -240,15 +240,82 @@ function renderGems() {
   const ench = slotsOrder.filter((k) => ref.enchants[k]).map((k) => "<li><span class=\"gem-slot\">" + esc(labels[k] || k) + '</span><div class="gem-ench-cell">' + enchHtml(k, ref, currentSpec(), weightsFor(currentSpec(), false, 80), false) + "</div></li>").join("");
   const rule = state.lang === "en" ? ref.ruleEn || "" : ref.rule;
   const own = ownGems();
-  box.innerHTML = '<div class="bis-grid">' + (own.html.startsWith("<article") ? own.html.replace('class="bis-card gem-own"', 'class="bis-card gem-own" style="grid-column: 1 / -1"') : "") + col(t("gemMeta"), metaList) + col(gemColorName("red"), ref.red) + col(gemColorName("yellow"), ref.yellow) + col(gemColorName("blue"), ref.blue) +
-    '<article class="bis-card gem-ench"><h3>' + t("gemEnchants") + "</h3><ol class=\"gem-list\">" + ench + "</ol></article></div>" +
-    (own.html.startsWith("<article") ? "" : own.html) + (rule ? '<p class="gem-rule"><b>' + t("gemRule") + "</b> " + esc(rule) + "</p>" : "");
+  const ench2 = slotsOrder.filter((k) => ref.enchants[k]).map((k) => '<li class="gown">' + iconBox(null, glyphFor(k), { s: 36 }) + '<div class="gown-t"><span class="mute">' + esc(labels[k] || k) + '</span></div><div class="gem-ench-cell gown-g">' + enchHtml(k, ref, currentSpec(), weightsFor(currentSpec(), false, 80), false) + "</div></li>").join("");
+  box.innerHTML = own.html + '<div class="gem-ench-wrap"><h3>' + t("gemEnchants") + '</h3><ol class="gem-ench gem-list">' + ench2 + "</ol></div>" +
+    '<details class="gem-ref"><summary>' + L("Gemas recomendadas por color", "Recommended gems by color") + '</summary><div class="bis-grid">' + col(t("gemMeta"), metaList) + col(gemColorName("red"), ref.red) + col(gemColorName("yellow"), ref.yellow) + col(gemColorName("blue"), ref.blue) + "</div></details>" +
+    (rule ? '<p class="gem-rule"><b>' + t("gemRule") + "</b> " + esc(rule) + "</p>" : "");
 }
 
 function bisScore(spec, w, it) {
   const r = evalEquip(levelItem(it, 80), spec, w, { level: 80, faction: state.faction });
   return r ? r.score : 0;
 }
+
+const GLYPH_PATH = { head: "M5 15a7 7 0 0 1 14 0v4H5zM5 15h14M12 8v7", neck: "M5 4c0 7 3 10 7 10s7-3 7-10M12 14l-3 4 3 3 3-3z", shoulder: "M3 16c0-5 4-9 9-9s9 4 9 9v2H3zM9 18v-5M15 18v-5", back: "M8 4h8l3 16H5zM12 4v16", chest: "M8 4L3 8l3 4v8h12v-8l3-4-5-4-2 2h-4z", wrist: "M5 8h14v9H5zM5 11h14M5 14h14", hands: "M7 20v-6L5 9l2-1 2 3V4h2v7V3h2v8V5h2v9l2-3 1 1-3 8z", waist: "M3 9h18v5H3zM9 8v7h6V8z", legs: "M7 3h10l1 18h-5l-1-9-1 9H6z", feet: "M9 3h5v9l6 3v5H5v-4l4-2z", ring: "M12 21a6 6 0 1 1 0-12 6 6 0 0 1 0 12zM10 3h4l-2 4z", trinket: "M12 3l7 7-7 11-7-11zM5 10h14", weapon: "M18 3l3 3L10 17l-3-3zM6 15l3 3-3 3-3-3z", shield: "M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z", relic: "M12 3v18M7 8h10M9 21h6", gem: "M7 4h10l4 5-9 11L3 9zM3 9h18M9 4l3 5 3-5", coin: "M12 21a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM12 8v8M9 10.5h4.5", arch: "M5 21V10a7 7 0 0 1 14 0v11zM12 14v4", scroll: "M6 4h12v14l-3 3H6zM9 8h6M9 12h6" };
+document.body.insertAdjacentHTML("afterbegin", '<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>' + Object.entries(GLYPH_PATH).map(([k, d]) => '<symbol id="s-' + k + '" viewBox="0 0 24 24"><path d="' + d + '"/></symbol>').join("") + "</defs></svg>");
+
+const GLYPH_OF = { ring1: "ring", ring2: "ring", trinket1: "trinket", trinket2: "trinket", mainhand: "weapon", offhand: "shield", ranged: "relic", relic: "relic" };
+
+const glyphFor = (slot) => (GLYPH_PATH[slot] ? slot : GLYPH_OF[slot] || "trinket");
+
+function iconBox(it, glyph, o) {
+  o = o || {};
+  const bd = o.bd ? '<i class="bd' + (o.ok ? " k" : "") + '">' + esc(o.bd) + "</i>" : "";
+  return '<span class="ic q' + (it ? it.q || 0 : 0) + (o.empty ? " e" : "") + '" style="--s:' + (o.s || 44) + 'px"><svg><use href="#s-' + glyph + '"/></svg>' + (it && it.i ? '<img src="' + esc(iconSrc(it.i)) + '" alt="" loading="lazy" onerror="this.remove()">' : "") + bd + "</span>";
+}
+
+const srcGlyph = (kind) => (/vend/i.test(kind) ? "coin" : /misi|quest/i.test(kind) ? "scroll" : "arch");
+
+const srcLine = (it) => { const o = obtainInfo(it); return '<svg viewBox="0 0 24 24"><use href="#s-' + srcGlyph(o.kind) + '"/></svg>' + esc(String(o.detail || o.kind || "").replace(/\s·\s/g, ", ")); };
+
+let routeCtx = { sig: "" };
+
+const ROUTE_LEFT = ["head", "neck", "shoulder", "back", "chest", "wrist"], ROUTE_RIGHT = ["hands", "waist", "legs", "feet", "ring1", "trinket1"], ROUTE_WEAP = ["mainhand", "offhand", "ranged", "relic"];
+
+const ROUTE_ROW_LABEL = { ring1: ["Anillos", "Rings"], trinket1: ["Abalorios", "Trinkets"] };
+
+function routeTile(x, sel) {
+  const have = x.cur.items[0], best = x.ups[0], state = !x.cur.hasAny ? "empty" : x.ups.length ? "upg" : "max";
+  const gain = best && best.gain !== Infinity ? "+" + Math.round(best.gain * 100) + " %" : "", glyph = glyphFor(x.r.slot);
+  const showIt = have || (best && best.it);
+  const bd = state === "max" ? "✓" : state === "upg" ? gain : best ? L("nuevo", "new") : "";
+  return '<button type="button" class="rt ' + state + (sel ? " sel" : "") + '" data-slot="' + esc(x.r.slot) + '" aria-pressed="' + (sel ? "true" : "false") + '">' + iconBox(have, glyph, { empty: !have, bd, ok: state === "max", s: 48 }) +
+    '<span class="tx"><span class="mute">' + esc(x.label) + '</span><span class="nm q' + (have ? have.q || 0 : 0) + '">' + (have ? esc(have.n) : '<span class="mute">' + L("sin pieza", "empty") + "</span>") + "</span></span></button>";
+}
+
+function routeDrawer(x, hasGear) {
+  if (!x) return "";
+  const ref = refFor(), spec = currentSpec(), w = weightsFor(spec, false, 80), have = x.cur.items[0], glyph = glyphFor(x.r.slot);
+  const pos = have ? (() => { const i = x.r.list.findIndex((e) => e.it.n === have.n); return i >= 0 ? bisLabel(i, x.r.pair) : L("fuera del top", "outside the top"); })() : "";
+  const line = (u, i) => '<li class="u"><span class="p' + (u.gain === Infinity ? " empty" : "") + '">' + (u.gain === Infinity ? L("nueva", "new") : "+" + Math.round(u.gain * 100) + " %") + "</span>" + iconBox(u.it, glyph, { s: 40 }) + '<div><span class="nm q' + (u.it.q || 0) + '">' + itemLink(gameId(u.it), false, "bis-name") + "</span>" + (i === 0 && x.r.list[0] && x.r.list[0].it.n === u.it.n ? '<span class="rd-best">' + L("mejor opción", "best option") + "</span>" : "") + "<small>iLvl " + u.it.ilvl + " " + srcLine(u.it) + "</small></div></li>";
+  const shown = x.ups.slice(0, 4), rest = x.ups.slice(4, 30);
+  const fx = [];
+  if (ref && ref.enchants[x.r.slot]) fx.push("<span><b>" + t("gemEnchant") + "</b>" + enchHtml(x.r.slot, ref, spec, w, true) + "</span>");
+  const sk = have && ((have.sg || []).length || have.mt) ? "<span><b>" + t("gemSockets") + "</b>" + (have.mt ? L("meta", "meta") + ", " : "") + (have.sg || []).map((c) => gemColorLabelOf(c)).join(", ") + ' · <a href="#gemPanel">' + L("ver gemas", "see gems") + "</a></span>" : "";
+  if (sk) fx.unshift(sk);
+  return '<div class="rd-head">' + iconBox(have, glyph, { empty: !have, s: 56 }) + "<div><h3>" + esc(x.label) + '</h3><span class="mute">' + (have ? esc(have.n) + ", iLvl " + have.ilvl + (pos ? ", " + L("tu puesto: ", "your rank: ") + pos : "") : L("Sin pieza equipada", "Nothing equipped")) + "</span></div></div>" +
+    (x.ups.length ? '<p class="rd-have">' + (hasGear && have ? L("Estas piezas te mejoran:", "These pieces upgrade you:") : L("Lo primero que te conviene conseguir:", "What to get first:")) + '</p><ol class="rd-list">' + shown.map(line).join("") + "</ol>" +
+      (rest.length ? '<details class="rd-more"><summary>' + L("Ver " + rest.length + " mejoras más", "See " + rest.length + " more upgrades") + '</summary><ol class="rd-list">' + rest.map(line).join("") + "</ol></details>" : "") : '<p class="rd-have rd-ok">✓ ' + L("Ya llevas lo mejor de esta etapa en este slot.", "You already wear the best of this stage in this slot.") + "</p>") +
+    (fx.length ? '<div class="rd-fx">' + fx.join("") + "</div>" : "");
+}
+
+function renderRouteBoard(rows, withUps, hasGear) {
+  const by = {};
+  rows.forEach((x) => { by[x.r.slot] = x; });
+  const sig = state.bisPhase + "|" + JSON.stringify(equippedMap());
+  if (routeCtx.sig !== sig) { routeCtx.sig = sig; state.routeSlotUser = false; }
+  if (!state.routeSlotUser || !by[state.routeSlot]) state.routeSlot = (withUps[0] || rows[0] || { r: {} }).r.slot;
+  const col = (keys) => '<div class="rcol">' + keys.filter((k) => by[k]).map((k) => routeTile(Object.assign({}, by[k], { label: ROUTE_ROW_LABEL[k] ? L(ROUTE_ROW_LABEL[k][0], ROUTE_ROW_LABEL[k][1]) : by[k].label }), k === state.routeSlot)).join("") + "</div>";
+  $("routeBoard").innerHTML = col(ROUTE_LEFT) + col(ROUTE_RIGHT) + '<div class="rweap">' + ROUTE_WEAP.filter((k) => by[k]).map((k) => routeTile(by[k], k === state.routeSlot)).join("") + "</div>";
+  $("routeDrawer").innerHTML = routeDrawer(by[state.routeSlot], hasGear);
+}
+$("routeBoard").addEventListener("click", (e) => {
+  const b = e.target.closest(".rt");
+  if (!b || !routeCtx.data) return;
+  state.routeSlot = b.dataset.slot;
+  state.routeSlotUser = true;
+  renderRoute(routeCtx.data, routeCtx.ph);
+});
 
 const ROUTE_MIN_GAIN = 0.03;
 
@@ -327,6 +394,9 @@ function renderRoute(data, ph) {
     return '<div class="up-row"><div class="up-head"><span class="up-slot">' + esc(x.label) + '</span><span class="up-have">' + have + '</span></div><ul class="up-list">' + head.map((u) => upLine(u, x.r, hasGear)).join("") + "</ul>" +
       (rest.length ? '<details class="up-more"><summary>' + L("Ver " + rest.length + " mejoras más", "See " + rest.length + " more upgrades") + '</summary><ul class="up-list">' + rest.map((u) => upLine(u, x.r, hasGear)).join("") + "</ul></details>" : "") + "</div>";
   }).join("") + (hasGear && without.length ? '<div class="up-done">✓ ' + L("Sin mejoras en esta etapa (ya llevas lo mejor): ", "No upgrades in this stage (you already wear the best): ") + without.map((x) => '<span class="up-chip">' + esc(x.label) + (x.cur.items[0] ? equippedMark(x.r, x.cur.items[0]).replace(/<span class="up-mine">.*?<\/span>/, "") : "") + "</span>").join(" ") + "</div>" : "");
+  routeCtx = Object.assign(routeCtx || {}, { data, ph });
+  $("allUpsLabel").textContent = L("Lista completa de mejoras por slot (" + withUps.length + " slots)", "Full list of upgrades by slot (" + withUps.length + " slots)");
+  renderRouteBoard(rows, withUps, hasGear);
   renderPlan(withUps, hasGear);
 }
 
@@ -342,12 +412,10 @@ function renderPlan(withUps, hasGear) {
   withUps.forEach((x) => {
     const u = x.ups[0], g = sourceGroup(u.it);
     if (!groups.has(g.key)) groups.set(g.key, Object.assign({ items: [] }, g));
-    groups.get(g.key).items.push({ slot: x.label, u });
+    groups.get(g.key).items.push({ r: x.r, u });
   });
   const list = [...groups.values()].sort((a, b) => b.items.length - a.items.length || a.title.localeCompare(b.title));
-  $("bisPlan").innerHTML = !list.length ? "" : "<h3>" + L("Dónde farmearlo (mejor mejora por slot, agrupado por fuente)", "Where to farm it (best upgrade per slot, grouped by source)") + "</h3>" +
-    '<div class="plan-grid">' + list.map((g) => '<article class="bis-card"><p class="card-title"><span class="src-badge src-' + g.o.cls + '">' + esc(g.o.kind) + "</span> " + esc(g.title) + " · " + g.items.length + "</p><ol class=\"plan-list\">" +
-      g.items.map((x) => "<li><span class=\"gem-slot\">" + esc(x.slot) + "</span><div>" + itemLink(gameId(x.u.it), false, "bis-name") + '<span class="bis-sub">iLvl ' + x.u.it.ilvl + (x.u.gain === Infinity ? "" : " · +" + Math.round(x.u.gain * 100) + " %") + "</span></div></li>").join("") + "</ol></article>").join("") + "</div>";
+  $("bisPlan").innerHTML = !list.length ? "" : "<h3>" + L("Dónde farmearlo", "Where to farm it") + '</h3><p class="rd-have" style="margin:2px 0 12px">' + L("La mejor mejora de cada slot, agrupada por fuente.", "The best upgrade for each slot, grouped by source.") + '</p><ol class="farm-list">' + list.map((g) => "<li>" + iconBox(null, srcGlyph(g.o.kind), { s: 36 }).replace('class="ic q0"', 'class="ic q3"') + '<div class="fw"><b>' + esc(g.title) + "</b><span>" + esc(g.o.kind) + '</span><span class="farm-mini">' + g.items.map((x) => iconBox(x.u.it, glyphFor(x.r.slot), { s: 22 })).join("") + '</span></div><span class="fc">' + g.items.length + " " + (g.items.length === 1 ? L("pieza", "piece") : L("piezas", "pieces")) + "</span></li>").join("") + "</ol>";
 }
 
 function bisLater(r, ph) {
@@ -449,7 +517,7 @@ function setGemPlan(entries) {
       return { gem: rec, action: "change" };
     });
     const bonusOn = bonusVal > 0 && plan.cols.every((c, i) => fitsC(finals[i].gem, c));
-    plan.cols.forEach((c, i) => socks.push({ slot: e.slot, name: e.it.n, it: e.it, c, gem: finals[i].gem, cur: have[i], rec: plan.gems[i], action: finals[i].action, bonus: bonusOn && c !== "prismatic" ? bonusVal / Math.max(1, (e.it.sg || []).length) : 0, swap: null }));
+    plan.cols.forEach((c, i) => socks.push({ slot: e.slot, key: e.key, name: e.it.n, it: e.it, c, gem: finals[i].gem, cur: have[i], rec: plan.gems[i], action: finals[i].action, bonus: bonusOn && c !== "prismatic" ? bonusVal / Math.max(1, (e.it.sg || []).length) : 0, swap: null }));
   });
   const out = { M, ref, w, socks, hasMetaSocket: entries.some((e) => e.it.mt), metaHave, unmet: 0, need: {}, tear: null, active: false, unknownColors: socks.filter((x) => x.action === "keep-unknown" && !colorsOf(x.gem).length).length };
   if (!M || !M.requires || !w.gc || !(w.gc.meta > 0)) return out;
@@ -546,7 +614,7 @@ function ownGems() {
   if (!plan) return { html: "", status: "" };
   const fits = (g, c) => !g || c === "prismatic" || colorsOf(g).includes(c);
   const groups = new Map();
-  plan.socks.forEach((x) => { const k = x.slot + "|" + x.name; if (!groups.has(k)) groups.set(k, { slot: x.slot, it: x.it, list: [] }); groups.get(k).list.push(x); });
+  plan.socks.forEach((x) => { const k = x.slot + "|" + x.name; if (!groups.has(k)) groups.set(k, { slot: x.slot, key: x.key, it: x.it, list: [] }); groups.get(k).list.push(x); });
   const lines = [...groups.values()].map((gr) => {
     const gems = gr.list.map((x) => {
       const g = x.swap || x.gem;
@@ -556,12 +624,12 @@ function ownGems() {
         : x.action === "keep" ? ' <span class="gem-tag ok">✓ ' + L("ya la llevas", "you already wear it") + "</span>"
         : x.action === "change" ? ' <span class="gem-tag chg">' + L("cambia " + x.cur.name + " → esta (mejor)", "swap " + x.cur.name + " → this (better)") + "</span>"
         : x.action === "keep-unknown" ? ' <span class="gem-tag">' + L("tu gema", "your gem") + "</span>" : "";
-      return '<span class="gem g-' + gemColorOf(plan.ref, g) + '"></span>' + link + tag;
-    }).filter(Boolean).join(" · ");
+      return '<span class="gic gc-' + gemColorOf(plan.ref, g) + '"><svg><use href="#s-gem"/></svg></span>' + link + tag;
+    }).filter(Boolean).join('<br>');
     const finals = gr.list.map((x) => x.swap || x.gem), allFit = gr.list.every((x, i) => fits(finals[i], x.c)), unk = finals.some((g) => g && g.known === false && !colorsOf(g).length);
     const bonus = Object.entries(gr.it.sb || {}).map(([k, v]) => "+" + v + " " + partLabel(k)).join(" ");
     const bonusTxt = bonus ? ' <span class="bis-fx-st">· ' + L("bonus " + bonus + ": ", "bonus " + bonus + ": ") + (unk ? '<b class="gem-warn">' + L("no sé (falta el color de tu gema)", "unknown (your gem's color is missing)") + "</b>" : allFit ? '<b class="gem-ok">✓ ' + L("activo", "active") + "</b>" : '<b class="gem-warn">' + L("no se activa: la gema no encaja con el color del socket", "not active: the gem does not match the socket color") + "</b>") + "</span>" : "";
-    return '<li><span class="gem-slot">' + esc(gr.slot) + '</span><div><b>' + esc(gr.it.n) + "</b>" + '<span class="bis-sub" style="display:block">' + gems + bonusTxt + "</span></div></li>";
+    return '<li class="gown">' + iconBox(gr.it, glyphFor(gr.key), { s: 40 }) + '<div class="gown-t"><span class="mute">' + esc(gr.slot) + '</span><b class="q' + (gr.it.q || 0) + '">' + esc(gr.it.n) + '</b></div><div class="gown-g">' + gems + "</div>" + (bonusTxt ? '<div class="gown-b">' + bonusTxt.replace(/^ <span class="bis-fx-st">· /, '<span class="bis-fx-st">') + "</div>" : "") + "</li>";
   }).join("");
   let meta = "", status = "";
   if (plan.M && plan.w.gc && plan.w.gc.meta > 0) {
@@ -571,7 +639,8 @@ function ownGems() {
       status = plan.pending ? "unknown" : plan.active ? "ok" : "bad";
     } else if (entries.some((e) => e.slot === ((SLOT_LABEL[state.lang] || SLOT_LABEL.es).head))) { meta = "<b>" + L("Meta-gema", "Meta gem") + ": " + esc(plan.M.name) + "</b> — <b class=\"gem-bad\">✗ " + L("tu casco actual no tiene socket meta, así que no se activa. Busca un casco con socket meta (mira «Tu ruta»).", "your current helmet has no meta socket, so it is not active. Look for a helmet with a meta socket (see \"Your route\").") + "</b>"; status = "nometa"; }
   }
-  return { html: '<article class="bis-card gem-own"><h3>' + L("Gemas de tu set actual", "Gems for your current set") + "</h3>" + (meta ? '<p class="gem-own-meta">' + meta + "</p>" : "") + (lines ? '<ol class="gem-list">' + lines + "</ol>" : '<p class="gem-own-hint">' + L("Ninguna de tus piezas tiene sockets.", "None of your pieces has sockets.") + "</p>") + gemEditor(entries) + "</article>", status, plan };
+  const tone = status === "ok" ? "ok" : status === "bad" || status === "nometa" ? "bad" : "warn";
+  return { html: '<article class="gem-own"><h3>' + L("Gemas de tu set actual", "Gems for your current set") + "</h3>" + (meta ? '<div class="gem-banner ' + tone + '"><span class="gic gc-' + (tone === "ok" ? "green" : tone === "bad" ? "red" : "yellow") + '"><svg><use href="#s-gem"/></svg></span><p class="gem-own-meta">' + meta + "</p></div>" : "") + (lines ? '<ol class="gem-list">' + lines + "</ol>" : '<p class="gem-own-hint">' + L("Ninguna de tus piezas tiene sockets.", "None of your pieces has sockets.") + "</p>") + gemEditor(entries) + "</article>", status, plan };
 }
 /* ---------- Buscador: ¿me sirve este objeto? ---------- */
 
@@ -650,8 +719,8 @@ function bisFindShow(id) {
       cmp += '<p class="bis-find-cmp">' + (g >= 3 ? L("Frente a lo que llevas (" + have + "): te mejora un +" + g + " %.", "Compared with what you wear (" + have + "): it upgrades you by +" + g + "%.") : g <= -3 ? L("Frente a lo que llevas (" + have + "): es peor (" + g + " %), no te conviene.", "Compared with what you wear (" + have + "): it is worse (" + g + "%), not worth it.") : L("Frente a lo que llevas (" + have + "): es prácticamente igual (" + (g >= 0 ? "+" : "") + g + " %).", "Compared with what you wear (" + have + "): practically the same (" + (g >= 0 ? "+" : "") + g + "%).")) + "</p>";
     }
   }
-  out.innerHTML = '<div class="bis-find-card"><div>' + itemLink(id, false, "bis-name") + ' <span class="bis-sub" style="display:inline">iLvl ' + it.ilvl + " · " + esc(it.sub || "") + " " + esc(labels[it.s] || it.s || "") + " · " + badgeHtml(obtainInfo(it)) + '</span></div><p class="bis-find-avail">' + esc(avail) + '</p><p class="verdict ' + cls + '">' + esc(msg) + "</p>" + cmp +
-    '<ul class="bis-find-tabs">' + rows.map((x) => "<li><b>" + esc(bisTabShort(x.ph)) + "</b><span>" + bisStatusText(x.st) + "</span></li>").join("") + "</ul></div>";
+  out.innerHTML = '<div class="bis-find-card">' + iconBox(it, glyphFor(Object.keys(GLYPH_PATH).includes(it.s) ? it.s : "trinket"), { s: 56 }) + '<div class="fc-main"><div>' + itemLink(id, false, "bis-name") + ' <span class="bis-sub" style="display:inline">iLvl ' + it.ilvl + " · " + esc(it.sub || "") + " " + esc(labels[it.s] || it.s || "") + " · " + badgeHtml(obtainInfo(it)) + '</span></div><p class="bis-find-avail">' + esc(avail) + '</p><p class="verdict ' + cls + '">' + esc(msg) + "</p>" + cmp +
+    '<ul class="bis-find-tabs">' + rows.map((x) => "<li><b>" + esc(bisTabShort(x.ph)) + "</b><span>" + bisStatusText(x.st) + "</span></li>").join("") + "</ul></div></div>";
   out.dataset.id = id;
 }
 
@@ -724,4 +793,4 @@ function renderBis(spec) {
 }
 /* ---------- Pesos de estadísticas editables ---------- */
 
-export { BIS_PHASES, BIS_F80, BIS_TABS, bisTabShort, bisTabLabel, bisOpts, BIS_ALTS, bisCache, bisCtx, bisRows, bisGuideFor, applyRefBis, bisData, bisCompletes, bisPairLabel, bisOwned, GEM_COLORS, ES_MARK, NOTE_EN, noteText, gemColorName, gemLink, enchLink, refFor, extraSocketsFor, gemPlan, gemColorOf, ENCH_EXTRA, sameStatKeys, statTotal, enchChoices, enchHtml, bisFx, enchValueText, renderGems, bisScore, ROUTE_MIN_GAIN, rowSlots, rowPool, equippedMark, rowCurrent, rowUpgrades, upLine, gameId, renderRoute, sourceGroup, renderPlan, bisLater, bisLaterHtml, bisCard, colorWord, colorNoun, GEM_BY_ID, GEM_COLOR_KEYS, gemRef, colorsOf, curGems, entriesFromRows, entriesFromEquipped, setGemPlan, metaText, swapSteps, metaPlan, GEM_COLOR_LABEL, gemEditor, gemColorLabelOf, ownGems, BIS_FIRST, bisItemStatus, bisStatusText, bisFindShow, bisFindMatches, bisFindSearch, renderBisFind, renderBis };
+export { BIS_PHASES, BIS_F80, BIS_TABS, bisTabShort, bisTabLabel, bisOpts, BIS_ALTS, bisCache, bisCtx, bisRows, bisGuideFor, applyRefBis, bisData, bisCompletes, bisPairLabel, bisOwned, GEM_COLORS, ES_MARK, NOTE_EN, noteText, gemColorName, gemLink, enchLink, refFor, extraSocketsFor, gemPlan, gemColorOf, ENCH_EXTRA, sameStatKeys, statTotal, enchChoices, enchHtml, bisFx, enchValueText, renderGems, bisScore, GLYPH_PATH, GLYPH_OF, glyphFor, iconBox, srcGlyph, srcLine, routeCtx, ROUTE_LEFT, ROUTE_RIGHT, ROUTE_WEAP, ROUTE_ROW_LABEL, routeTile, routeDrawer, renderRouteBoard, ROUTE_MIN_GAIN, rowSlots, rowPool, equippedMark, rowCurrent, rowUpgrades, upLine, gameId, renderRoute, sourceGroup, renderPlan, bisLater, bisLaterHtml, bisCard, colorWord, colorNoun, GEM_BY_ID, GEM_COLOR_KEYS, gemRef, colorsOf, curGems, entriesFromRows, entriesFromEquipped, setGemPlan, metaText, swapSteps, metaPlan, GEM_COLOR_LABEL, gemEditor, gemColorLabelOf, ownGems, BIS_FIRST, bisItemStatus, bisStatusText, bisFindShow, bisFindMatches, bisFindSearch, renderBisFind, renderBis };

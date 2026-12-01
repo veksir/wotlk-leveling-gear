@@ -177,8 +177,12 @@ var aowow_tooltips = {
         <li class="route-step" id="routeStep3">
           <h3><span class="route-n">3</span><span id="routeS3"></span></h3>
           <div id="routeSummary" class="route-summary"></div>
-          <div id="routeUpgrades"></div>
+          <div class="route-main">
+            <div id="routeBoard" class="rboard"></div>
+            <aside id="routeDrawer" class="rdrawer" aria-live="polite"></aside>
+          </div>
           <div class="bis-plan" id="bisPlan"></div>
+          <details class="all-ups"><summary id="allUpsLabel"></summary><div id="routeUpgrades"></div></details>
           <div class="bis-find">
             <label for="bisFind" id="bisFindLabel"></label>
             <input id="bisFind" type="search" autocomplete="off" spellcheck="false">
