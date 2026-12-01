@@ -69,6 +69,9 @@ The page works without a local server. Tooltips and icons come from EVOWOW; icon
 
 - **Proc-aware trinkets**: on-use and proc effects are averaged by duration and cooldown (≈); curated lists take priority.
 - **Gems and meta gems**: best gem per color, socket bonuses only when colors are respected, and meta gems only when requirements and activation cost are met. The meta gem plan suggests swaps.
+- **Worn gems**: import your gear as WoWSims JSON (the "Import" button in step 1 brings pieces and gems) or set them by hand in "Set the gems you already wear". The tool keeps gems that are already good, only recommends changes that really improve, and evaluates the meta gem with the gems you wear. For gems it does not know (IDs outside the guides) it asks for the color and keeps them as they are.
+- **Socket color fit**: each socket only receives gems that fit its color (purple = red or blue, orange = red or yellow, green = yellow or blue; the meta gem counts those colors), and the socket bonus only counts when the gem fits. The guide's belt buckle adds a prismatic socket.
+- **Gems for your current set**: in "Gems and enchants", with your gear entered in step 1, you see which gem goes in each socket of your pieces, whether the socket bonus and meta gem stay active, and which gems to swap if not. "Your route" shows the short result.
 - **Set bonuses and caps**: T10 2/4-piece estimates are shared only among recommended pieces; hit/expertise above the cap count for 15%.
 - **Enchants with alternatives**: each slot shows the guide's enchant and alternatives; the best shared stat moves to first place, and links search EVOWOW by name.
 
@@ -78,6 +81,7 @@ The page works without a local server. Tooltips and icons come from EVOWOW; icon
 - **Faction-aware and bilingual**: Horde/Alliance filters, Spanish/English UI, item icons, quality, item level, stats, and source.
 - **EVOWOW tooltips** for every item, with responsive layout and persisted selection in `localStorage`.
 - **Navigation and design**: sticky section bar, collapsible mobile filters that remember your choice, visible keyboard focus, 11 px minimum text, larger touch targets, and clean printing.
+- **Visual design (v2)**: neutral palette with meaningful colors (gold = current stage, green = slot at max, amber = upgrade available, quality colors only on item names), Alegreya typography, no forced caps, and only three border radii. Step 3 of "Your route" is a slot board with icon (the EVOWOW item icon over a fallback silhouette when offline), state, and upgrade percentage, plus a slot detail drawer, the farming plan as an icon list, and the finder with an icon. Gems show icons and a clear meta gem status banner; recommended gems by color are folded away.
 - **No backend**: one generated page, no server, and fonts embedded.
 
 <details>
@@ -159,7 +163,7 @@ python tests/check_reference.py
 
 ```text
 .
-├── assets/fonts/          # bundled Cinzel and Source Sans 3 (OFL)
+├── assets/fonts/          # bundled Alegreya and Alegreya Sans (OFL)
 ├── assets/icons/          # optional embedded item icons (generated)
 ├── data/                  # generated gear_data.json (raw data is ignored)
 ├── docs/                  # README screenshots

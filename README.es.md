@@ -70,6 +70,9 @@ La página funciona sin servidor local. Los tooltips e iconos vienen de EVOWOW; 
 
 - **Abalorios con procs**: los efectos de uso y los procs se promedian según duración y enfriamiento (≈); las listas curadas tienen prioridad.
 - **Gemas y meta-gemas**: mejor gema por color, bonus de socket solo si se respetan los colores y meta-gema solo si cumple requisitos y coste. El plan de meta-gema sugiere cambios.
+- **Gemas que ya llevas**: importa tu equipo en JSON de WoWSims (el botón «Importar» del paso 1 trae piezas y gemas) o indícalas a mano en «Indicar las gemas que ya llevas». Mantiene las gemas que ya son buenas, solo recomienda cambios que mejoran de verdad y evalúa la meta-gema con las gemas que llevas. Para gemas desconocidas (IDs fuera de las guías) pide el color y las mantiene tal cual.
+- **Gemas que encajan con los sockets**: cada socket solo recibe gemas de su color (morada = roja o azul, naranja = roja o amarilla, verde = amarilla o azul; la meta-gema cuenta esos colores) y el bonus de socket solo cuenta si la gema encaja. La hebilla de cinturón de la guía añade un socket prismático.
+- **Gemas de tu set actual**: en «Gemas y encantamientos», con tu equipo del paso 1, ves qué gema poner en cada socket, si el bonus de socket y la meta-gema quedan activos y qué gemas cambiar si no. «Tu ruta» muestra el resumen.
 - **Bonus de set y topes**: el bonus T10 de 2/4 piezas se reparte solo entre las piezas recomendadas; lo que excede el tope de golpe/pericia vale un 15%.
 - **Encantamientos con alternativas**: cada slot muestra el encantamiento de la guía y alternativas; la mejor estadística compartida pasa al primer puesto y los enlaces buscan por nombre en EVOWOW.
 
@@ -79,6 +82,7 @@ La página funciona sin servidor local. Los tooltips e iconos vienen de EVOWOW; 
 - **Filtro de facción y bilingüe**: Horda/Alianza, interfaz español/inglés, iconos, calidad, nivel de objeto, estadísticas y fuente.
 - **Tooltips de EVOWOW** para todos los objetos, con diseño adaptable y selección guardada en `localStorage`.
 - **Navegación y diseño**: barra de secciones fija, filtros plegables en móvil que recuerdan tu elección, foco de teclado visible, texto mínimo de 11 px, objetivos táctiles más grandes e impresión limpia.
+- **Diseño visual (v2)**: paleta neutra con colores de significado (oro = etapa actual, verde = slot al máximo, ámbar = hay mejora, colores de calidad solo en nombres de objeto), tipografía Alegreya, sin mayúsculas forzadas y solo tres radios de borde. El paso 3 de «Tu ruta» es un tablero de slots con icono (el del objeto de EVOWOW sobre una silueta de respaldo cuando no hay conexión), estado y porcentaje de mejora, con un panel de detalle del slot, el plan de farmeo en lista con iconos de origen y el buscador con icono. Las gemas se muestran con iconos y un aviso claro del estado de la meta-gema; las gemas recomendadas por color quedan plegadas.
 - **Sin backend**: una sola página generada, sin servidor y con las fuentes incrustadas.
 
 <details>
@@ -160,7 +164,7 @@ python tests/check_reference.py
 
 ```text
 .
-├── assets/fonts/          # Cinzel y Source Sans 3 incluidas (OFL)
+├── assets/fonts/          # Alegreya y Alegreya Sans incluidas (OFL)
 ├── assets/icons/          # iconos de objeto opcionales (generados)
 ├── data/                  # gear_data.json generado (los datos crudos se ignoran)
 ├── docs/                  # capturas para el README
