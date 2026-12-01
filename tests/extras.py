@@ -44,12 +44,12 @@ def main():
         # 2. Ruta: sin equipo muestra qué conseguir primero; con el BiS puesto, no quedan mejoras y cubre el 100 %
         assert page.locator("#routeUpgrades .up-row").count() >= 12
         assert "Aún no indicaste tu equipo" in page.locator("#routeSummary").inner_text()
-        assert page.locator("#bisPlan .plan-grid .bis-card").count() >= 3
+        assert page.locator("#bisPlan .farm-list li").count() >= 3
         res = page.evaluate("""() => {
           const d = bisData(BIS_PHASES[4]), g = {};
           d.rows.forEach((r) => { g[r.slot] = r.list[0].id; if (r.pair) g[r.slot.slice(0, -1) + '2'] = r.list[1].id; });
           state.gear[gearKey()] = g; render();
-          return { summary: document.getElementById('routeSummary').innerText, ups: document.getElementById('routeUpgrades').innerText };
+          return { summary: document.getElementById('routeSummary').innerText, ups: document.getElementById('routeUpgrades').textContent };
         }""")
         assert "100 %" in res["summary"] and "Sin mejoras en esta etapa" in res["ups"], res
         page.evaluate("state.gear[gearKey()] = {}; persist(); render();")
@@ -206,7 +206,7 @@ def main():
 
         # 9. Opciones plegables con resumen y fuentes incrustadas (sin Google Fonts)
         assert "Sin bandas" in page.locator("#advState").inner_text()
-        assert page.evaluate("""Promise.all([document.fonts.load('700 16px Cinzel'), document.fonts.load('400 16px "Source Sans 3"')]).then((r) => r.every((f) => f.length > 0))"""), "las fuentes incrustadas no cargan"
+        assert page.evaluate("""Promise.all([document.fonts.load('700 16px Alegreya'), document.fonts.load('400 16px "Alegreya Sans"')]).then((r) => r.every((f) => f.length > 0))"""), "las fuentes incrustadas no cargan"
         assert "fonts.googleapis" not in FILE.read_text(encoding="utf-8")
 
         # 10. Ruta: ninguna mejora real queda fuera de la lista (el cinturón de ToC aparece si llevas uno peor) y la etapa cambia el resultado
@@ -246,7 +246,7 @@ def main():
           state.cls = 'Paladin'; state.spec = 'Protection'; state.bisPhase = 'PR'; bisCache.clear();
           const d = bisData(BIS_PHASES[0]), head = d.rows.find((r) => r.slot === 'head'), neck = d.rows.find((r) => r.slot === 'neck');
           state.gear[gearKey()] = { head: head.list[0].id, neck: neck.list[1].id }; render();
-          const route = document.getElementById('routeUpgrades').innerText + document.getElementById('routeSummary').innerText;
+          const route = document.getElementById('routeUpgrades').textContent + document.getElementById('routeSummary').innerText;
           const chips = document.querySelectorAll('#routeUpgrades .up-chip').length;
           const owned = document.querySelectorAll('#bisGrid li.owned').length, haves = document.querySelectorAll('#bisGrid .bis-have').length;
           const btn = !!document.getElementById('openRank');
@@ -311,7 +311,7 @@ def main():
           const rows = [...document.querySelectorAll('.gem-own .gem-list li')].map((li) => li.innerText.replace(/\\n+/g, ' | '));
           const status = ownGems().status; state.gear[gearKey()] = {}; persist(); render(); return { rows, status };
         }""", mine)
-        by = {r.split(" | ")[0]: r for r in res["rows"]}
+        by = {r.split(" | ")[0].upper(): r for r in res["rows"]}
         assert len(res["rows"]) == 5 and res["status"] == "ok", res
         assert "Enduring Eye of Zul" in by["CABEZA"] and "activo" in by["CABEZA"], by["CABEZA"]
         assert "Enduring Eye of Zul" in by["MANOS"] and "activo" in by["MANOS"], by["MANOS"]
@@ -328,7 +328,7 @@ def main():
         page.locator("#levelInput").fill("80"); page.locator("#levelInput").dispatch_event("change"); page.wait_for_timeout(500)
         page.locator("#eqImport").click(); page.locator("#eqText").fill(sims); page.locator("#eqApply").click(); page.wait_for_timeout(600)
         assert "17 piezas y 6 gemas" in page.locator("#eqIoMsg").inner_text()
-        rows = {r.split(" | ")[0]: r for r in page.evaluate("[...document.querySelectorAll('.gem-own .gem-list li')].map((li) => li.innerText.replace(/\\n+/g, ' | '))")}
+        rows = {r.split(" | ")[0].upper(): r for r in page.evaluate("[...document.querySelectorAll('.gem-own .gem-list li')].map((li) => li.innerText.replace(/\\n+/g, ' | '))")}
         assert "Solid Majestic Zircon" in rows["PECHO"] and "ya la llevas" in rows["PECHO"] and "Dreadstone" not in rows["PECHO"], rows["PECHO"]
         assert "Enduring Eye of Zul" in rows["CABEZA"] and "ya la llevas" in rows["CABEZA"]
         assert "Gema ID 23115" in rows["MANOS"]

@@ -68,7 +68,7 @@ def main():
         assert page.locator("#bisTip").count() == 0
 
         # Gemas y encantamientos: panel por especialidad y líneas en cada slot del BiS
-        assert page.locator("#gemBody .bis-card").count() == 5
+        assert page.locator("#gemBody .gem-ref .bis-card").count() == 4
         assert page.locator("#gemBody .gem-ench li").count() >= 8
         assert page.locator(".bis-card .bis-fx").count() >= 8
         assert "encantamiento" in page.locator(".bis-card .bis-fx").first.inner_text().lower()
