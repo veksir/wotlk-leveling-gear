@@ -92,7 +92,7 @@ def main():
         want = page.evaluate("JSON.stringify(equippedMap())")
         page2 = browser.new_page(viewport={"width": 1360, "height": 1000})
         page2.on("pageerror", lambda e: errors.append(str(e)))
-        page2.goto(link, wait_until="domcontentloaded"); page2.wait_for_timeout(2500)
+        page2.goto(link, wait_until="domcontentloaded"); page2.wait_for_function("typeof state !== 'undefined'", timeout=30000); page2.wait_for_timeout(500)
         assert page2.evaluate("state.cls + '|' + state.spec") == "Paladin|Protection"
         assert page2.evaluate("JSON.stringify(equippedMap())") == want
         assert "#eq=" not in page2.url
