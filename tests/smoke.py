@@ -174,6 +174,9 @@ def main():
         page.select_option("#lootSlot", "")
         page.wait_for_timeout(200)
         assert page.locator(".loot-row").count() > 0, "quitar el filtro debe recuperar el botín"
+        if not page.locator("#eqGridBox").evaluate("d => d.open"):
+            page.locator("#eqGridBox summary").click()
+            page.wait_for_timeout(150)
         page.locator("#eq-head").focus()
         page.wait_for_timeout(250)
         assert page.locator("#lootSlot").input_value() == "head", "enfocar un slot debe filtrar el botín"
