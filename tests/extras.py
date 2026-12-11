@@ -344,6 +344,16 @@ def main():
         page.evaluate("state.gear[gearKey()].legs = '36993'; render();")
         assert page.evaluate("curGems('legs').length") == 0
         page.evaluate("state.gear[gearKey()] = {}; state.gems[gearKey()] = {}; state.gemInfo = {}; persist(); render();")
+
+        # 15. El tablero tiene una casilla por slot: también el segundo anillo y el segundo abalorio
+        page.evaluate("state.cls = 'Paladin'; state.spec = 'Protection'; state.gear[gearKey()] = {}; persist(); render();")
+        page.wait_for_timeout(300)
+        slots = page.evaluate("[...document.querySelectorAll('#routeBoard .rt')].map((b) => b.dataset.slot)")
+        assert len(slots) == 17 and all(k in slots for k in ("ring1", "ring2", "trinket1", "trinket2")), slots
+        page.locator("#routeBoard .rt[data-slot='ring2']").click(); page.wait_for_timeout(300)
+        assert "Anillo 2" in page.locator("#routeDrawer h3").inner_text()
+        page.locator("#routeBoard .rt[data-slot='trinket2']").click(); page.wait_for_timeout(300)
+        assert "Abalorio 2" in page.locator("#routeDrawer h3").inner_text()
         browser.close()
     assert not errors, errors
     print("extras OK")
