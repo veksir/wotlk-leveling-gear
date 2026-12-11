@@ -64,6 +64,7 @@ La página funciona sin servidor local. Los tooltips e iconos vienen de EVOWOW; 
 - **BiS por fase**: pestañas Recién 80, PR, T7, T8, T9 y T10 (acumulativas), con **BiS**, **BiS²** y **ALT1–ALT6**.
 - **T10 curado y bandas por fase**: T10 puede usar la guía de Icy Veins; el botín de banda entra cuando abre su tier y cada slot muestra en «Más adelante» lo que cambia.
 - **Plan de farmeo y buscador**: agrupa las piezas BiS que faltan por fuente, o escribe un drop para ver si encaja y en qué puesto queda.
+- **Equipo de emblemas**: una sección propia lista todos los objetos de vendedores de emblemas para tu especialidad, ordenados por puntuación, con filtros por tipo de emblema y fase, opción de ver otras especialidades y comparación con tu pieza equipada. El ranking BiS marca el mejor objeto de emblemas de cada slot.
 - **Pesos editables, exportar/importar/compartir y piezas equipadas**: ajusta estadísticas, comparte equipo como texto o enlace `#eq=`, y marca lo que ya llevas.
 
 ### Modelo de equipo

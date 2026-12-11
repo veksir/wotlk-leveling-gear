@@ -63,6 +63,7 @@ The page works without a local server. Tooltips and icons come from EVOWOW; icon
 - **BiS by phase**: Fresh 80, PR, T7, T8, T9, and T10 tabs (cumulative), with **BiS**, **BiS²**, and **ALT1–ALT6**.
 - **Curated T10 and phased raids**: T10 can use the Icy Veins guide; raid gear enters when its tier opens, and each slot shows "Later" changes.
 - **Farming plan and finder**: group missing BiS pieces by source, or type a drop to see whether it fits and where it ranks.
+- **Emblem gear**: a dedicated section lists every emblem-vendor item for your spec, sorted by score, with emblem-type and phase filters, an all-spec toggle, and comparison against your equipped piece. The BiS ranking marks the best emblem item per slot.
 - **Editable weights, export/import/share, and equipped marks**: adjust stat weights, share gear as text or a `#eq=` link, and see what you already wear.
 
 ### Gear model
