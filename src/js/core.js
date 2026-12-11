@@ -1,7 +1,7 @@
 import { DATA } from "./data.js";
 
 const runtime = { lastGear: null, lastEquip: null, render: null };
-const STORE = { cls: "wotlk-gear-class", spec: "wotlk-gear-spec", level: "wotlk-gear-level", faction: "wotlk-gear-faction", lang: "wotlk-gear-lang", scope: "wotlk-gear-scope", phase: "wotlk-gear-phase", pvp: "wotlk-gear-pvp", alts: "wotlk-gear-alts", dungeon: "wotlk-gear-dungeon", gear: "wotlk-gear-equipped", onlyUp: "wotlk-gear-onlyup", showOffspec: "wotlk-gear-show-offspec", showHeirlooms: "wotlk-gear-show-heirlooms", fresh: "wotlk-gear-fresh", lootSlot: "wotlk-gear-loot-slot", lootSort: "wotlk-gear-loot-sort", bisPhase: "wotlk-gear-bis-phase", weights: "wotlk-gear-weights", gems: "wotlk-gear-gems", gemInfo: "wotlk-gear-gem-info", bisGuide: "wotlk-gear-bis-guide" };
+const STORE = { cls: "wotlk-gear-class", spec: "wotlk-gear-spec", level: "wotlk-gear-level", faction: "wotlk-gear-faction", lang: "wotlk-gear-lang", scope: "wotlk-gear-scope", phase: "wotlk-gear-phase", pvp: "wotlk-gear-pvp", alts: "wotlk-gear-alts", dungeon: "wotlk-gear-dungeon", gear: "wotlk-gear-equipped", onlyUp: "wotlk-gear-onlyup", showOffspec: "wotlk-gear-show-offspec", showHeirlooms: "wotlk-gear-show-heirlooms", fresh: "wotlk-gear-fresh", lootSlot: "wotlk-gear-loot-slot", lootSort: "wotlk-gear-loot-sort", bisPhase: "wotlk-gear-bis-phase", weights: "wotlk-gear-weights", gems: "wotlk-gear-gems", gemInfo: "wotlk-gear-gem-info", bisGuide: "wotlk-gear-bis-guide", embTypes: "wotlk-gear-emblem-types" };
 
 
 const I18N = {
@@ -279,6 +279,7 @@ let state = {
   fresh: load(STORE.fresh, "0") === "1",
   bisPhase: load(STORE.bisPhase, "F80"),
   bisGuide: load(STORE.bisGuide, "1") === "1",
+  embTypes: (() => { try { const a = JSON.parse(load(STORE.embTypes, "[]")); return Array.isArray(a) ? a : []; } catch (e) { return []; } })(),
   wOverride: (() => { try { return JSON.parse(load(STORE.weights, "{}")) || {}; } catch (e) { return {}; } })(),
   gems: (() => { try { return JSON.parse(load(STORE.gems, "{}")) || {}; } catch (e) { return {}; } })(),
   gemInfo: (() => { try { return JSON.parse(load(STORE.gemInfo, "{}")) || {}; } catch (e) { return {}; } })(),
@@ -502,6 +503,7 @@ function persist() {
   save(STORE.fresh, state.fresh ? "1" : "0");
   save(STORE.bisPhase, state.bisPhase || "F80");
   save(STORE.bisGuide, state.bisGuide ? "1" : "0");
+  save(STORE.embTypes, JSON.stringify(state.embTypes || []));
   save(STORE.weights, JSON.stringify(state.wOverride || {}));
   save(STORE.gems, JSON.stringify(state.gems || {}));
   save(STORE.gemInfo, JSON.stringify(state.gemInfo || {}));

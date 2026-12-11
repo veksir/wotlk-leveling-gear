@@ -469,6 +469,16 @@
   .gem-rule { margin: 0; padding: 4px 16px 14px; color: #cfd9e1; font-size: 12px; line-height: 1.5; }
   .gem-rule b { color: var(--gold); }
   .bis-emb { display: inline-block; margin-left: 6px; padding: 0 6px; border-radius: 3px; border: 1px solid var(--line, rgba(255, 255, 255, .22)); color: var(--muted); font-size: 11px; font-weight: 700; }
+  .emb-filter { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 16px 10px; }
+  .emb-filter button { font: inherit; font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--line-2); background: transparent; color: var(--muted); cursor: pointer; }
+  .emb-filter button[aria-pressed="true"] { color: var(--gold); border-color: rgba(214, 177, 92, .6); background: rgba(214, 177, 92, .1); }
+  .emb-filter button small { opacity: .7; margin-left: 4px; font-weight: 600; }
+  .emb-cur { font-size: 11px; color: var(--muted); margin: -2px 0 4px; }
+  .emb-gain { display: inline-block; margin-left: 6px; padding: 0 6px; border-radius: 3px; font-size: 11px; font-weight: 800; }
+  .emb-gain.pos { background: rgba(127, 212, 154, .16); color: #7fd49a; }
+  .emb-gain.neg { border: 1px solid var(--line-2); color: var(--muted); font-weight: 700; }
+  .emb-gain.have { background: #7fd49a; color: #06210f; }
+  .emb-more summary { cursor: pointer; font-size: 12px; color: var(--muted); padding: 4px 0; }
   .bis-emb.same { color: var(--gold); border-color: rgba(214, 177, 92, .5); }
   .bis-guide-tag { display: inline-block; margin-left: 6px; padding: 0 6px; border-radius: 3px; border: 1px solid rgba(214, 177, 92, .5); color: var(--gold); font-size: 11px; font-weight: 700; }
   .bis-guide-toggle[hidden] { display: none; }

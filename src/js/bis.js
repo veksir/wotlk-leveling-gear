@@ -105,27 +105,66 @@ function bisData(ph) {
   return data;
 }
 
-function emblemDelta(e, top) {
-  if (!top || top.it.n === e.it.n) return '<span class="bis-emb same">' + L("= BiS", "= BiS") + "</span>";
-  if (!(e.score > 0) || !(top.score > 0)) return "";
-  const d = (e.score / top.score - 1) * 100;
-  return '<span class="bis-emb">' + (d >= -0.05 ? "+" : "−") + Math.abs(d).toFixed(1).replace(".", state.lang === "en" ? "." : ",") + L(" % vs BiS", "% vs BiS") + "</span>";
+const EMB_ORDER = ["heroism", "valor", "conquest", "triumph", "frost"];
+
+const emblemCtx = { data: null };
+
+const EMB_SHOW = 4;
+
+function emblemGain(it, sc, cur) {
+  if (cur.names.has(it.n)) return '<span class="emb-gain have">✓ ' + L("lo llevas", "equipped") + "</span>";
+  if (!cur.hasAny || !(cur.score > 0)) return '<span class="emb-gain pos">' + L("pieza vacía", "empty slot") + "</span>";
+  const g = (sc - cur.score) / cur.score, n = Math.abs(g * 100), txt = g > 3 ? ">300" : n.toFixed(n < 10 ? 1 : 0).replace(".", state.lang === "en" ? "." : ",");
+  return '<span class="emb-gain ' + (g >= 0 ? "pos" : "neg") + '" title="' + esc(L("Frente a lo que llevas en este slot", "Versus what you wear in this slot")) + '">' + (g >= 0 ? "+" : "−") + txt + " %</span>";
+}
+
+function emblemLine(x, cur) {
+  const icon = x.it.i ? '<img class="bis-ic" src="' + esc(iconSrc(x.it.i)) + '" alt="" loading="lazy" onerror="this.style.visibility=\'hidden\'">' : '<span class="bis-ic"></span>';
+  return "<li>" + icon + "<div>" + itemLink(x.id, false, "bis-name") + emblemGain(x.it, x.sc, cur) + '<span class="bis-sub">iLvl ' + x.it.ilvl + " · " + badgeHtml(obtainInfo(x.it)) + "</span></div></li>";
 }
 
 function renderEmblems(data) {
-  const rows = data.rows, covered = rows.filter((r) => r.embs.length), picks = [];
-  covered.forEach((r) => r.embs.forEach((e) => picks.push(e)));
+  emblemCtx.data = data;
+  const spec = currentSpec(), w = weightsFor(spec, false, 80), eq = equippedMap();
+  const all = {}, perRow = data.rows.map((r) => {
+    const seen = new Set(), items = [];
+    (data.pools[rowPool(r)] || []).forEach((e) => {
+      if (!isEmblemItem(e.it) || seen.has(e.it.n)) return;
+      seen.add(e.it.n);
+      items.push({ id: e.id, it: e.it, sc: bisScore(spec, w, e.it) });
+    });
+    items.forEach((x) => { all[x.it.src.cur] = (all[x.it.src.cur] || 0) + 1; });
+    return { r, items: items.sort((a, b) => b.sc - a.sc) };
+  });
+  const types = EMB_ORDER.filter((k) => all[k]);
+  const picked = (state.embTypes || []).filter((k) => types.includes(k));
+  const show = picked.length ? picked : types;
   $("emblemHeading").textContent = L("Equipo de emblemas", "Emblem gear");
-  $("emblemCount").textContent = covered.length + " / " + rows.length + L(" slots · iLvl medio ", " slots · avg iLvl ") + (picks.length ? Math.round(picks.reduce((a, e) => a + e.it.ilvl, 0) / picks.length) : "—");
-  $("emblemIntro").textContent = L("Lo mejor que puedes comprar solo con emblemas en esta fase, una pieza por slot, ordenado por la misma puntuación que el ranking. El porcentaje compara con el BiS de la fase (que puede ser de banda o de mazmorra).", "The best you can buy with emblems alone in this phase, one piece per slot, ranked by the same score as the BiS ranking. The percentage compares with the phase BiS (which may be a raid or dungeon drop).");
-  $("emblemGrid").innerHTML = rows.map((r) => {
-    const body = r.embs.length ? "<ol>" + r.embs.map((e) => {
-      const icon = e.it.i ? '<img class="bis-ic" src="' + esc(iconSrc(e.it.i)) + '" alt="" loading="lazy" onerror="this.style.visibility=\'hidden\'">' : '<span class="bis-ic"></span>';
-      return "<li>" + icon + "<div>" + itemLink(e.id, false, "bis-name") + emblemDelta(e, r.top) + '<span class="bis-sub">iLvl ' + e.it.ilvl + " · " + badgeHtml(obtainInfo(e.it)) + "</span></div></li>";
-    }).join("") + "</ol>" : '<div class="bis-empty">' + L("Sin opción de emblemas en este slot", "No emblem option for this slot") + "</div>";
-    return '<article class="bis-card emb-card"><h3>' + esc(bisPairLabel(r.slot)) + "</h3>" + body + "</article>";
+  $("emblemIntro").textContent = L("Todo lo que puedes comprar con emblemas en esta fase, de mejor a peor por slot. El porcentaje compara con la pieza que llevas puesta en ese slot (márcalas en «Tu equipo actual»). Elige uno o varios tipos de emblema; sin elegir ninguno se ven todos.", "Everything you can buy with emblems in this phase, best to worst per slot. The percentage compares with the piece you wear in that slot (set them in “Your current gear”). Pick one or several emblem types; with none picked all are shown.");
+  $("emblemFilter").innerHTML = types.map((k) => '<button type="button" data-emb="' + k + '" aria-pressed="' + picked.includes(k) + '">' + esc(CURRENCY_LABEL[k][state.lang === "en" ? 1 : 0]) + "<small>" + all[k] + "</small></button>").join("") +
+    (picked.length ? '<button type="button" data-emb="*">' + L("Ver todos", "Show all") + "</button>" : "");
+  let covered = 0;
+  $("emblemGrid").innerHTML = perRow.map(({ r, items }) => {
+    const list = items.filter((x) => show.includes(x.it.src.cur)), cur = rowCurrent(r, spec, w);
+    if (list.length) covered++;
+    const worn = cur.items.map((it) => it.n).join(" · ");
+    const head = '<div class="emb-cur">' + (worn ? L("Llevas: ", "Wearing: ") + esc(worn) : L("Sin pieza indicada", "No piece set")) + "</div>";
+    const body = list.length ? "<ol>" + list.slice(0, EMB_SHOW).map((x) => emblemLine(x, cur)).join("") + "</ol>" +
+      (list.length > EMB_SHOW ? '<details class="emb-more"><summary>' + L("Ver " + (list.length - EMB_SHOW) + " más", "See " + (list.length - EMB_SHOW) + " more") + "</summary><ol>" + list.slice(EMB_SHOW).map((x) => emblemLine(x, cur)).join("") + "</ol></details>" : "")
+      : '<div class="bis-empty">' + L("Sin opciones con este tipo de emblema", "No options with this emblem type") + "</div>";
+    return '<article class="bis-card emb-card"><h3>' + esc(bisPairLabel(r.slot)) + "</h3>" + head + body + "</article>";
   }).join("");
+  $("emblemCount").textContent = covered + " / " + data.rows.length + L(" slots con opciones", " slots with options");
 }
+$("emblemFilter").addEventListener("click", (e) => {
+  const b = e.target.closest("button[data-emb]");
+  if (!b) return;
+  const k = b.dataset.emb, cur = new Set(state.embTypes || []);
+  if (k === "*") cur.clear(); else if (cur.has(k)) cur.delete(k); else cur.add(k);
+  state.embTypes = EMB_ORDER.filter((x) => cur.has(x));
+  persist();
+  if (emblemCtx.data) renderEmblems(emblemCtx.data);
+});
 
 function bisCompletes(e, data) {
   if (!data.totals || !data.caps) return "";
@@ -403,6 +442,7 @@ function gameId(it) { return Object.keys(GEAR_ITEMS).find((id) => GEAR_ITEMS[id]
 
 function renderRoute(data, ph) {
   const spec = currentSpec(), w = weightsFor(spec, false, 80), labels = SLOT_LABEL[state.lang] || SLOT_LABEL.es;
+  renderEmblems(data);
   $("routeHeading").textContent = L("Tu ruta a nivel 80", "Your level 80 route");
   $("routeIntro").textContent = L("Tres pasos: indica lo que ya tienes, elige hasta dónde está abierto tu servidor y mira qué te mejora y dónde conseguirlo. Todo se calcula para nivel 80.", "Three steps: enter what you already have, choose how far your server is open, and see what upgrades you and where to get it. Everything is calculated for level 80.");
   $("routeSpec").textContent = state.cls + " · " + state.spec;
@@ -831,7 +871,6 @@ function renderBis(spec) {
     }).join("") + "<small>" + t("capsNote") + "</small>";
   } else box.hidden = true;
   $("bisGrid").innerHTML = data.rows.map((r) => bisCard(r, data, ph)).join("");
-  renderEmblems(data);
   renderBisFind();
   const mp = metaPlan(data);
   $("bisMeta").hidden = !mp;
@@ -843,4 +882,4 @@ function renderBis(spec) {
 }
 /* ---------- Pesos de estadísticas editables ---------- */
 
-export { BIS_PHASES, BIS_F80, BIS_TABS, bisTabShort, bisTabLabel, bisOpts, BIS_ALTS, bisCache, bisCtx, bisRows, EMBLEM_CUR, isEmblemItem, bisGuideFor, applyRefBis, bisData, emblemDelta, renderEmblems, bisCompletes, bisPairLabel, bisOwned, GEM_COLORS, ES_MARK, NOTE_EN, noteText, gemColorName, gemLink, enchLink, refFor, extraSocketsFor, gemPlan, gemColorOf, ENCH_EXTRA, sameStatKeys, statTotal, enchChoices, enchHtml, bisFx, enchValueText, renderGems, bisScore, GLYPH_PATH, GLYPH_OF, glyphFor, iconBox, srcGlyph, srcLine, routeCtx, ROUTE_LEFT, ROUTE_RIGHT, ROUTE_WEAP, routeTile, routeDrawer, expandPairs, renderRouteBoard, gainTxt, ROUTE_MIN_GAIN, rowSlots, rowPool, equippedMark, rowCurrent, rowUpgrades, upLine, gameId, renderRoute, sourceGroup, renderPlan, bisLater, bisLaterHtml, bisCard, colorWord, colorNoun, GEM_BY_ID, GEM_COLOR_KEYS, gemRef, colorsOf, curGems, entriesFromRows, entriesFromEquipped, setGemPlan, metaText, swapSteps, metaPlan, GEM_COLOR_LABEL, gemEditor, gemColorLabelOf, ownGems, BIS_FIRST, bisItemStatus, bisStatusText, bisFindShow, bisFindMatches, bisFindSearch, renderBisFind, renderBis };
+export { BIS_PHASES, BIS_F80, BIS_TABS, bisTabShort, bisTabLabel, bisOpts, BIS_ALTS, bisCache, bisCtx, bisRows, EMBLEM_CUR, isEmblemItem, bisGuideFor, applyRefBis, bisData, EMB_ORDER, emblemCtx, EMB_SHOW, emblemGain, emblemLine, renderEmblems, bisCompletes, bisPairLabel, bisOwned, GEM_COLORS, ES_MARK, NOTE_EN, noteText, gemColorName, gemLink, enchLink, refFor, extraSocketsFor, gemPlan, gemColorOf, ENCH_EXTRA, sameStatKeys, statTotal, enchChoices, enchHtml, bisFx, enchValueText, renderGems, bisScore, GLYPH_PATH, GLYPH_OF, glyphFor, iconBox, srcGlyph, srcLine, routeCtx, ROUTE_LEFT, ROUTE_RIGHT, ROUTE_WEAP, routeTile, routeDrawer, expandPairs, renderRouteBoard, gainTxt, ROUTE_MIN_GAIN, rowSlots, rowPool, equippedMark, rowCurrent, rowUpgrades, upLine, gameId, renderRoute, sourceGroup, renderPlan, bisLater, bisLaterHtml, bisCard, colorWord, colorNoun, GEM_BY_ID, GEM_COLOR_KEYS, gemRef, colorsOf, curGems, entriesFromRows, entriesFromEquipped, setGemPlan, metaText, swapSteps, metaPlan, GEM_COLOR_LABEL, gemEditor, gemColorLabelOf, ownGems, BIS_FIRST, bisItemStatus, bisStatusText, bisFindShow, bisFindMatches, bisFindSearch, renderBisFind, renderBis };
