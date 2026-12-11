@@ -328,6 +328,7 @@ def main():
         page.locator("#levelInput").fill("80"); page.locator("#levelInput").dispatch_event("change"); page.wait_for_timeout(500)
         page.locator("#eqImport").click(); page.locator("#eqText").fill(sims); page.locator("#eqApply").click(); page.wait_for_timeout(600)
         assert "17 piezas y 6 gemas" in page.locator("#eqIoMsg").inner_text()
+        assert page.evaluate("equippedMap().relic") == "40707" and page.locator("#eqText").input_value() == ""
         rows = {r.split(" | ")[0].upper(): r for r in page.evaluate("[...document.querySelectorAll('.gem-own .gem-list li')].map((li) => li.innerText.replace(/\\n+/g, ' | '))")}
         assert "Solid Majestic Zircon" in rows["PECHO"] and "ya la llevas" in rows["PECHO"] and "Dreadstone" not in rows["PECHO"], rows["PECHO"]
         assert "Enduring Eye of Zul" in rows["CABEZA"] and "ya la llevas" in rows["CABEZA"]
