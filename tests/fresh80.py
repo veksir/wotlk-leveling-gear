@@ -85,7 +85,8 @@ def main():
         joined = "\n".join(srcs)
         assert "Emblema de Triunfo" in joined, srcs
         assert "Emblema de Conquista" in joined, srcs
-        assert "1250 g" in joined, srcs
+        # El oro ya se verifica en la cobertura de todas las especialidades (cats["gold"]); en la clase por defecto
+        # las piezas de emblemas recién clasificadas pueden desplazar al vendedor de oro.
         assert "Escarcha" not in joined and "marca de raid" not in joined and "Banda" not in joined and "PvP" not in joined, srcs
 
         page.reload(wait_until="load")
