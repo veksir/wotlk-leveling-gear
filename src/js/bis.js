@@ -402,8 +402,8 @@ function renderRoute(data, ph) {
 
 function sourceGroup(it) {
   const s = it.src || {}, o = obtainInfo(it);
-  if (s.t === "Drop") return { key: "D|" + (s.zid || s.z) + "|" + (s.n || ""), title: [s.z, s.n || L("drop de la zona", "zone drop"), s.df ? diffLabel(s.df) : ""].filter(Boolean).join(" · "), o };
-  if (s.t === "Vendor") return { key: "V|" + (s.n || "") + "|" + (s.cur || ""), title: [s.n, s.cur === "gold" ? L("Oro", "Gold") : s.cur === "reputation" ? L("Reputación", "Reputation") : s.cur ? currencyLabel(s.cur) : ""].filter(Boolean).join(" · "), o };
+  if (s.t === "Drop") return { key: "D|" + (s.zid || s.z) + "|" + (s.n || ""), title: [s.z, s.n || L("drop de la zona", "zone drop"), s.df ? diffLabel(s.df) : ""].filter(Boolean).join(", "), o };
+  if (s.t === "Vendor") return { key: "V|" + (s.n || "") + "|" + (s.cur || ""), title: [s.n, s.cur === "gold" ? L("Oro", "Gold") : s.cur === "reputation" ? L("Reputación", "Reputation") : s.cur ? currencyLabel(s.cur) : ""].filter(Boolean).join(", "), o };
   return { key: "X|" + s.t + "|" + o.detail, title: o.detail, o };
 }
 
