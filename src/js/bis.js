@@ -1,9 +1,9 @@
 import { DATA } from "./data.js";
 import { state, $, t, L, esc, currentSpec, specSlots, equippedMap, gearKey, gearItem, itemLink, persist, renderSeg, scheduleRefresh, SLOT_LABEL, levelItem, eqNorm, iconSrc, STORE, load, save } from "./core.js";
-import { ENG, GEAR_ITEMS, gemColors, computeGear, weightsFor, freshAccessible, raidGated, itemFactions } from "./engine.js";
+import { ENG, GEAR_ITEMS, gemColors, computeGear, weightsFor, freshAccessible, raidGated, itemFactions, evalItem } from "./engine.js";
 import { evalEquip } from "./equipment.js";
 import { averageItemLevel, fmtIlvl, isHeroicOnlyDrop, heroicRequirement } from "./heroic.js";
-import { partLabel, badgeHtml, obtainInfo, bisLabel, rankPill, diffLabel, currencyLabel } from "./format.js";
+import { partLabel, badgeHtml, obtainInfo, bisLabel, rankPill, diffLabel, currencyLabel, CURRENCY_LABEL } from "./format.js";
 const BIS_PHASES = [
   { key: "PR", scope: "noraid", phase: 0, raidOpen: 0, es: "Pre-banda: todo lo que no es de banda, de todas las fases del servidor (las mazmorras ya están abiertas): heroicas de ToC, Forja/Foso/Salas de ICC, reputaciones, profesiones y emblemas. Quedan fuera los vendedores de Frost y el botín de banda: esperan a su tier.", en: "Pre-raid: everything that is not raid gear, from every phase of the server (dungeons are already open): ToC, Forge/Pit/Halls of ICC heroics, reputations, professions and emblems. Frost vendors and raid loot are left out: they wait for their tier." },
   { key: "T7", scope: "raid", phase: 1, raidOpen: 1, es: "Se abre la fase 1 de banda: Naxxramas, Obsidian Sanctum y Eye of Eternity, más todo lo anterior.", en: "Raid phase 1 opens: Naxxramas, Obsidian Sanctum and Eye of Eternity, plus everything before." },
