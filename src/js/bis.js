@@ -270,22 +270,20 @@ const srcLine = (it) => { const o = obtainInfo(it); return '<svg viewBox="0 0 24
 
 let routeCtx = { sig: "" };
 
-const ROUTE_LEFT = ["head", "neck", "shoulder", "back", "chest", "wrist"], ROUTE_RIGHT = ["hands", "waist", "legs", "feet", "ring1", "trinket1"], ROUTE_WEAP = ["mainhand", "offhand", "ranged", "relic"];
-
-const ROUTE_ROW_LABEL = { ring1: ["Anillos", "Rings"], trinket1: ["Abalorios", "Trinkets"] };
+const ROUTE_LEFT = ["head", "neck", "shoulder", "back", "chest", "wrist"], ROUTE_RIGHT = ["hands", "waist", "legs", "feet", "ring1", "ring2", "trinket1", "trinket2"], ROUTE_WEAP = ["mainhand", "offhand", "ranged", "relic"];
 
 function routeTile(x, sel) {
   const have = x.cur.items[0], best = x.ups[0], state = !x.cur.hasAny ? "empty" : x.ups.length ? "upg" : "max";
-  const gain = best && best.gain !== Infinity ? "+" + Math.round(best.gain * 100) + " %" : "", glyph = glyphFor(x.r.slot);
+  const gain = best && best.gain !== Infinity ? "+" + Math.round(best.gain * 100) + " %" : "", glyph = glyphFor(x.key);
   const showIt = have || (best && best.it);
   const bd = state === "max" ? "✓" : state === "upg" ? gain : best ? L("nuevo", "new") : "";
-  return '<button type="button" class="rt ' + state + (sel ? " sel" : "") + '" data-slot="' + esc(x.r.slot) + '" aria-pressed="' + (sel ? "true" : "false") + '">' + iconBox(have, glyph, { empty: !have, bd, ok: state === "max", s: 48 }) +
+  return '<button type="button" class="rt ' + state + (sel ? " sel" : "") + '" data-slot="' + esc(x.key) + '" aria-pressed="' + (sel ? "true" : "false") + '">' + iconBox(have, glyph, { empty: !have, bd, ok: state === "max", s: 48 }) +
     '<span class="tx"><span class="mute">' + esc(x.label) + '</span><span class="nm q' + (have ? have.q || 0 : 0) + '">' + (have ? esc(have.n) : '<span class="mute">' + L("sin pieza", "empty") + "</span>") + "</span></span></button>";
 }
 
 function routeDrawer(x, hasGear) {
   if (!x) return "";
-  const ref = refFor(), spec = currentSpec(), w = weightsFor(spec, false, 80), have = x.cur.items[0], glyph = glyphFor(x.r.slot);
+  const ref = refFor(), spec = currentSpec(), w = weightsFor(spec, false, 80), have = x.cur.items[0], glyph = glyphFor(x.key);
   const pos = have ? (() => { const i = x.r.list.findIndex((e) => e.it.n === have.n); return i >= 0 ? bisLabel(i, x.r.pair) : L("fuera del top", "outside the top"); })() : "";
   const line = (u, i) => '<li class="u"><span class="p' + (u.gain === Infinity ? " empty" : "") + '">' + (u.gain === Infinity ? L("nueva", "new") : "+" + Math.round(u.gain * 100) + " %") + "</span>" + iconBox(u.it, glyph, { s: 40 }) + '<div><span class="nm q' + (u.it.q || 0) + '">' + itemLink(gameId(u.it), false, "bis-name") + "</span>" + (i === 0 && x.r.list[0] && x.r.list[0].it.n === u.it.n ? '<span class="rd-best">' + L("mejor opción", "best option") + "</span>" : "") + "<small>iLvl " + u.it.ilvl + " " + srcLine(u.it) + "</small></div></li>";
   const shown = x.ups.slice(0, 4), rest = x.ups.slice(4, 30);
@@ -299,13 +297,28 @@ function routeDrawer(x, hasGear) {
     (fx.length ? '<div class="rd-fx">' + fx.join("") + "</div>" : "");
 }
 
+function expandPairs(rows, data) {
+  const spec = currentSpec(), w = weightsFor(spec, false, 80), eq = equippedMap(), labels = SLOT_LABEL[state.lang] || SLOT_LABEL.es, out = [];
+  rows.forEach((x) => {
+    if (!x.r.pair) { out.push(Object.assign({}, x, { key: x.r.slot })); return; }
+    const keys = [x.r.slot, x.r.slot.slice(0, -1) + "2"];
+    keys.forEach((k) => {
+      const it = eq[k] && gearItem(eq[k]) ? gearItem(eq[k]) : null, score = it ? bisScore(spec, w, it) : 0;
+      const cur = { items: it ? [it] : [], names: x.cur.names, score, sum: score, hasAny: !!it };
+      out.push({ r: x.r, key: k, label: labels[k] || k, cur, ups: rowUpgrades(x.r, data, spec, w, cur) });
+    });
+  });
+  return out;
+}
+
 function renderRouteBoard(rows, withUps, hasGear) {
   const by = {};
-  rows.forEach((x) => { by[x.r.slot] = x; });
+  expandPairs(rows, routeCtx.data).forEach((x) => { by[x.key] = x; });
   const sig = state.bisPhase + "|" + JSON.stringify(equippedMap());
   if (routeCtx.sig !== sig) { routeCtx.sig = sig; state.routeSlotUser = false; }
-  if (!state.routeSlotUser || !by[state.routeSlot]) state.routeSlot = (withUps[0] || rows[0] || { r: {} }).r.slot;
-  const col = (keys) => '<div class="rcol">' + keys.filter((k) => by[k]).map((k) => routeTile(Object.assign({}, by[k], { label: ROUTE_ROW_LABEL[k] ? L(ROUTE_ROW_LABEL[k][0], ROUTE_ROW_LABEL[k][1]) : by[k].label }), k === state.routeSlot)).join("") + "</div>";
+  const bestKey = Object.keys(by).filter((k) => by[k].ups.length).sort((a, b) => (by[b].ups[0].gain === Infinity ? 1e9 : by[b].ups[0].gain) - (by[a].ups[0].gain === Infinity ? 1e9 : by[a].ups[0].gain))[0];
+  if (!state.routeSlotUser || !by[state.routeSlot]) state.routeSlot = bestKey || Object.keys(by)[0];
+  const col = (keys) => '<div class="rcol">' + keys.filter((k) => by[k]).map((k) => routeTile(by[k], k === state.routeSlot)).join("") + "</div>";
   $("routeBoard").innerHTML = col(ROUTE_LEFT) + col(ROUTE_RIGHT) + '<div class="rweap">' + ROUTE_WEAP.filter((k) => by[k]).map((k) => routeTile(by[k], k === state.routeSlot)).join("") + "</div>";
   $("routeDrawer").innerHTML = routeDrawer(by[state.routeSlot], hasGear);
 }
@@ -793,4 +806,4 @@ function renderBis(spec) {
 }
 /* ---------- Pesos de estadísticas editables ---------- */
 
-export { BIS_PHASES, BIS_F80, BIS_TABS, bisTabShort, bisTabLabel, bisOpts, BIS_ALTS, bisCache, bisCtx, bisRows, bisGuideFor, applyRefBis, bisData, bisCompletes, bisPairLabel, bisOwned, GEM_COLORS, ES_MARK, NOTE_EN, noteText, gemColorName, gemLink, enchLink, refFor, extraSocketsFor, gemPlan, gemColorOf, ENCH_EXTRA, sameStatKeys, statTotal, enchChoices, enchHtml, bisFx, enchValueText, renderGems, bisScore, GLYPH_PATH, GLYPH_OF, glyphFor, iconBox, srcGlyph, srcLine, routeCtx, ROUTE_LEFT, ROUTE_RIGHT, ROUTE_WEAP, ROUTE_ROW_LABEL, routeTile, routeDrawer, renderRouteBoard, ROUTE_MIN_GAIN, rowSlots, rowPool, equippedMark, rowCurrent, rowUpgrades, upLine, gameId, renderRoute, sourceGroup, renderPlan, bisLater, bisLaterHtml, bisCard, colorWord, colorNoun, GEM_BY_ID, GEM_COLOR_KEYS, gemRef, colorsOf, curGems, entriesFromRows, entriesFromEquipped, setGemPlan, metaText, swapSteps, metaPlan, GEM_COLOR_LABEL, gemEditor, gemColorLabelOf, ownGems, BIS_FIRST, bisItemStatus, bisStatusText, bisFindShow, bisFindMatches, bisFindSearch, renderBisFind, renderBis };
+export { BIS_PHASES, BIS_F80, BIS_TABS, bisTabShort, bisTabLabel, bisOpts, BIS_ALTS, bisCache, bisCtx, bisRows, bisGuideFor, applyRefBis, bisData, bisCompletes, bisPairLabel, bisOwned, GEM_COLORS, ES_MARK, NOTE_EN, noteText, gemColorName, gemLink, enchLink, refFor, extraSocketsFor, gemPlan, gemColorOf, ENCH_EXTRA, sameStatKeys, statTotal, enchChoices, enchHtml, bisFx, enchValueText, renderGems, bisScore, GLYPH_PATH, GLYPH_OF, glyphFor, iconBox, srcGlyph, srcLine, routeCtx, ROUTE_LEFT, ROUTE_RIGHT, ROUTE_WEAP, routeTile, routeDrawer, expandPairs, renderRouteBoard, ROUTE_MIN_GAIN, rowSlots, rowPool, equippedMark, rowCurrent, rowUpgrades, upLine, gameId, renderRoute, sourceGroup, renderPlan, bisLater, bisLaterHtml, bisCard, colorWord, colorNoun, GEM_BY_ID, GEM_COLOR_KEYS, gemRef, colorsOf, curGems, entriesFromRows, entriesFromEquipped, setGemPlan, metaText, swapSteps, metaPlan, GEM_COLOR_LABEL, gemEditor, gemColorLabelOf, ownGems, BIS_FIRST, bisItemStatus, bisStatusText, bisFindShow, bisFindMatches, bisFindSearch, renderBisFind, renderBis };
