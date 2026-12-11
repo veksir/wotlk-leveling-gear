@@ -12,7 +12,7 @@ Guía de subida y planificador BiS de nivel 80 para WotLK Classic. Responde una 
 
 Incluye las 10 clases de WotLK, 31 especialidades, niveles 1–80, Horda/Alianza y español/inglés.
 
-![Interfaz en español](docs/screenshot-es.png)
+![Tablero de ruta con mejoras y vendedores de emblemas](docs/screenshot-es.png)
 
 ## Contenido
 

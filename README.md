@@ -12,7 +12,7 @@ Leveling guide and level 80 BiS planner for WotLK Classic. It answers one questi
 
 Supports all 10 WotLK classes, 31 specializations, levels 1–80, Horde/Alliance, and both English and Spanish.
 
-![English interface](docs/screenshot-en.png)
+![Route board with upgrades and emblem vendors](docs/screenshot-en.png)
 
 ## Contents
 
