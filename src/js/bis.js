@@ -235,6 +235,8 @@ function renderGems() {
   if (!ref) { box.innerHTML = ""; return; }
   const col = (title, list) => '<article class="bis-card"><h3>' + esc(title) + "</h3>" + (list.length ? "<ol class=\"gem-list\">" + list.map((g, i) => "<li>" + (i === 0 ? rankPill("1ª") : rankPill(i + 1 + "ª")) + "<div>" + gemLink(g) + '<span class="bis-sub">' + esc(noteText(g.stats)) + "</span></div></li>").join("") + "</ol>" : '<div class="bis-empty">—</div>') + "</article>";
   const metaList = ref.meta ? [ref.meta] : [];
+  // Cada columna solo muestra gemas que encajan con ese color de ranura (una gema azul pura no va en la roja ni en la amarilla).
+  const fitColor = (list, c) => (list || []).filter((g) => gemColors(g.name).includes(c));
   const slotsOrder = ["head", "shoulder", "back", "chest", "wrist", "hands", "waist", "legs", "feet", "mainhand", "offhand", "ranged"];
   const labels = SLOT_LABEL[state.lang] || SLOT_LABEL.es;
   const ench = slotsOrder.filter((k) => ref.enchants[k]).map((k) => "<li><span class=\"gem-slot\">" + esc(labels[k] || k) + '</span><div class="gem-ench-cell">' + enchHtml(k, ref, currentSpec(), weightsFor(currentSpec(), false, 80), false) + "</div></li>").join("");
@@ -242,7 +244,7 @@ function renderGems() {
   const own = ownGems();
   const ench2 = slotsOrder.filter((k) => ref.enchants[k]).map((k) => '<li class="gown">' + iconBox(null, glyphFor(k), { s: 36 }) + '<div class="gown-t"><span class="mute">' + esc(labels[k] || k) + '</span></div><div class="gem-ench-cell gown-g">' + enchHtml(k, ref, currentSpec(), weightsFor(currentSpec(), false, 80), false) + "</div></li>").join("");
   box.innerHTML = own.html + '<div class="gem-ench-wrap"><h3>' + t("gemEnchants") + '</h3><ol class="gem-ench gem-list">' + ench2 + "</ol></div>" +
-    '<details class="gem-ref"><summary>' + L("Gemas recomendadas por color", "Recommended gems by color") + '</summary><div class="bis-grid">' + col(t("gemMeta"), metaList) + col(gemColorName("red"), ref.red) + col(gemColorName("yellow"), ref.yellow) + col(gemColorName("blue"), ref.blue) + "</div></details>" +
+    '<details class="gem-ref"><summary>' + L("Gemas recomendadas por color", "Recommended gems by color") + '</summary><div class="bis-grid">' + col(t("gemMeta"), metaList) + col(gemColorName("red"), fitColor(ref.red, "red")) + col(gemColorName("yellow"), fitColor(ref.yellow, "yellow")) + col(gemColorName("blue"), fitColor(ref.blue, "blue")) + "</div></details>" +
     (rule ? '<p class="gem-rule"><b>' + t("gemRule") + "</b> " + esc(rule) + "</p>" : "");
 }
 
