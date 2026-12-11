@@ -274,7 +274,7 @@ const ROUTE_LEFT = ["head", "neck", "shoulder", "back", "chest", "wrist"], ROUTE
 
 function routeTile(x, sel) {
   const have = x.cur.items[0], best = x.ups[0], state = !x.cur.hasAny ? "empty" : x.ups.length ? "upg" : "max";
-  const gain = best && best.gain !== Infinity ? "+" + Math.round(best.gain * 100) + " %" : "", glyph = glyphFor(x.key);
+  const gain = best && best.gain !== Infinity ? gainTxt(best.gain) : "", glyph = glyphFor(x.key);
   const showIt = have || (best && best.it);
   const bd = state === "max" ? "✓" : state === "upg" ? gain : best ? L("nuevo", "new") : "";
   return '<button type="button" class="rt ' + state + (sel ? " sel" : "") + '" data-slot="' + esc(x.key) + '" aria-pressed="' + (sel ? "true" : "false") + '">' + iconBox(have, glyph, { empty: !have, bd, ok: state === "max", s: 48 }) +
@@ -285,7 +285,7 @@ function routeDrawer(x, hasGear) {
   if (!x) return "";
   const ref = refFor(), spec = currentSpec(), w = weightsFor(spec, false, 80), have = x.cur.items[0], glyph = glyphFor(x.key);
   const pos = have ? (() => { const i = x.r.list.findIndex((e) => e.it.n === have.n); return i >= 0 ? bisLabel(i, x.r.pair) : L("fuera del top", "outside the top"); })() : "";
-  const line = (u, i) => '<li class="u"><span class="p' + (u.gain === Infinity ? " empty" : "") + '">' + (u.gain === Infinity ? L("nueva", "new") : "+" + Math.round(u.gain * 100) + " %") + "</span>" + iconBox(u.it, glyph, { s: 40 }) + '<div><span class="nm q' + (u.it.q || 0) + '">' + itemLink(gameId(u.it), false, "bis-name") + "</span>" + (i === 0 && x.r.list[0] && x.r.list[0].it.n === u.it.n ? '<span class="rd-best">' + L("mejor opción", "best option") + "</span>" : "") + "<small>iLvl " + u.it.ilvl + " " + srcLine(u.it) + "</small></div></li>";
+  const line = (u, i) => '<li class="u"><span class="p' + (u.gain === Infinity ? " empty" : "") + '">' + (u.gain === Infinity ? L("nueva", "new") : gainTxt(u.gain)) + "</span>" + iconBox(u.it, glyph, { s: 40 }) + '<div><span class="nm q' + (u.it.q || 0) + '">' + itemLink(gameId(u.it), false, "bis-name") + "</span>" + (i === 0 && x.r.list[0] && x.r.list[0].it.n === u.it.n ? '<span class="rd-best">' + L("mejor opción", "best option") + "</span>" : "") + "<small>iLvl " + u.it.ilvl + " " + srcLine(u.it) + "</small></div></li>";
   const shown = x.ups.slice(0, 4), rest = x.ups.slice(4, 30);
   const fx = [];
   if (ref && ref.enchants[x.r.slot]) fx.push("<span><b>" + t("gemEnchant") + "</b>" + enchHtml(x.r.slot, ref, spec, w, true) + "</span>");
@@ -330,6 +330,8 @@ $("routeBoard").addEventListener("click", (e) => {
   renderRoute(routeCtx.data, routeCtx.ph);
 });
 
+const gainTxt = (g) => (g > 3 ? ">300 %" : "+" + Math.round(g * 100) + " %");
+
 const ROUTE_MIN_GAIN = 0.03;
 
 const rowSlots = (r) => (r.pair ? [r.slot, r.slot.slice(0, -1) + "2"] : [r.slot]);
@@ -364,7 +366,7 @@ function rowUpgrades(r, data, spec, w, cur) {
 
 function upLine(x, r, withGain) {
   const i = r.list.findIndex((e) => e.it.n === x.it.n), lab = i >= 0 ? bisLabel(i, r.pair) : "";
-  const gain = !withGain ? '<span class="up-gain empty">' + L("conseguir", "get") + "</span>" : x.gain === Infinity ? '<span class="up-gain empty">' + L("pieza vacía", "empty slot") + "</span>" : '<span class="up-gain">+' + Math.round(x.gain * 100) + " %</span>";
+  const gain = !withGain ? '<span class="up-gain empty">' + L("conseguir", "get") + "</span>" : x.gain === Infinity ? '<span class="up-gain empty">' + L("pieza vacía", "empty slot") + "</span>" : '<span class="up-gain">' + gainTxt(x.gain) + "</span>";
   return "<li>" + gain + "<span>" + itemLink(gameId(x.it), false, "bis-name") + ' <span class="bis-sub" style="display:inline">iLvl ' + x.it.ilvl + " · " + badgeHtml(obtainInfo(x.it)) + "</span>" + (lab ? " " + rankPill(lab) : "") + "</span></li>";
 }
 
@@ -380,7 +382,12 @@ function renderRoute(data, ph) {
   $("routeS2").textContent = L("Etapa de tu servidor", "Your server's stage");
   $("routeS2Hint").textContent = L("Elige hasta dónde tienes abierto: «Recién 80» no usa heroicas; «Heroicas» suma todas las mazmorras; de T7 a T10 se van abriendo las bandas.", "Choose how far you are open: \"Fresh 80\" uses no heroics; \"Heroics\" adds every dungeon; T7 to T10 open the raids one by one.");
   $("routeS3").textContent = L("Qué te mejora y dónde conseguirlo", "What upgrades you and where to get it");
-  const hasGear = Object.keys(equippedMap()).length > 0;
+  const eqN = Object.keys(equippedMap()).length, hasGear = eqN > 0;
+  const gemN = Object.values(state.gems[gearKey()] || {}).reduce((a, x) => a + (x.g || []).filter(Boolean).length, 0);
+  $("eqStatus").textContent = eqN ? L(eqN + " piezas indicadas" + (gemN ? " y " + gemN + " gemas" : ""), eqN + " pieces set" + (gemN ? " and " + gemN + " gems" : "")) : L("Aún no has indicado piezas", "No pieces set yet");
+  $("eqGridLabel").textContent = L("Editar pieza por pieza", "Edit piece by piece");
+  if (Math.abs(eqN - (routeCtx.eqN || 0)) >= 3) $("eqGridBox").open = eqN === 0;
+  routeCtx.eqN = eqN;
   let tgt = 0, got = 0;
   const rows = data.rows.filter((r) => r.list.length).map((r) => {
     const cur = rowCurrent(r, spec, w), ups = rowUpgrades(r, data, spec, w, cur), take = r.pair ? 2 : 1;
@@ -806,4 +813,4 @@ function renderBis(spec) {
 }
 /* ---------- Pesos de estadísticas editables ---------- */
 
-export { BIS_PHASES, BIS_F80, BIS_TABS, bisTabShort, bisTabLabel, bisOpts, BIS_ALTS, bisCache, bisCtx, bisRows, bisGuideFor, applyRefBis, bisData, bisCompletes, bisPairLabel, bisOwned, GEM_COLORS, ES_MARK, NOTE_EN, noteText, gemColorName, gemLink, enchLink, refFor, extraSocketsFor, gemPlan, gemColorOf, ENCH_EXTRA, sameStatKeys, statTotal, enchChoices, enchHtml, bisFx, enchValueText, renderGems, bisScore, GLYPH_PATH, GLYPH_OF, glyphFor, iconBox, srcGlyph, srcLine, routeCtx, ROUTE_LEFT, ROUTE_RIGHT, ROUTE_WEAP, routeTile, routeDrawer, expandPairs, renderRouteBoard, ROUTE_MIN_GAIN, rowSlots, rowPool, equippedMark, rowCurrent, rowUpgrades, upLine, gameId, renderRoute, sourceGroup, renderPlan, bisLater, bisLaterHtml, bisCard, colorWord, colorNoun, GEM_BY_ID, GEM_COLOR_KEYS, gemRef, colorsOf, curGems, entriesFromRows, entriesFromEquipped, setGemPlan, metaText, swapSteps, metaPlan, GEM_COLOR_LABEL, gemEditor, gemColorLabelOf, ownGems, BIS_FIRST, bisItemStatus, bisStatusText, bisFindShow, bisFindMatches, bisFindSearch, renderBisFind, renderBis };
+export { BIS_PHASES, BIS_F80, BIS_TABS, bisTabShort, bisTabLabel, bisOpts, BIS_ALTS, bisCache, bisCtx, bisRows, bisGuideFor, applyRefBis, bisData, bisCompletes, bisPairLabel, bisOwned, GEM_COLORS, ES_MARK, NOTE_EN, noteText, gemColorName, gemLink, enchLink, refFor, extraSocketsFor, gemPlan, gemColorOf, ENCH_EXTRA, sameStatKeys, statTotal, enchChoices, enchHtml, bisFx, enchValueText, renderGems, bisScore, GLYPH_PATH, GLYPH_OF, glyphFor, iconBox, srcGlyph, srcLine, routeCtx, ROUTE_LEFT, ROUTE_RIGHT, ROUTE_WEAP, routeTile, routeDrawer, expandPairs, renderRouteBoard, gainTxt, ROUTE_MIN_GAIN, rowSlots, rowPool, equippedMark, rowCurrent, rowUpgrades, upLine, gameId, renderRoute, sourceGroup, renderPlan, bisLater, bisLaterHtml, bisCard, colorWord, colorNoun, GEM_BY_ID, GEM_COLOR_KEYS, gemRef, colorsOf, curGems, entriesFromRows, entriesFromEquipped, setGemPlan, metaText, swapSteps, metaPlan, GEM_COLOR_LABEL, gemEditor, gemColorLabelOf, ownGems, BIS_FIRST, bisItemStatus, bisStatusText, bisFindShow, bisFindMatches, bisFindSearch, renderBisFind, renderBis };

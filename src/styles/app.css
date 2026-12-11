@@ -606,6 +606,9 @@
   .gem-ref { margin: 8px 16px 12px 0; } .gem-ref > summary { cursor: pointer; color: var(--gold); font-weight: 700; font-size: 14px; padding: 8px 0; }
   @media (max-width: 680px) { ol.gem-list li.gown, li.gown { grid-template-columns: 40px minmax(0, 1fr); } .gown .gown-g, .gown .gown-b { grid-column: 1 / -1; } }
   #bisTabs button[aria-pressed="true"] { background: var(--gold); color: #15171c; border-color: var(--gold); font-weight: 700; }
+  .eq-status { margin-left: 8px; color: #6fd08c; font-weight: 700; font-size: 14px; }
+  .eq-gridbox > summary { cursor: pointer; color: var(--gold); font-size: 14px; font-weight: 700; padding: 10px 0; }
+  .lvl80 .eq-tools .note { display: none; }
   .bis-empty { color: var(--muted); font-size: 12px; padding: 4px 0; }
   @media (max-width: 680px) { .bis-grid { grid-template-columns: 1fr; padding: 9px; } .gem-ench { grid-column: auto; } }
   a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, summary:focus-visible, textarea:focus-visible { outline: 2px solid var(--ice); outline-offset: 2px; border-radius: 3px; }

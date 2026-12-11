@@ -225,13 +225,17 @@ var aowow_tooltips = {
           <button type="button" class="mini-btn" id="eqExport"></button>
           <button type="button" class="mini-btn" id="eqImport"></button>
           <button type="button" class="mini-btn" id="eqLink"></button>
+          <span class="eq-status" id="eqStatus"></span>
           <span class="note" data-i18n="eqHint"></span>
         </div>
         <div class="eq-io" id="eqIo" hidden>
           <textarea id="eqText" rows="9" spellcheck="false" aria-label="equipo"></textarea>
           <div><button type="button" class="mini-btn" id="eqApply"></button><span class="eq-io-msg" id="eqIoMsg" role="status" aria-live="polite"></span></div>
         </div>
-        <div class="eq-grid" id="eqGrid"></div>
+        <details class="eq-gridbox" id="eqGridBox" open>
+          <summary id="eqGridLabel"></summary>
+          <div class="eq-grid" id="eqGrid"></div>
+        </details>
       </details>
       <div class="loot-ctl">
         <label><span data-i18n="lootPick">Mazmorra</span> <select id="dungeonSelect"></select></label>
