@@ -473,6 +473,10 @@
   .emb-filter button { font: inherit; font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--line-2); background: transparent; color: var(--muted); cursor: pointer; }
   .emb-filter button[aria-pressed="true"] { color: var(--gold); border-color: rgba(214, 177, 92, .6); background: rgba(214, 177, 92, .1); }
   .emb-filter button small { opacity: .7; margin-left: 4px; font-weight: 600; }
+  .emb-opts { display: flex; flex-wrap: wrap; gap: 6px 18px; padding: 0 16px 10px; font-size: 12px; color: var(--muted); }
+  .emb-opts label { cursor: pointer; }
+  .emb-card li.later { opacity: .62; }
+  .emb-later { display: inline-block; margin-left: 6px; font-size: 11px; color: var(--muted); border: 1px dashed var(--line-2); border-radius: 3px; padding: 0 6px; }
   .emb-cur { font-size: 11px; color: var(--muted); margin: -2px 0 4px; }
   .emb-gain { display: inline-block; margin-left: 6px; padding: 0 6px; border-radius: 3px; font-size: 11px; font-weight: 800; }
   .emb-gain.pos { background: rgba(127, 212, 154, .16); color: #7fd49a; }
