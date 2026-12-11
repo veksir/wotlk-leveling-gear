@@ -104,6 +104,19 @@ function bisData(ph) {
   if (bisCache.size > 18) bisCache.delete(bisCache.keys().next().value);
   return data;
 }
+/* Pieza pensada para esta especialidad: la estadística principal es la de la especialidad y, si es un tanque de placa, lleva
+   estadísticas defensivas (defensa, esquiva, parada, bloqueo); si no lo es, no las lleva (p. ej. una pieza de
+   Retribución no sale para un paladín tanque, ni una de tanque para un Retribución). */
+
+const TANK_STATS = ["def", "dodge", "parry", "block", "blockval"];
+
+function emblemFits(it, spec, w) {
+  const st = it.st || {}, main = ["str", "agi", "int"].filter((k) => st[k] > 0);
+  if (main.length && !main.includes(spec.primary)) return false;
+  const tank = spec.role === "tank", hasTank = TANK_STATS.some((k) => st[k] > 0);
+  if (tank) return hasTank || !main.length;
+  return !hasTank || TANK_STATS.some((k) => (w[k] || 0) > 0);
+}
 
 const EMB_ORDER = ["heroism", "valor", "conquest", "triumph", "frost"];
 
@@ -128,8 +141,8 @@ function renderEmblems(data) {
   const spec = currentSpec(), w = weightsFor(spec, false, 80), eq = equippedMap();
   const all = {}, perRow = data.rows.map((r) => {
     const seen = new Set(), items = [];
-    (data.pools[rowPool(r)] || []).forEach((e) => {
-      if (!isEmblemItem(e.it) || seen.has(e.it.n)) return;
+    (data.pools[r.slot.replace(/\d$/, "")] || []).forEach((e) => {
+      if (!isEmblemItem(e.it) || seen.has(e.it.n) || !emblemFits(e.it, spec, w)) return;
       seen.add(e.it.n);
       items.push({ id: e.id, it: e.it, sc: bisScore(spec, w, e.it) });
     });
@@ -882,4 +895,4 @@ function renderBis(spec) {
 }
 /* ---------- Pesos de estadísticas editables ---------- */
 
-export { BIS_PHASES, BIS_F80, BIS_TABS, bisTabShort, bisTabLabel, bisOpts, BIS_ALTS, bisCache, bisCtx, bisRows, EMBLEM_CUR, isEmblemItem, bisGuideFor, applyRefBis, bisData, EMB_ORDER, emblemCtx, EMB_SHOW, emblemGain, emblemLine, renderEmblems, bisCompletes, bisPairLabel, bisOwned, GEM_COLORS, ES_MARK, NOTE_EN, noteText, gemColorName, gemLink, enchLink, refFor, extraSocketsFor, gemPlan, gemColorOf, ENCH_EXTRA, sameStatKeys, statTotal, enchChoices, enchHtml, bisFx, enchValueText, renderGems, bisScore, GLYPH_PATH, GLYPH_OF, glyphFor, iconBox, srcGlyph, srcLine, routeCtx, ROUTE_LEFT, ROUTE_RIGHT, ROUTE_WEAP, routeTile, routeDrawer, expandPairs, renderRouteBoard, gainTxt, ROUTE_MIN_GAIN, rowSlots, rowPool, equippedMark, rowCurrent, rowUpgrades, upLine, gameId, renderRoute, sourceGroup, renderPlan, bisLater, bisLaterHtml, bisCard, colorWord, colorNoun, GEM_BY_ID, GEM_COLOR_KEYS, gemRef, colorsOf, curGems, entriesFromRows, entriesFromEquipped, setGemPlan, metaText, swapSteps, metaPlan, GEM_COLOR_LABEL, gemEditor, gemColorLabelOf, ownGems, BIS_FIRST, bisItemStatus, bisStatusText, bisFindShow, bisFindMatches, bisFindSearch, renderBisFind, renderBis };
+export { BIS_PHASES, BIS_F80, BIS_TABS, bisTabShort, bisTabLabel, bisOpts, BIS_ALTS, bisCache, bisCtx, bisRows, EMBLEM_CUR, isEmblemItem, bisGuideFor, applyRefBis, bisData, TANK_STATS, emblemFits, EMB_ORDER, emblemCtx, EMB_SHOW, emblemGain, emblemLine, renderEmblems, bisCompletes, bisPairLabel, bisOwned, GEM_COLORS, ES_MARK, NOTE_EN, noteText, gemColorName, gemLink, enchLink, refFor, extraSocketsFor, gemPlan, gemColorOf, ENCH_EXTRA, sameStatKeys, statTotal, enchChoices, enchHtml, bisFx, enchValueText, renderGems, bisScore, GLYPH_PATH, GLYPH_OF, glyphFor, iconBox, srcGlyph, srcLine, routeCtx, ROUTE_LEFT, ROUTE_RIGHT, ROUTE_WEAP, routeTile, routeDrawer, expandPairs, renderRouteBoard, gainTxt, ROUTE_MIN_GAIN, rowSlots, rowPool, equippedMark, rowCurrent, rowUpgrades, upLine, gameId, renderRoute, sourceGroup, renderPlan, bisLater, bisLaterHtml, bisCard, colorWord, colorNoun, GEM_BY_ID, GEM_COLOR_KEYS, gemRef, colorsOf, curGems, entriesFromRows, entriesFromEquipped, setGemPlan, metaText, swapSteps, metaPlan, GEM_COLOR_LABEL, gemEditor, gemColorLabelOf, ownGems, BIS_FIRST, bisItemStatus, bisStatusText, bisFindShow, bisFindMatches, bisFindSearch, renderBisFind, renderBis };

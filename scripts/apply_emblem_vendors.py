@@ -52,7 +52,8 @@ def main():
         cur, vendor = TABLES[table]
         for iid, sides in facs.items():
             it = items.get(iid)
-            if not it or it["src"].get("t") not in ("RaidProb", "Otra"):
+            # «Drop»: reliquias de Ulduar que también se venden por emblemas de Conquista (el vendedor es la vía accesible).
+            if not it or it["src"].get("t") not in ("RaidProb", "Otra", "Drop"):
                 continue
             f = "Both" if ("Both" in sides or len(sides) > 1) else next(iter(sides))
             it["src"] = {"t": "Vendor", "n": vendor, "f": f, "cur": cur}
