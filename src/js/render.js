@@ -11,7 +11,7 @@ import { ENG, computeGear } from "./engine.js";
 import { averageItemLevel, fmtIlvl } from "./heroic.js";
 import { partLabel, rivalNote, whyHtml, badgeHtml, obtainInfo, dungeonByName, bisLabel, rankPill } from "./format.js";
 import { renderLoot, renderEquip } from "./loot.js";
-import { renderBis, bisCache } from "./bis.js";
+import { renderBis, bisCache, isEmblemItem } from "./bis.js";
 import { candCache } from "./equipment.js";
 function renderClasses() {
   classesEl.innerHTML = "";
@@ -147,7 +147,7 @@ function renderSlot(spec, gear, slot) {
     '<div class="slot-top"><span class="slot-name">' + label + '</span>' + rankPill(slot === "ring2" || slot === "trinket2" ? "BiS²" : "BiS", t("bisBisTitle")) + '<span class="slot-ilvl">iLvl ' + item.ilvl + "</span></div>" +
     '<div class="slot-body">' + iconHtml(item) + "<div>" + itemLink(e.id, false, "item-name") +
     '<div class="item-meta">' + meta + "</div>" +
-    '<div class="item-source">' + badgeHtml(obtainInfo(item)) + "</div>" +
+    '<div class="item-source">' + badgeHtml(obtainInfo(item)) + (isEmblemItem(item) ? ' <span class="bis-emb">' + L("de emblemas", "from emblems") + "</span>" : "") + "</div>" +
     '<div class="item-stats">' + statLine(item) + "</div></div></div>" +
     '<div class="slot-actions"><a class="mini-btn" href="' + ITEM_URL + e.id + '" target="_blank" rel="noopener">' + t("howTo") + "</a></div>" +
     (warn ? '<div class="warn">' + esc(warn) + "</div>" : "") + note +
