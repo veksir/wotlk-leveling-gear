@@ -96,7 +96,7 @@ $("eqExport").addEventListener("click", async () => {
   eqMsg(n ? ((await eqCopy(text)) ? L("Copiado: " + n + " piezas.", "Copied: " + n + " pieces.") : L("Selecciona el texto y cópialo.", "Select the text and copy it.")) : L("No hay piezas en tu equipo.", "There are no pieces in your gear."));
 });
 $("eqImport").addEventListener("click", () => {
-  $("eqIo").hidden = false; $("eqText").value = ""; $("eqText").focus();
+  $("eqIo").hidden = false; $("eqText").value = ""; $("eqText").rows = 8; $("eqText").focus();
   eqMsg(L("Pega aquí tu lista (una pieza por línea) y pulsa Aplicar.", "Paste your list here (one piece per line) and press Apply."));
 });
 
@@ -120,6 +120,8 @@ function parseWowSims(text) {
     gear[sl] = String(x.id);
     gems[sl] = { id: String(x.id), g: (x.gems || []).map((g) => g || 0) };
   });
+  const rk = specSlots(currentSpec()).includes("relic") ? "relic" : "ranged";
+  if (gear.ranged && rk !== "ranged") { gear[rk] = gear.ranged; gems[rk] = gems.ranged; delete gear.ranged; delete gems.ranged; }
   return { gear, gems, bad, cls: WOWSIMS_CLASS[String(j.class || "").toLowerCase()] || "" };
 }
 $("eqApply").addEventListener("click", () => {
@@ -131,6 +133,7 @@ $("eqApply").addEventListener("click", () => {
     clearLootUndo();
     state.gear[gearKey()] = ws.gear; state.gems[gearKey()] = ws.gems; persist(); runtime.render();
     const ng = Object.values(ws.gems).reduce((a, x) => a + x.g.filter(Boolean).length, 0);
+    $("eqText").value = ""; $("eqText").rows = 2;
     eqMsg(L("Importadas " + n + " piezas y " + ng + " gemas" + (ws.bad ? "; sin reconocer: " + ws.bad : "") + ".", "Imported " + n + " pieces and " + ng + " gems" + (ws.bad ? "; not recognised: " + ws.bad : "") + "."));
     return;
   }
