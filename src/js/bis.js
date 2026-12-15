@@ -1,5 +1,5 @@
 import { DATA } from "./data.js";
-import { state, $, t, L, esc, currentSpec, specSlots, equippedMap, gearKey, gearItem, itemLink, persist, renderSeg, scheduleRefresh, SLOT_LABEL, levelItem, eqNorm, iconSrc, STORE, load, save, profLocked } from "./core.js";
+import { state, $, t, L, esc, currentSpec, specSlots, equippedMap, gearKey, gearItem, itemLink, persist, renderSeg, scheduleRefresh, SLOT_LABEL, levelItem, eqNorm, iconSrc, STORE, load, save } from "./core.js";
 import { ENG, GEAR_ITEMS, gemColors, computeGear, weightsFor, freshAccessible, raidGated, itemFactions, evalItem } from "./engine.js";
 import { evalEquip } from "./equipment.js";
 import { averageItemLevel, fmtIlvl, isHeroicOnlyDrop, heroicRequirement } from "./heroic.js";
@@ -157,6 +157,7 @@ function pvpSlotKey(it) {
 
 function pvpCostOf(it) {
   const C = DATA.pvpCosts;
+  if (it.wg) return { cost: null, emblem: null, wg: true };
   if (!C) return { cost: null, emblem: null };
   const m = /^(Savage|Hateful|Deadly|Furious|Relentless|Wrathful) Gladiator's/.exec(it.n), season = m ? m[1].toLowerCase() : null, slot = pvpSlotKey(it);
   let cost = null, emblem = null;
@@ -177,15 +178,16 @@ function pvpCostOf(it) {
 }
 
 function pvpKind(c) {
+  if (c.wg) return "wg";
   if (c.cost && c.cost.honor > 0 && c.cost.arena > 0) return "both";
   if (c.cost && c.cost.arena > 0) return "arena";
   if (c.cost && c.cost.honor > 0) return "honor";
   return c.emblem ? "emblem" : "none";
 }
 
-const PVP_KINDS = ["honor", "arena", "both", "emblem", "none"];
+const PVP_KINDS = ["honor", "arena", "both", "wg", "emblem", "none"];
 
-const PVP_KIND_LABEL = { honor: ["Solo honor", "Honor only"], arena: ["Solo puntos de arena", "Arena points only"], both: ["Arena + honor", "Arena + honor"], emblem: ["Solo emblemas", "Emblems only"], none: ["Sin dato de costo", "No cost data"] };
+const PVP_KIND_LABEL = { honor: ["Solo honor", "Honor only"], arena: ["Solo puntos de arena", "Arena points only"], both: ["Arena + honor", "Arena + honor"], wg: ["Wintergrasp", "Wintergrasp"], emblem: ["Solo emblemas", "Emblems only"], none: ["Sin dato de costo", "No cost data"] };
 
 const pvpFmt = (n) => Number(n).toLocaleString(state.lang === "en" ? "en-US" : "es-CO");
 
@@ -195,6 +197,7 @@ function pvpCostHtml(c) {
     if (c.cost.honor > 0) parts.push(pvpFmt(c.cost.honor) + " " + L("honor", "honor"));
     if (c.cost.arena > 0) parts.push(pvpFmt(c.cost.arena) + " " + L("puntos de arena", "arena points"));
   }
+  if (c.wg) return '<span class="pvp-alt">' + L("Wintergrasp · costo sin dato", "Wintergrasp · cost unknown") + "</span>";
   let h = parts.length ? '<span class="pvp-cost">' + parts.join(" + ") + "</span>" : "";
   if (c.cost && c.cost.rating > 0) h += '<span class="bis-emb">rating ' + c.cost.rating + "</span>";
   if (c.emblem) h += '<span class="pvp-alt">' + (parts.length ? L("o ", "or ") : "") + c.emblem.n + " " + esc(CURRENCY_LABEL[c.emblem.cur][state.lang === "en" ? 1 : 0]) + "</span>";
@@ -215,7 +218,7 @@ function renderPvp(data) {
   data.rows.forEach((r) => { const k = r.slot.replace(/\d$/, ""); (byKey[k] = byKey[k] || { items: [], seen: new Set() }); });
   for (const id in GEAR_ITEMS) {
     const raw = GEAR_ITEMS[id];
-    if (!raw.pvp || raw.req !== 80 || raw.ilvl < 200 || !PVP_NAME.test(raw.n)) continue;
+    if (!raw.pvp || raw.req !== 80 || raw.ilvl < 200 || !(raw.wg || PVP_NAME.test(raw.n))) continue;
     const fm = /of the (Alliance|Horde)$/.exec(raw.n);
     if (fm && fm[1].toLowerCase() !== state.faction) continue; // el medallón de la otra facción no sirve
     const it = levelItem(raw, 80), r = evalItem(it, spec, w, o80, true, false);
