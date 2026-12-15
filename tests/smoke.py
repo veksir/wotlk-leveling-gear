@@ -2,7 +2,8 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parent.parent
-URL = (ROOT / "tolltip.html").as_uri()
+from _serve import page_url
+URL = page_url()
 errors = []
 
 
@@ -44,7 +45,9 @@ def main():
         assert page.locator(".slot").first.inner_text().startswith("Head")
 
         page.reload(wait_until="load")
-        page.wait_for_timeout(900)
+
+        page.wait_for_function("document.querySelectorAll('#lootSlot option').length > 1 && !!document.querySelector('#bisGrid .bis-card')", timeout=20000)
+        page.wait_for_function("document.getElementById('levelNumber').innerText === '55'", timeout=10000)
         assert page.locator("#levelNumber").inner_text() == "55"
         assert page.locator("#factions button[aria-pressed='true']").inner_text() == "Alliance"
         assert page.locator("h1").inner_text().startswith("What to wear")
@@ -53,6 +56,7 @@ def main():
         # --- motor v2: bandas, fase, PvP, explicación, fuentes y mazmorras ---
         page.evaluate("localStorage.clear()")
         page.reload(wait_until="load")
+        page.wait_for_function("document.querySelectorAll('#lootSlot option').length > 1 && !!document.querySelector('#bisGrid .bis-card')", timeout=20000)
         page.wait_for_timeout(900)
         gear = """(o) => {
           const spec = DATA.specs[o.spec];
@@ -178,7 +182,7 @@ def main():
         if not page.locator("#eqGridBox").evaluate("d => d.open"):
             page.locator("#eqGridBox summary").click()
             page.wait_for_timeout(150)
-        page.evaluate("() => { const d = document.getElementById('eq-head').closest('details'); if (d) d.open = true; }")
+        page.evaluate("() => { const d = document.getElementById('eq-head').closest('details'); if (d) d.open = true; }")  # el equipo está en un bloque plegable
         page.locator("#eq-head").focus()
         page.wait_for_timeout(250)
         assert page.locator("#lootSlot").input_value() == "head", "enfocar un slot debe filtrar el botín"
@@ -262,8 +266,9 @@ def main():
             assert not bad, "etiqueta de slot sin traducir: " + ", ".join(sorted(bad))
         page.select_option("#lootSlot", "head")
         page.select_option("#lootSort", "upgrade")
-        page.wait_for_timeout(300)
+        page.wait_for_function("localStorage.getItem(STORE.lootSlot) === 'head' && localStorage.getItem(STORE.lootSort) === 'upgrade'", timeout=10000)
         page.reload(wait_until="load")
+        page.wait_for_function("document.querySelectorAll('#lootSlot option').length > 1 && !!document.querySelector('#bisGrid .bis-card')", timeout=20000)
         page.wait_for_timeout(700)
         assert page.locator("#lootSlot").input_value() == "head", "el filtro de parte debe persistir"
         assert page.locator("#lootSort").input_value() == "upgrade", "el orden del botín debe persistir"

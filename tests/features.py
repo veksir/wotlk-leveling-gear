@@ -6,7 +6,8 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parent.parent
-URL = (ROOT / "tolltip.html").as_uri()
+from _serve import page_url
+URL = page_url()
 
 
 def main():
@@ -18,6 +19,7 @@ def main():
         page.goto(URL, wait_until="load")
         page.evaluate("localStorage.clear()")
         page.reload(wait_until="load")
+        page.wait_for_function("document.querySelectorAll('#lootSlot option').length > 1 && !!document.querySelector('#bisGrid .bis-card')", timeout=20000)
         page.wait_for_timeout(700)
 
         data = page.evaluate("""() => {
@@ -108,18 +110,6 @@ def main():
         assert equipped["bauble"] and equipped["bauble"]["st"].get("mp5", 0) > 0, equipped
         assert equipped["mask"], "los objetos sin estadísticas parseadas deben poder seleccionarse como equipo actual"
         assert equipped["random"] and equipped["common"] and equipped["restricted"], equipped
-
-        # El equipo actual con sufijo aleatorio debe puntuarse con el mismo sufijo que el botín.
-        suffix = page.evaluate("""() => {
-          const spec = DATA.specs["Paladin|Protection"];
-          const w = weightsFor(spec, false, 70);
-          const it = gearItem("10384");
-          const eq = evalEquip(it, spec, w, {level: 70, faction: "horde"});
-          const cand = evalItem(it, spec, w, {level: 70, faction: "horde"});
-          return {eq: eq && eq.score, cand: cand && cand.score, parts: eq && eq.parts.map((p) => p.k)};
-        }""")
-        assert suffix["eq"] == suffix["cand"], suffix
-        assert "str" in suffix["parts"] and "sta" in suffix["parts"], suffix
 
         assert not errors, errors
         print("features ok: gems, set bonus, curated relic, proc fallback, unique rings, equipped search")

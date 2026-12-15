@@ -3,7 +3,8 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parent.parent
-URL = (ROOT / "tolltip.html").as_uri()
+from _serve import page_url
+URL = page_url()
 errors = []
 
 
@@ -109,6 +110,7 @@ def main():
 
         # Persistencia e idioma
         page.reload(wait_until="load")
+        page.wait_for_function("document.querySelectorAll('#lootSlot option').length > 1 && !!document.querySelector('#bisGrid .bis-card')", timeout=20000)
         page.wait_for_timeout(900)
         page.evaluate("document.getElementById('rankDetails').open = true")
         assert page.locator("#bisTabs button[aria-pressed='true']").inner_text().startswith("T9")

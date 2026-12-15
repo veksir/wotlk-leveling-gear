@@ -11,7 +11,8 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parent.parent
-URL = (ROOT / "tolltip.html").as_uri()
+from _serve import page_url
+URL = page_url()
 LEVELS = [1, 5, 9, 13, 14, 15, 16, 20, 24, 25, 30, 40, 50, 60, 70, 79]
 FIRST = {"chest": 1, "hands": 1, "waist": 1, "legs": 1, "feet": 1, "wrist": 1, "back": 1, "mainhand": 1,
          "head": 15, "shoulder": 15, "neck": 13, "ring1": 5, "ring2": 15}
@@ -44,6 +45,7 @@ def main():
         assert not r["junk"], "objetos de desarrollo/GM en el ranking: " + str(r["junk"][:5])
         page.evaluate("localStorage.clear()")
         page.reload(wait_until="load")
+        page.wait_for_function("document.querySelectorAll('#lootSlot option').length > 1 && !!document.querySelector('#bisGrid .bis-card')", timeout=20000)
         page.get_by_role("button", name="Warrior", exact=True).click()
         page.get_by_role("button", name="Arms", exact=True).click()
         page.locator("#levelInput").fill("22")

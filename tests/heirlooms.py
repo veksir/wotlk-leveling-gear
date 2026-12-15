@@ -6,7 +6,8 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parent.parent
-URL = (ROOT / "tolltip.html").as_uri()
+from _serve import page_url
+URL = page_url()
 
 
 def main():
@@ -19,6 +20,7 @@ def main():
         page.goto(URL, wait_until="load")
         page.evaluate("localStorage.clear()")
         page.reload(wait_until="load")
+        page.wait_for_function("document.querySelectorAll('#lootSlot option').length > 1 && !!document.querySelector('#bisGrid .bis-card')", timeout=20000)
         page.wait_for_timeout(700)
 
         # Estadísticas exactas por nivel y cambio de tipo de armadura antes del 40.

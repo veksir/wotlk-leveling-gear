@@ -8,7 +8,8 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parent.parent
-URL = (ROOT / "tolltip.html").as_uri()
+from _serve import page_url
+URL = page_url()
 
 COVERAGE = """() => {
   const bad = [], empty = [], cats = {};
@@ -58,6 +59,7 @@ def main():
         page.goto(URL, wait_until="load")
         page.evaluate("localStorage.clear()")
         page.reload(wait_until="load")
+        page.wait_for_function("document.querySelectorAll('#lootSlot option').length > 1 && !!document.querySelector('#bisGrid .bis-card')", timeout=20000)
         page.wait_for_timeout(300)
 
         r = page.evaluate(COVERAGE)
@@ -91,6 +93,8 @@ def main():
         assert "Escarcha" not in joined and "marca de raid" not in joined and "Banda" not in joined and "PvP" not in joined, srcs
 
         page.reload(wait_until="load")
+
+        page.wait_for_function("document.querySelectorAll('#lootSlot option').length > 1 && !!document.querySelector('#bisGrid .bis-card')", timeout=20000)
         page.wait_for_timeout(600)
         assert page.locator("#fresh80").is_checked(), "Recién 80 debe persistir"
         assert page.locator("#freshRoute").is_visible()
