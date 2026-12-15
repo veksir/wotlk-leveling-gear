@@ -89,6 +89,12 @@ with sync_playwright() as p:
     for r in pvp("Cabeza"):
         assert "puntos de arena" in r["text"] and "honor" not in r["text"].replace("Sin dato", ""), r
     page.locator('#pvpFilter button[data-pvp="*"]').click()
+    page.locator('#pvpFilter button[data-pvp="wg"]').click()
+    page.wait_for_timeout(150)
+    wg_head = pvp("Cabeza")
+    assert wg_head and all("Titan-Forged" in r["name"] and "Wintergrasp" in r["text"] for r in wg_head), wg_head
+    assert any("Wintergrasp" in r["text"] for r in pvp("Cuello")), "Wintergrasp debe tener cuello"
+    page.locator('#pvpFilter button[data-pvp="*"]').click()
     medallions = " ".join(r["name"] for r in pvp("Abalorios"))
     assert "Medallion of the Alliance" in medallions and "of the Horde" not in medallions, medallions
 
