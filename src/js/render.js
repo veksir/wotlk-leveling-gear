@@ -32,8 +32,12 @@ function renderClasses() {
 
 
 function renderProfs() {
-  $("profLabel").textContent = L("Mis profesiones (piezas que solo usa quien las tiene)", "My professions (pieces only crafters can use)");
-  $("profs").innerHTML = PROFS.map((p) => '<button type="button" data-prof="' + p[0] + '" aria-pressed="' + (state.profs || []).includes(p[0]) + '">' + esc(p[state.lang === "en" ? 2 : 1]) + "</button>").join("");
+  $("profLabel").textContent = L("Profesiones (opcional)", "Professions (optional)");
+  $("profs").innerHTML = PROFS.map((p) => '<button type="button" class="seg-btn" data-prof="' + p[0] + '" aria-pressed="' + (state.profs || []).includes(p[0]) + '">' + esc(p[state.lang === "en" ? 2 : 1]) + "</button>").join("");
+  const n = (state.profs || []).length;
+  $("profHint").innerHTML = n
+    ? L("Se incluyen las piezas fabricadas que solo usa quien tiene: <b>", "Including crafted pieces only usable by: <b>") + (state.profs || []).map(profName).join(", ") + "</b>."
+    : L("Sin marcar ninguna, <b>no se muestran</b> las piezas fabricadas que solo puede usar quien tiene la profesión. Marca las tuyas para incluirlas.", "With none selected, crafted pieces that only crafters can use are <b>hidden</b>. Pick yours to include them.");
 }
 
 function renderOptions() {

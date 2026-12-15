@@ -8,7 +8,7 @@ import * as loot from "./loot.js";
 import * as bis from "./bis.js";
 import * as renderer from "./render.js";
 const { runtime, STORE, I18N, SLOT_LABEL, STAT_LABEL, STATS_EN, FACTION_HEIRLOOM, $, classesEl, specsEl, factionsEl, slotsEl, levelInput, levelRange, levelNumber, bracketLabel, classNote, statList, statsHint, dungeonList, heirloomPanel, heirloomList, slotCount, load, save, esc, state, STAT_ORDER, QUALITY_COLOR, allSpecsFor, specFor, clampLevel, t, applyLanguage, armorText, bracketName, bracketAdvice, bracketFor, qColor, ICON_LOCAL, iconSrc, iconHtml, itemLink, statLine, ITEM_URL, L, gearItem, itemHands, levelItem, zoneOf, specSlots, PROFS, profName, profLocked, poolOfSlot, gearKey, equippedMap, currentSpec, titanGrip, equippedMainTwoHand, clearLootUndo, renderLootUndo, pctDiff, renderSeg, persist, eqNorm, refreshTimer, scheduleRefresh } = core;
-const { ENG, GEAR_ITEMS, ARMOR_KEYS, itemFactions, armorUnlock, preferredArmor, armorFactor, weightsFor, gemContext, scoreParts, isRelevant, availableLevel, poolsFor, ARMOR_PENALTY_SCALE, softArmor, SUFFIX_SLOPE, SUFFIXES, withSuffix, FRESH_CURRENCIES, FROST_CUR, raidGated, freshAccessible, evalItem, BEAM_SLOTS, jointOptimize, computeGear, GEM_FAMILY, gemColors } = engine;
+const { ENG, GEAR_ITEMS, ARMOR_KEYS, itemFactions, armorUnlock, preferredArmor, armorFactor, weightsFor, gemContext, scoreParts, isRelevant, availableLevel, poolsFor, ARMOR_PENALTY_SCALE, softArmor, SUFFIX_SLOPE, SUFFIXES, withSuffix, FRESH_CURRENCIES, FROST_CUR, raidGated, freshAccessible, evalItem, BEAM_SLOTS, jointOptimize, evalListCache, evaluatedItems, computeGear, GEM_FAMILY, gemColors } = engine;
 const { HEROIC_REQ, HEROIC_REQ_DEFAULT, heroicReqCache, heroicRequirement, isHeroicOnlyDrop, equippedItemLevel, averageItemLevel, heroicAccess, fmtIlvl } = heroic;
 const { SHIELD_CLASSES, DW_CLASSES, CLASS_RELIC, CLASS_RANGED, equipPools, evalEquip, candCache, candidates, equippedEntry, lootFilterForSlot, slotScore, targetEquipSlot } = equipment;
 const { partLabel, reasonText, rivalNote, whyHtml, CURRENCY_LABEL, currencyLabel, goldLabel, obtainInfo, srcText, badgeHtml, DIFF_LABEL, diffLabel, normName, dungeonByName, bisLabel, rankClass, rankPill } = format;
@@ -184,14 +184,18 @@ $("lootUndoBtn").addEventListener("click", () => {
 $("onlyUp").addEventListener("change", (e) => { state.onlyUp = e.target.checked; persist(); runtime.render(); });
 $("showOffspec").addEventListener("change", (e) => { state.showOffspec = e.target.checked; persist(); runtime.render(); });
 $("showHeirlooms").addEventListener("change", (e) => { state.showHeirlooms = e.target.checked; persist(); runtime.render(); });
+
+let profTimer = 0;
 $("profs").addEventListener("click", (e) => {
   const b = e.target.closest("button[data-prof]");
   if (!b) return;
   const id = Number(b.dataset.prof), cur = new Set(state.profs || []);
   if (cur.has(id)) cur.delete(id); else cur.add(id);
   state.profs = [...cur];
-  bisCache.clear(); candCache.key = "";
-  persist(); renderProfs(); runtime.render();
+  persist();
+  renderProfs(); // respuesta inmediata en los botones; el recálculo se agrupa si marcas varias seguidas
+  clearTimeout(profTimer);
+  profTimer = setTimeout(() => runtime.render(), 250);
 });
 $("fresh80").addEventListener("change", (e) => {
   state.fresh = e.target.checked;

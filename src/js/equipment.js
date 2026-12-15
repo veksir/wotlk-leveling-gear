@@ -58,7 +58,7 @@ function evalEquip(it, spec, w, o) {
 let candCache = { key: "", pools: null };
 
 function candidates(spec) {
-  const key = [spec.cls, spec.name, state.level, state.faction, JSON.stringify((state.wOverride || {})[spec.cls + "|" + spec.name] || 0), (state.profs || []).join()].join("|");
+  const key = [spec.cls, spec.name, state.level, state.faction, JSON.stringify((state.wOverride || {})[spec.cls + "|" + spec.name] || 0)].join("|");
   if (candCache.key === key) return candCache.pools;
   const w = weightsFor(spec, false, state.level);
   const pools = {};

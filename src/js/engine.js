@@ -317,6 +317,28 @@ function jointOptimize(spec, w, caps, sb, slots, pools, opts) {
   return out;
 }
 
+/* evalItem solo depende del nivel, la facción y los pesos: se guarda para reutilizarlo en las 6 etapas y al
+   cambiar filtros que no lo alteran (profesiones, fase, modo recién 80...). */
+
+const evalListCache = new Map();
+
+function evaluatedItems(spec, w, o, curatedRelic) {
+  const key = [spec.cls, spec.name, o.level, o.faction, o.pvp ? 1 : 0, state.showHeirlooms ? 1 : 0, JSON.stringify((state.wOverride || {})[spec.cls + "|" + spec.name] || 0)].join("|");
+  let list = evalListCache.get(key);
+  if (list) return list;
+  list = [];
+  for (const id in GEAR_ITEMS) {
+    if (!state.showHeirlooms && DATA.heirlooms[id]) continue;
+    const it = levelItem(GEAR_ITEMS[id], o.level);
+    if (o.pvp && !it.pvp) continue;
+    const r = evalItem(it, spec, w, o, true, curatedRelic.has(id));
+    if (r) list.push([id, it, r]);
+  }
+  if (evalListCache.size >= 4) evalListCache.delete(evalListCache.keys().next().value);
+  evalListCache.set(key, list);
+  return list;
+}
+
 
 function computeGear(spec, o) {
   const w = weightsFor(spec, o.pvp, o.level);
@@ -327,13 +349,8 @@ function computeGear(spec, o) {
   const curatedRelic = new Set((cur && cur.relic) || []);
   const avgIlvl = o.noHeroicGate ? null : o.assumeAvg != null ? o.assumeAvg : averageItemLevel(spec);
   const pools = {}, info = {}, fallback = {};
-  for (const id in GEAR_ITEMS) {
-    if (!state.showHeirlooms && DATA.heirlooms[id]) continue;
-    const it = levelItem(GEAR_ITEMS[id], o.level);
-    if (o.pvp && !it.pvp) continue;
+  for (const [id, it, r] of evaluatedItems(spec, w, o, curatedRelic)) {
     const freshBlocked = o.fresh && !freshAccessible(it);
-    const r = evalItem(it, spec, w, o, true, curatedRelic.has(id));
-    if (!r) continue;
     if (!r.rel) {
       if (o.level < 80 && !freshBlocked && !(it.pvp && !o.pvp) && !(it.raid && o.scope !== "raid") && !(o.phase && it.ph > o.phase)) {
         const fe = { id, it: r.item || it, parts: r.parts, base: r.base, af: r.af, score: r.score, capPen: 0, offspec: true };
@@ -506,4 +523,4 @@ const GEM_FAMILY = [[/Cardinal Ruby/i, ["red"]], [/Majestic Zircon/i, ["blue"]],
 
 const gemColors = (name) => { const f = GEM_FAMILY.find(([re]) => re.test(name || "")); return f ? f[1] : []; };
 
-export { ENG, GEAR_ITEMS, ARMOR_KEYS, itemFactions, armorUnlock, preferredArmor, armorFactor, weightsFor, gemContext, scoreParts, isRelevant, availableLevel, poolsFor, ARMOR_PENALTY_SCALE, softArmor, SUFFIX_SLOPE, SUFFIXES, withSuffix, FRESH_CURRENCIES, FROST_CUR, raidGated, freshAccessible, evalItem, BEAM_SLOTS, jointOptimize, computeGear, GEM_FAMILY, gemColors };
+export { ENG, GEAR_ITEMS, ARMOR_KEYS, itemFactions, armorUnlock, preferredArmor, armorFactor, weightsFor, gemContext, scoreParts, isRelevant, availableLevel, poolsFor, ARMOR_PENALTY_SCALE, softArmor, SUFFIX_SLOPE, SUFFIXES, withSuffix, FRESH_CURRENCIES, FROST_CUR, raidGated, freshAccessible, evalItem, BEAM_SLOTS, jointOptimize, evalListCache, evaluatedItems, computeGear, GEM_FAMILY, gemColors };
