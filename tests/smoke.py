@@ -139,7 +139,7 @@ def main():
         page.wait_for_timeout(400)
         assert page.locator("#capsBox").is_visible(), "el panel de topes debe verse a nivel 80"
         assert page.locator(".slot details.why").count() >= 15, "falta el desplegable por qué"
-        assert page.locator(".slot .src-badge").count() >= 15, "falta la fuente"
+        assert page.locator(".slot .item-source .src-text").count() >= 15, "falta la fuente"
         assert page.locator('#slots a[href$="item=49623"]').count() > 0, "Shadowmourne debe verse con bandas"
         assert page.locator("#alts button[aria-pressed='true']").inner_text() == "10"
         
