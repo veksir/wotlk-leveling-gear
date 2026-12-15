@@ -103,11 +103,13 @@ function obtainInfo(it) {
     if (s.dc) parts.push(s.dc + "%");
     return { cls: raid ? "raid" : dungeon ? "dungeon" : "zone", kind: raid ? L("Banda", "Raid") : dungeon ? L("Mazmorra", "Dungeon") : L("Zona", "Zone"), detail: parts.join(" · ") };
   }
-  if (s.t === "RaidProb") return { cls: "raid", kind: L("Banda (prob.)", "Raid (likely)"), detail: L("fuente no registrada: probablemente botín o ficha de banda", "unrecorded source: most likely raid loot or a raid token") };
+  if (s.t === "RaidProb") return { cls: "raid", kind: L("Banda (prob.)", "Raid (likely)"), detail: L("fuente sin registrar (botín o ficha)", "unrecorded source (loot or token)") };
   if (s.t === "PvP") return { cls: "rare", kind: "PvP", detail: L("honor o arena (fuente no registrada)", "honor or arena (unrecorded source)") };
   if (s.t === "Rare") return { cls: "rare", kind: L("Drop raro", "Rare drop"), detail: s.dc ? "~" + s.dc + "%" : L("monstruos raros o élite", "rare or elite mobs") };
   return { cls: "other", kind: L("Otra fuente", "Other source"), detail: L("profesión, evento o fuente no registrada", "profession, event, or unrecorded source") };
 }
+
+const srcText = (it) => { const o = obtainInfo(it); return '<span class="src-text">' + esc(o.kind) + ": " + esc(o.detail) + "</span>"; };
 
 const badgeHtml = (o) => '<span class="src-badge src-' + o.cls + '">' + esc(o.kind) + "</span>" + esc(o.detail);
 
@@ -127,4 +129,4 @@ const rankClass = (lab) => (lab === "BiS" ? "rank-bis" : lab === "BiS²" ? "rank
 
 const rankPill = (lab, title) => '<span class="rank ' + rankClass(lab) + '"' + (title ? ' title="' + esc(title) + '"' : "") + ">" + lab + "</span>";
 
-export { partLabel, reasonText, rivalNote, whyHtml, CURRENCY_LABEL, currencyLabel, goldLabel, obtainInfo, badgeHtml, DIFF_LABEL, diffLabel, normName, dungeonByName, bisLabel, rankClass, rankPill };
+export { partLabel, reasonText, rivalNote, whyHtml, CURRENCY_LABEL, currencyLabel, goldLabel, obtainInfo, srcText, badgeHtml, DIFF_LABEL, diffLabel, normName, dungeonByName, bisLabel, rankClass, rankPill };

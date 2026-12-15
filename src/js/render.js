@@ -2,7 +2,7 @@ import { DATA } from "./data.js";
 import { state, $, t, L, esc, SLOT_LABEL, STATS_EN, STAT_ORDER, FACTION_HEIRLOOM, classesEl, specsEl, factionsEl, slotsEl, levelInput, levelRange, levelNumber, bracketLabel, classNote, statList, statsHint, dungeonList, heirloomPanel, heirloomList, slotCount, allSpecsFor, specFor, clampLevel, armorText, bracketName, bracketAdvice, bracketFor, qColor, iconHtml, itemLink, statLine, ITEM_URL, specSlots, equippedMap, gearKey, runtime, persist, renderSeg, scheduleRefresh, clearLootUndo, load, save, STORE, applyLanguage } from "./core.js";
 import { ENG, computeGear } from "./engine.js";
 import { averageItemLevel, fmtIlvl } from "./heroic.js";
-import { partLabel, rivalNote, whyHtml, badgeHtml, obtainInfo, dungeonByName, bisLabel, rankPill } from "./format.js";
+import { partLabel, rivalNote, whyHtml, badgeHtml, obtainInfo, dungeonByName, bisLabel, rankPill, srcText } from "./format.js";
 import { renderLoot, renderEquip } from "./loot.js";
 import { renderBis, bisCache, isEmblemItem } from "./bis.js";
 import { candCache } from "./equipment.js";
@@ -123,7 +123,7 @@ function renderSlot(spec, gear, slot) {
   const item = e.it;
   const alts = list.slice(1);
   const altHtml = alts.length
-    ? '<ul class="alt-list" aria-label="' + t("moreAlts") + '">' + alts.map((a) => "<li>" + rankPill("ALT" + (alts.indexOf(a) + 1), t("bisAltTitle")) + itemLink(a.id, false, "alt-link") + "<span>iLvl " + a.it.ilvl + "</span><span>" + badgeHtml(obtainInfo(a.it)) + "</span></li>").join("") + "</ul>"
+    ? '<ul class="alt-list" aria-label="' + t("moreAlts") + '">' + alts.map((a) => "<li>" + rankPill("ALT" + (alts.indexOf(a) + 1), t("bisAltTitle")) + itemLink(a.id, false, "alt-link") + "<span>iLvl " + a.it.ilvl + "</span><span>" + srcText(a.it) + "</span></li>").join("") + "</ul>"
     : '<div class="alts">' + t("noAlts") + "</div>";
   let note = "";
   if (slot === "offhand" && gear.slots.mainhand && gear.slots.mainhand.list[0] && gear.slots.mainhand.list[0].it.s === "twohand") note = '<div class="alt-note">' + t("offhandNote") + "</div>";
@@ -133,14 +133,15 @@ function renderSlot(spec, gear, slot) {
     note += '<div class="alt-note">' + (lo.use1 ? L("Arma de una mano + mano secundaria", "One-hand weapon + off hand") : L("Arma de dos manos", "Two-hand weapon")) +
       ": +" + lo.diff + L("% frente a ", "% over ") + esc(lo.other) + ".</div>";
   }
-  let meta = item.req ? t("level") + item.req : t("noReq");
-  if (item.dps) meta += " · " + item.dps + " DPS";
-  if (item.ar) meta += " · " + item.ar + (state.lang === "en" ? " armor" : " armadura");
+  const metaParts = [];
+  if (item.req && item.req > state.level) metaParts.push(t("level") + item.req);
+  if (item.dps) metaParts.push(item.dps + " DPS");
+  const meta = metaParts.join(" · ");
   return '<article class="slot" style="--q:' + qColor(item.q) + '">' +
     '<div class="slot-top"><span class="slot-name">' + label + '</span>' + rankPill(slot === "ring2" || slot === "trinket2" ? "BiS²" : "BiS", t("bisBisTitle")) + '<span class="slot-ilvl">iLvl ' + item.ilvl + "</span></div>" +
     '<div class="slot-body">' + iconHtml(item) + "<div>" + itemLink(e.id, false, "item-name") +
-    '<div class="item-meta">' + meta + "</div>" +
-    '<div class="item-source">' + badgeHtml(obtainInfo(item)) + (isEmblemItem(item) ? ' <span class="bis-emb">' + L("de emblemas", "from emblems") + "</span>" : "") + "</div>" +
+    (meta ? '<div class="item-meta">' + meta + "</div>" : "") +
+    '<div class="item-source">' + srcText(item) + "</div>" +
     '<div class="item-stats">' + statLine(item) + "</div></div></div>" +
     '<div class="slot-actions"><a class="mini-btn" href="' + ITEM_URL + e.id + '" target="_blank" rel="noopener">' + t("howTo") + "</a></div>" +
     (warn ? '<div class="warn">' + esc(warn) + "</div>" : "") + note +

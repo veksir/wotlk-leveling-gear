@@ -3,7 +3,7 @@ import { state, $, t, L, esc, currentSpec, specSlots, equippedMap, gearKey, gear
 import { ENG, GEAR_ITEMS, gemColors, computeGear, weightsFor, freshAccessible, raidGated, itemFactions, evalItem } from "./engine.js";
 import { evalEquip } from "./equipment.js";
 import { averageItemLevel, fmtIlvl, isHeroicOnlyDrop, heroicRequirement } from "./heroic.js";
-import { partLabel, badgeHtml, obtainInfo, bisLabel, rankPill, diffLabel, currencyLabel, CURRENCY_LABEL } from "./format.js";
+import { partLabel, badgeHtml, obtainInfo, bisLabel, rankPill, diffLabel, currencyLabel, CURRENCY_LABEL, srcText } from "./format.js";
 const BIS_PHASES = [
   { key: "PR", scope: "noraid", phase: 0, raidOpen: 0, es: "Pre-banda: todo lo que no es de banda, de todas las fases del servidor (las mazmorras ya están abiertas): heroicas de ToC, Forja/Foso/Salas de ICC, reputaciones, profesiones y emblemas. Quedan fuera los vendedores de Frost y el botín de banda: esperan a su tier.", en: "Pre-raid: everything that is not raid gear, from every phase of the server (dungeons are already open): ToC, Forge/Pit/Halls of ICC heroics, reputations, professions and emblems. Frost vendors and raid loot are left out: they wait for their tier." },
   { key: "T7", scope: "raid", phase: 1, raidOpen: 1, es: "Se abre la fase 1 de banda: Naxxramas, Obsidian Sanctum y Eye of Eternity, más todo lo anterior.", en: "Raid phase 1 opens: Naxxramas, Obsidian Sanctum and Eye of Eternity, plus everything before." },
@@ -133,7 +133,7 @@ function emblemGain(it, sc, cur) {
 
 function emblemLine(x, cur) {
   const icon = x.it.i ? '<img class="bis-ic" src="' + esc(iconSrc(x.it.i)) + '" alt="" loading="lazy" onerror="this.style.visibility=\'hidden\'">' : '<span class="bis-ic"></span>';
-  return "<li" + (x.ok ? "" : ' class="later"') + ">" + icon + "<div>" + itemLink(x.id, false, "bis-name") + emblemGain(x.it, x.sc, cur) + (x.ok ? "" : '<span class="emb-later" title="' + esc(L("Aún no disponible en la fase elegida", "Not yet available in the chosen phase")) + '">' + L("desde ", "from ") + esc(embFrom(x.it)) + "</span>") + '<span class="bis-sub">iLvl ' + x.it.ilvl + " · " + badgeHtml(obtainInfo(x.it)) + "</span></div></li>";
+  return "<li" + (x.ok ? "" : ' class="later"') + ">" + icon + "<div>" + itemLink(x.id, false, "bis-name") + emblemGain(x.it, x.sc, cur) + (x.ok ? "" : '<span class="emb-later" title="' + esc(L("Aún no disponible en la fase elegida", "Not yet available in the chosen phase")) + '">' + L("desde ", "from ") + esc(embFrom(x.it)) + "</span>") + '<span class="bis-sub">iLvl ' + x.it.ilvl + " · " + srcText(x.it) + "</span></div></li>";
 }
 /* ---------- Equipo PvP: costos en honor, puntos de arena y emblemas (tabla data/pvp_costs.json) ---------- */
 
@@ -707,8 +707,8 @@ function bisCard(r, data, ph) {
     const lab = bisLabel(i, r.pair), isAlt = lab.startsWith("ALT");
     const icon = e.it.i ? '<img class="bis-ic" src="' + esc(iconSrc(e.it.i)) + '" alt="" loading="lazy" onerror="this.style.visibility=\'hidden\'">' : '<span class="bis-ic"></span>';
     const have = owned.has(e.it.n);
-    return '<li' + (have ? ' class="owned"' : "") + ">" + rankPill(lab) + icon + "<div>" + itemLink(e.id, false, "bis-name") + (e.curated ? '<span class="bis-guide-tag" title="Icy Veins">' + L("guía", "guide") + "</span>" : "") + (r.embs[0] && r.embs[0].it.n === e.it.n ? '<span class="bis-emb" title="' + esc(L("Mejor objeto de este slot que se compra con emblemas", "Best item for this slot that you can buy with emblems")) + '">' + L("mejor de emblemas", "best from emblems") + "</span>" : "") + (have ? '<span class="bis-have">✓ ' + t("bisHave") + "</span>" : "") + (isAlt ? bisCompletes(e, data) : "") +
-      '<span class="bis-sub">iLvl ' + e.it.ilvl + " · " + badgeHtml(obtainInfo(e.it)) + "</span></div></li>";
+    return '<li' + (have ? ' class="owned"' : "") + ">" + rankPill(lab) + icon + "<div>" + itemLink(e.id, false, "bis-name") + (e.curated ? '<span class="bis-guide-tag" title="Icy Veins">' + L("guía", "guide") + "</span>" : "") + (have ? '<span class="bis-have">✓ ' + t("bisHave") + "</span>" : "") + (isAlt ? bisCompletes(e, data) : "") +
+      '<span class="bis-sub">iLvl ' + e.it.ilvl + " · " + srcText(e.it) + "</span></div></li>";
   }).join("");
   return '<article class="bis-card"><h3>' + esc(bisPairLabel(r.slot)) + "</h3>" + (items ? "<ol>" + items + "</ol>" + bisLaterHtml(r, ph) + bisFx(r) : '<div class="bis-empty">' + t("bisEmptySlot") + "</div>") + "</article>";
 }
