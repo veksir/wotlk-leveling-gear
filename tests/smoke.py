@@ -10,6 +10,7 @@ def main():
     with sync_playwright() as p:
         browser = p.chromium.launch()
         page = browser.new_page(viewport={"width": 1360, "height": 1000})
+        page.add_init_script("localStorage.setItem('wotlk-gear-adv-open', '1')")  # «Más opciones» arranca cerrado
         page.on("pageerror", lambda e: errors.append(str(e)))
         # Los fallos de red (fuentes, iconos y tooltips de EVOWOW) no son errores de la página.
         page.on("console", lambda m: errors.append(m.text) if m.type == "error" and "Failed to load resource" not in m.text else None)

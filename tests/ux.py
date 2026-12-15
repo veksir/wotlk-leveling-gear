@@ -27,7 +27,7 @@ def main():
 
         # Navegación entre secciones: enlaces, destinos y sticky
         links = page.locator("#jump a")
-        assert links.count() == 6 and page.locator("nav[aria-label]").count() == 1
+        assert links.count() == 8 and page.locator("nav[aria-label]").count() == 1  # incluye Emblemas y PvP
         for sec in ("routePanel", "sheetPanel", "bisPanel", "gemPanel", "lootPanel", "top"):
             assert page.locator("#" + sec).count() == 1, sec
         page.locator("#jump a[data-j='gem']").click()

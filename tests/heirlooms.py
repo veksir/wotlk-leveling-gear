@@ -14,6 +14,7 @@ def main():
     with sync_playwright() as p:
         browser = p.chromium.launch()
         page = browser.new_page(viewport={"width": 1360, "height": 1000})
+        page.add_init_script("localStorage.setItem('wotlk-gear-adv-open', '1')")  # «Más opciones» arranca cerrado
         page.on("pageerror", lambda e: errors.append(str(e)))
         page.goto(URL, wait_until="load")
         page.evaluate("localStorage.clear()")
