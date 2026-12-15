@@ -7,7 +7,8 @@ from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parent.parent
 FILE = ROOT / "tolltip.html"
-URL = FILE.as_uri()
+from _serve import page_url
+URL = page_url()
 errors = []
 
 
@@ -16,6 +17,7 @@ def main():
     with sync_playwright() as p:
         browser = p.chromium.launch()
         page = browser.new_page(viewport={"width": 1360, "height": 1000})
+        page.add_init_script("localStorage.setItem('wotlk-gear-adv-open', '1')")
         page.on("pageerror", lambda e: errors.append(str(e)))
         page.on("console", lambda m: errors.append(m.text) if m.type == "error" and "Failed to load resource" not in m.text else None)
         page.goto(URL, wait_until="load")
@@ -92,6 +94,7 @@ def main():
         link = page.evaluate("eqShareUrl()")
         want = page.evaluate("JSON.stringify(equippedMap())")
         page2 = browser.new_page(viewport={"width": 1360, "height": 1000})
+        page2.add_init_script("localStorage.setItem('wotlk-gear-adv-open', '1')")
         page2.on("pageerror", lambda e: errors.append(str(e)))
         page2.goto(link, wait_until="domcontentloaded"); page2.wait_for_function("typeof state !== 'undefined'", timeout=30000); page2.wait_for_timeout(500)
         assert page2.evaluate("state.cls + '|' + state.spec") == "Paladin|Protection"
@@ -195,7 +198,7 @@ def main():
         page.locator("#levelInput").fill("80"); page.locator("#levelInput").dispatch_event("change"); page.wait_for_timeout(500)
         order = page.evaluate("[...document.querySelector('main').children].map((e) => e.id || e.className.split(' ')[0]).join('>')")
         assert order.index("routePanel") < order.index("bisPanel") < order.index("gemPanel") < order.index("main") < order.index("lootPanel"), order
-        assert page.evaluate("[...document.querySelectorAll('#jump a')].map((a) => a.dataset.j).join()") == "route,bis,gem,sheet,loot,top"
+        assert page.evaluate("[...document.querySelectorAll('#jump a')].map((a) => a.dataset.j).join()") == "route,bis,emblem,pvp,gem,sheet,loot,top"
         page.locator("#levelInput").fill("60"); page.locator("#levelInput").dispatch_event("change"); page.wait_for_timeout(500)
         order = page.evaluate("[...document.querySelector('main').children].map((e) => e.id || e.className.split(' ')[0]).join('>')")
         assert order.index("main") < order.index("routePanel") < order.index("bisPanel") < order.index("gemPanel") < order.index("lootPanel"), order

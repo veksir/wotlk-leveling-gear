@@ -32,6 +32,12 @@ with sync_playwright() as p:
     assert "Shoulderplates of Enduring Order" in names, names
     assert not any("Aegis Shoulderplates" in n for n in names), "piezas de Retribución en un tanque: " + str(names)
     assert emblem("Reliquia de clase"), "la reliquia de clase debe tener opciones de emblemas"
+    all_names = " ".join(x["name"] for sl in ("Cabeza", "Hombros", "Pecho", "Manos", "Piernas") for x in emblem(sl))
+    assert "Turalyon's" in all_names and "Liadrin's" not in all_names, "set T9 de la otra facción: " + all_names
+    page.evaluate(SET, ["Paladin", "Protection", "horde"])
+    all_names = " ".join(x["name"] for sl in ("Cabeza", "Hombros", "Pecho", "Manos", "Piernas") for x in emblem(sl))
+    assert "Liadrin's" in all_names and "Turalyon's" not in all_names, "set T9 de la otra facción: " + all_names
+    page.evaluate(SET, ["Paladin", "Protection"])
     assert emblem("Espalda"), "Espalda debe tener opciones de emblemas"
     assert page.locator("#emblemFilter button[data-emb]").count() >= 4
 

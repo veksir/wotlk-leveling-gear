@@ -9,7 +9,7 @@ import time
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-ALL = ["reference_ids", "reference_sets", "sockets", "spec_weights", "smoke", "features", "gems", "emblems_pvp", "heirlooms", "leveling",
+ALL = ["reference_ids", "reference_sets", "sockets", "spec_weights", "smoke", "features", "gems", "emblems_pvp", "professions", "heirlooms", "leveling",
        "fresh80", "optimizer", "bis", "extras", "ux", "import_bis", "icons"]
 
 
