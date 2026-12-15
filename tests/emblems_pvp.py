@@ -1,0 +1,130 @@
+"""Secciones «Equipo de emblemas», «Equipo PvP», panel de gemas por color y navegación (nivel 80, 3.3.5)."""
+import re
+from playwright.sync_api import sync_playwright
+from _serve import page_url
+
+URL = page_url()
+SET = """([c, s, f]) => { state.cls = c; state.spec = s; state.faction = f || 'alliance'; state.level = 80;
+  state.embTypes = []; state.pvpTypes = []; state.embOnlyPhase = false; state.embAllSpecs = false; state.pvpAllSpecs = false;
+  persist(); render(); }"""
+CARD = """(slot) => [...document.querySelectorAll('%s .bis-card')].filter(c => c.querySelector('h3').textContent === slot)
+  .map(c => [...c.querySelectorAll('li')].map(l => ({ name: l.querySelector('.bis-name').textContent, text: l.textContent.replace(/\\s+/g, ' ') })))[0] || []"""
+
+
+def pct(text):
+    m = re.search(r"([+−-])\s*(\d+(?:[.,]\d+)?)\s*%", text)
+    return None if not m else (-1 if m.group(1) in "−-" else 1) * float(m.group(2).replace(",", "."))
+
+
+with sync_playwright() as p:
+    browser = p.chromium.launch()
+    page = browser.new_page(viewport={"width": 1360, "height": 1000})
+    errors = []
+    page.on("pageerror", lambda e: errors.append(str(e)))
+    page.goto(URL, wait_until="load")
+    page.wait_for_function("!!document.querySelector('#bisGrid .bis-card')", timeout=20000)
+
+    # --- Paladín Protección: lista completa, ordenada, solo piezas de la especialidad ---
+    page.evaluate(SET, ["Paladin", "Protection"])
+    emblem = lambda slot: page.evaluate(CARD % "#emblemGrid", slot)
+    pvp = lambda slot: page.evaluate(CARD % "#pvpGrid", slot)
+    names = [x["name"] for x in emblem("Hombros")]
+    assert "Shoulderplates of Enduring Order" in names, names
+    assert not any("Aegis Shoulderplates" in n for n in names), "piezas de Retribución en un tanque: " + str(names)
+    assert emblem("Reliquia de clase"), "la reliquia de clase debe tener opciones de emblemas"
+    assert emblem("Espalda"), "Espalda debe tener opciones de emblemas"
+    assert page.locator("#emblemFilter button[data-emb]").count() >= 4
+
+    # comparación con el equipo puesto y orden descendente
+    page.evaluate("""() => { const id = Object.keys(GEAR_ITEMS).filter(i => GEAR_ITEMS[i].n === 'Shoulderplates of Frozen Blood')
+      .sort((a, b) => GEAR_ITEMS[b].ilvl - GEAR_ITEMS[a].ilvl)[0];
+      const k = gearKey(); state.gear[k] = state.gear[k] || {}; state.gear[k].shoulder = id; persist(); render(); }""")
+    rows = emblem("Hombros")
+    values = [pct(r["text"]) for r in rows]
+    assert all(v is not None for v in values), [(r["name"], r["text"][:70]) for r, v in zip(rows, values) if v is None]
+    assert values == sorted(values, reverse=True), "la lista debe ir de mejor a peor: " + str(values)
+    assert "Shoulderplates of Frozen Blood" in page.locator("#emblemGrid .bis-card", has_text="Hombros").first.inner_text()
+
+    # filtro por tipo de emblema (uno y varios)
+    page.locator('#emblemFilter button[data-emb="triumph"]').click()
+    page.wait_for_timeout(150)
+    rows = emblem("Hombros")
+    assert rows and all("Emblema de Triunfo" in r["text"] for r in rows), rows
+    page.locator('#emblemFilter button[data-emb="conquest"]').click()
+    page.wait_for_timeout(150)
+    texts = " ".join(r["text"] for r in emblem("Hombros"))
+    assert "Emblema de Triunfo" in texts and "Emblema de Conquista" in texts and "Emblema de Valor" not in texts and "Emblema de Heroísmo" not in texts
+    page.locator('#emblemFilter button[data-emb="*"]').click()
+
+    # interruptores
+    base = int(re.match(r"(\d+)", page.locator("#emblemCount").inner_text()).group(1))
+    page.locator("#embOnlyPhase").check()
+    only = int(re.match(r"(\d+)", page.locator("#emblemCount").inner_text()).group(1))
+    page.locator("#embOnlyPhase").uncheck()
+    page.locator("#embAllSpecs").check()
+    allsp = int(re.match(r"(\d+)", page.locator("#emblemCount").inner_text()).group(1))
+    page.locator("#embAllSpecs").uncheck()
+    assert only <= base < allsp, (only, base, allsp)
+
+    # --- PvP: costos y separación honor / arena ---
+    page.evaluate(SET, ["Warrior", "Arms"])
+    helm = " ".join(r["text"] for r in pvp("Cabeza") if "Wrathful" in r["name"])
+    assert "2.370 puntos de arena" in helm and "rating 1950" in helm, helm
+    girdle = " ".join(r["text"] for r in pvp("Cintura") if "Furious" in r["name"])
+    assert "62.000 honor" in girdle, girdle
+    page.locator('#pvpFilter button[data-pvp="honor"]').click()
+    page.wait_for_timeout(150)
+    for slot in ("Cabeza", "Cintura", "Cuello", "Abalorios"):
+        for r in pvp(slot):
+            assert "honor" in r["text"] and "puntos de arena" not in r["text"], (slot, r)
+    page.locator('#pvpFilter button[data-pvp="*"]').click()
+    page.locator('#pvpFilter button[data-pvp="arena"]').click()
+    page.wait_for_timeout(150)
+    for r in pvp("Cabeza"):
+        assert "puntos de arena" in r["text"] and "honor" not in r["text"].replace("Sin dato", ""), r
+    page.locator('#pvpFilter button[data-pvp="*"]').click()
+    medallions = " ".join(r["name"] for r in pvp("Abalorios"))
+    assert "Medallion of the Alliance" in medallions and "of the Horde" not in medallions, medallions
+
+    # --- gemas: una gema solo azul no sale en ranuras roja ni amarilla ---
+    page.evaluate(SET, ["Paladin", "Protection"])
+    cols = page.evaluate("""() => [...document.querySelectorAll('.gem-ref .bis-card')].map(c => c.querySelector('h3').textContent + ': ' +
+      [...c.querySelectorAll('.gem-link')].map(a => a.textContent).join(' | '))""")
+    joined = " ## ".join(cols)
+    for col in cols:
+        if col.startswith(("Roja", "Amarilla")):
+            assert "Solid Majestic Zircon" not in col, col
+    assert any(c.startswith("Azul") and "Solid Majestic Zircon" in c for c in cols), joined
+
+    # --- navegación y nivel < 80 ---
+    assert page.locator('#jump a[data-j="emblem"]').is_visible() and page.locator('#jump a[data-j="pvp"]').is_visible()
+    page.evaluate("() => { state.level = 60; persist(); render(); }")
+    assert page.locator("#emblemPanel").is_hidden() and page.locator("#pvpPanel").is_hidden()
+    assert page.locator('#jump a[data-j="emblem"]').is_hidden()
+
+    # --- las 31 especialidades, en español e inglés, sin errores ni textos rotos ---
+    specs = page.evaluate("() => Object.keys(DATA.specs)")
+    for lang in ("es", "en"):
+        page.evaluate("(l) => { state.lang = l; persist(); }", lang)
+        for key in specs:
+            cls, spec = key.split("|")
+            page.evaluate(SET, [cls, spec, "horde"])
+            for pid in ("#emblemPanel", "#pvpPanel"):
+                txt = page.locator(pid).inner_text()
+                assert "undefined" not in txt and "NaN" not in txt and "[object" not in txt, (lang, key, pid)
+        heading = page.locator("#emblemHeading").inner_text() + "|" + page.locator("#pvpHeading").inner_text()
+        assert heading == ("Equipo de emblemas|Equipo PvP" if lang == "es" else "Emblem gear|PvP gear"), heading
+    page.evaluate("() => { state.lang = 'es'; persist(); }")
+
+    # --- móvil: sin desbordamiento horizontal ---
+    mob = browser.new_page(viewport={"width": 390, "height": 844})
+    mob.on("pageerror", lambda e: errors.append(str(e)))
+    mob.goto(URL, wait_until="load")
+    mob.wait_for_function("!!document.querySelector('#emblemGrid .bis-card')", timeout=20000)
+    mob.evaluate(SET, ["Paladin", "Protection"])
+    over = mob.evaluate("() => document.documentElement.scrollWidth - window.innerWidth")
+    assert over <= 1, "desbordamiento horizontal en móvil: %s px" % over
+
+    assert not errors, errors
+    browser.close()
+print("emblems_pvp ok: emblemas ordenados y filtrados, PvP con costos, gemas por color, 31 especialidades en es/en, móvil")
