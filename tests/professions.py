@@ -20,7 +20,6 @@ with sync_playwright() as p:
     page = browser.new_page(viewport={"width": 1360, "height": 1000})
     errors = []
     page.on("pageerror", lambda e: errors.append(str(e)))
-    page.add_init_script("localStorage.setItem('wotlk-gear-adv-open', '1')")
     page.goto(URL, wait_until="load")
     page.wait_for_function("!!document.querySelector('#bisGrid .bis-card')", timeout=20000)
 
@@ -44,9 +43,18 @@ with sync_playwright() as p:
     # control en pantalla: botones, persistencia y texto de la fuente
     page.evaluate("() => { state.cls = 'Warrior'; state.spec = 'Arms'; state.level = 80; persist(); render(); }")
     assert page.locator("#profs button").count() == 8
+    assert page.locator("#profs").is_visible(), "el selector de profesiones debe verse sin abrir «Más opciones»"
+    assert "no se muestran" in page.locator("#profHint").inner_text()
     page.locator('#profs button[data-prof="164"]').click()
     assert page.locator('#profs button[data-prof="164"]').get_attribute("aria-pressed") == "true"
     assert page.evaluate("() => localStorage.getItem(STORE.profs)") == "[164]"
+    assert "Herrería" in page.locator("#profHint").inner_text() and "no se muestran" not in page.locator("#profHint").inner_text()
+    # varios clics seguidos: respuesta inmediata en los botones y un solo recálculo
+    t = page.evaluate("""() => { const a = performance.now(); ['165', '197', '755'].forEach((id) => document.querySelector('#profs button[data-prof="' + id + '"]').click()); return performance.now() - a; }""")
+    assert t < 150, "los botones de profesión deben responder al instante: %d ms" % t
+    page.wait_for_timeout(1500)
+    assert page.evaluate("() => localStorage.getItem(STORE.profs)") == "[164,165,197,755]"
+    page.evaluate("() => { state.profs = [164]; persist(); renderProfs(); }")
     info = page.evaluate("() => { const id = Object.keys(GEAR_ITEMS).find((i) => GEAR_ITEMS[i].src.t === 'Craft' && GEAR_ITEMS[i].src.bop && GEAR_ITEMS[i].src.sk === 164); return obtainInfo(GEAR_ITEMS[id]); }")
     assert info["kind"] == "Profesión" and "Herrería" in info["detail"] and "solo para quien" in info["detail"], info
     info = page.evaluate("() => { const id = Object.keys(GEAR_ITEMS).find((i) => GEAR_ITEMS[i].src.t === 'Craft' && !GEAR_ITEMS[i].src.bop); return obtainInfo(GEAR_ITEMS[id]); }")
