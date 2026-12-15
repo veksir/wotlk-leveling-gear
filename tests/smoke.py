@@ -169,7 +169,7 @@ def main():
         assert "Todas las partes" in slot_options and "Cabeza" in slot_options, "el filtro de botín debe listar las partes"
         page.select_option("#lootSlot", "head")
         page.wait_for_timeout(200)
-        head_labels = page.locator(".loot-row > .m:first-child").all_inner_texts()
+        head_labels = page.locator(".loot-row .loot-slot").all_inner_texts()
         assert head_labels and set(head_labels) == {"Cabeza"}, "el filtro de botín debe dejar solo la parte elegida"
         page.select_option("#lootSlot", "")
         page.wait_for_timeout(200)
@@ -177,6 +177,7 @@ def main():
         if not page.locator("#eqGridBox").evaluate("d => d.open"):
             page.locator("#eqGridBox summary").click()
             page.wait_for_timeout(150)
+        page.evaluate("() => { const d = document.getElementById('eq-head').closest('details'); if (d) d.open = true; }")
         page.locator("#eq-head").focus()
         page.wait_for_timeout(250)
         assert page.locator("#lootSlot").input_value() == "head", "enfocar un slot debe filtrar el botín"
@@ -255,7 +256,7 @@ def main():
         for value in page.locator("#lootSlot option").evaluate_all("els => els.map((e) => e.value).filter(Boolean)"):
             page.select_option("#lootSlot", value)
             page.wait_for_timeout(80)
-            labels = set(page.locator(".loot-row > .m:first-child").all_inner_texts())
+            labels = set(page.locator(".loot-row .loot-slot").all_inner_texts())
             bad = labels & raw_slots
             assert not bad, "etiqueta de slot sin traducir: " + ", ".join(sorted(bad))
         page.select_option("#lootSlot", "head")
