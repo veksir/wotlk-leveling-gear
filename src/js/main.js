@@ -205,9 +205,11 @@ $("fresh80").addEventListener("change", (e) => {
   runtime.render();
 });
 $("eqUseRec").addEventListener("click", () => {
-  if (!runtime.lastGear) return;
   const spec = DATA.specs[state.cls + "|" + state.spec], g = {};
-  specSlots(spec).forEach((sl) => { const e = runtime.lastGear.slots[sl] && runtime.lastGear.slots[sl].list[0]; if (e) g[sl] = e.id; });
+  const ph = BIS_TABS.find((p) => p.key === state.bisPhase) || BIS_TABS[0];
+  const gear = state.level === 80 && !state.pvp ? computeGear(spec, bisOpts(ph)) : runtime.lastGear;
+  if (!gear) return;
+  specSlots(spec).forEach((sl) => { const e = gear.slots[sl] && gear.slots[sl].list[0]; if (e) g[sl] = e.id; });
   const mh = g.mainhand && gearItem(g.mainhand);
   if (mh && itemHands(mh) === 2 && !titanGrip(spec, state.level)) delete g.offhand;
   clearLootUndo();

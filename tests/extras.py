@@ -358,6 +358,13 @@ def main():
         assert "Anillo 2" in page.locator("#routeDrawer h3").inner_text()
         page.locator("#routeBoard .rt[data-slot='trinket2']").click(); page.wait_for_timeout(300)
         assert "Abalorio 2" in page.locator("#routeDrawer h3").inner_text()
+
+        # 16. «Usar el recomendado» respeta la etapa de la ruta, no la fase oculta del equipo principal
+        page.evaluate("state.cls = 'Paladin'; state.spec = 'Protection'; state.level = 80; state.pvp = false; state.faction = 'alliance'; state.scope = 'noraid'; state.phase = 0; state.gear[gearKey()] = {}; state.bisPhase = 'T9'; persist(); render();")
+        page.locator("#eqUseRec").click(); page.wait_for_timeout(300)
+        assert page.evaluate("gearItem(equippedMap().relic).n") == "Libram of Defiance"
+        assert page.evaluate("Object.values(equippedMap()).filter((id) => DATA.items[id] && DATA.items[id].ph > 3).length") == 0
+        assert ">300" not in page.locator("#routeBoard").inner_text()
         browser.close()
     assert not errors, errors
     print("extras OK")
