@@ -1,73 +1,296 @@
 {
-  "source": "Tablas aportadas por el usuario para su servidor privado 3.3.5a (último parche). Rating = valoración de arena exigida.",
-  "seasons": {
-    "wrathful": {
-      "set": {
-        "head": {"arena": 2370, "honor": 0, "rating": 1950},
-        "chest": {"arena": 2370, "honor": 0, "rating": 1600},
-        "legs": {"arena": 2370, "honor": 0, "rating": 1500},
-        "shoulders": {"arena": 1930, "honor": 0, "rating": 2000},
-        "hands": {"arena": 1430, "honor": 0, "rating": 1400}
-      },
-      "offset": {
-        "waist": {"honor": 68200, "arena": 0, "rating": 1300},
-        "feet": {"honor": 68200, "arena": 0, "rating": 1400},
-        "neck": {"honor": 52200, "arena": 0, "rating": 0},
-        "back": {"honor": 52200, "arena": 0, "rating": 0},
-        "finger": {"honor": 52200, "arena": 0, "rating": 0},
-        "wrist": {"honor": 43400, "arena": 0, "rating": 0}
-      },
-      "relic": {"arena": 1000, "honor": 0, "rating": 0},
-      "weaponsT1": {
-        "twohand": {"arena": 1540, "honor": 55000, "rating": 1800},
-        "mainhand_caster": {"arena": 1300, "honor": 38500, "rating": 1800},
-        "onehand": {"arena": 1090, "honor": 38500, "rating": 1800},
-        "offhand": {"arena": 450, "honor": 16500, "rating": 1800}
-      },
-      "weaponsT2": {
-        "twohand": {"arena": 4670, "honor": 0, "rating": 2200},
-        "mainhand_caster": {"arena": 3950, "honor": 0, "rating": 2200},
-        "onehand": {"arena": 3300, "honor": 0, "rating": 2200},
-        "offhand": {"arena": 1370, "honor": 0, "rating": 2200}
-      }
+ "source": "Tablas aportadas por el usuario para su servidor privado 3.3.5a (último parche). Rating = valoración de arena exigida.",
+ "seasons": {
+  "wrathful": {
+   "set": {
+    "head": {
+     "arena": 2370,
+     "honor": 0,
+     "rating": 1950
     },
-    "relentless": {
-      "set": {
-        "head": {"arena": 1100, "honor": 0, "rating": 0},
-        "chest": {"arena": 1100, "honor": 0, "rating": 0},
-        "legs": {"arena": 1100, "honor": 0, "rating": 0},
-        "shoulders": {"arena": 695, "honor": 0, "rating": 0},
-        "hands": {"arena": 695, "honor": 0, "rating": 0}
-      },
-      "offset": {
-        "waist": {"honor": 49600, "arena": 0, "rating": 0},
-        "feet": {"honor": 49600, "arena": 0, "rating": 0},
-        "neck": {"honor": 38000, "arena": 0, "rating": 0},
-        "back": {"honor": 38000, "arena": 0, "rating": 0},
-        "finger": {"honor": 38000, "arena": 0, "rating": 0},
-        "wrist": {"honor": 31600, "arena": 0, "rating": 0}
-      },
-      "relic": {"arena": 500, "honor": 0, "rating": 0}
+    "chest": {
+     "arena": 2370,
+     "honor": 0,
+     "rating": 1600
     },
-    "furious": {
-      "set": {
-        "head": {"honor": 45650, "arena": 0, "rating": 0},
-        "chest": {"honor": 45650, "arena": 0, "rating": 0},
-        "legs": {"honor": 45650, "arena": 0, "rating": 0},
-        "shoulders": {"honor": 28800, "arena": 0, "rating": 0},
-        "hands": {"honor": 28800, "arena": 0, "rating": 0}
-      },
-      "relic": {"honor": 12000, "arena": 0, "rating": 0}
+    "legs": {
+     "arena": 2370,
+     "honor": 0,
+     "rating": 1500
+    },
+    "shoulders": {
+     "arena": 1930,
+     "honor": 0,
+     "rating": 2000
+    },
+    "hands": {
+     "arena": 1430,
+     "honor": 0,
+     "rating": 1400
     }
+   },
+   "offset": {
+    "waist": {
+     "honor": 68200,
+     "arena": 0,
+     "rating": 1300
+    },
+    "feet": {
+     "honor": 68200,
+     "arena": 0,
+     "rating": 1400
+    },
+    "neck": {
+     "honor": 52200,
+     "arena": 0,
+     "rating": 0
+    },
+    "back": {
+     "honor": 52200,
+     "arena": 0,
+     "rating": 0
+    },
+    "finger": {
+     "honor": 52200,
+     "arena": 0,
+     "rating": 0
+    },
+    "wrist": {
+     "honor": 43400,
+     "arena": 0,
+     "rating": 0
+    }
+   },
+   "relic": {
+    "arena": 1000,
+    "honor": 0,
+    "rating": 0
+   },
+   "weaponsT1": {
+    "twohand": {
+     "arena": 1540,
+     "honor": 55000,
+     "rating": 1800
+    },
+    "mainhand_caster": {
+     "arena": 1300,
+     "honor": 38500,
+     "rating": 1800
+    },
+    "onehand": {
+     "arena": 1090,
+     "honor": 38500,
+     "rating": 1800
+    },
+    "offhand": {
+     "arena": 450,
+     "honor": 16500,
+     "rating": 1800
+    }
+   },
+   "weaponsT2": {
+    "twohand": {
+     "arena": 4670,
+     "honor": 0,
+     "rating": 2200
+    },
+    "mainhand_caster": {
+     "arena": 3950,
+     "honor": 0,
+     "rating": 2200
+    },
+    "onehand": {
+     "arena": 3300,
+     "honor": 0,
+     "rating": 2200
+    },
+    "offhand": {
+     "arena": 1370,
+     "honor": 0,
+     "rating": 2200
+    }
+   }
   },
-  "emblemAlt": {
-    "furious": {"cur": "triumph", "head": 75, "chest": 75, "legs": 75, "shoulders": 50, "hands": 50},
-    "deadly": {"cur": "conquest", "head": 58, "chest": 58, "legs": 58, "shoulders": 46, "hands": 46},
-    "hateful": {"cur": "valor", "head": 45, "chest": 45, "legs": 45, "shoulders": 30, "hands": 30},
-    "savage": {"cur": "heroism", "head": 45, "chest": 45, "legs": 45, "shoulders": 30, "hands": 30}
+  "relentless": {
+   "set": {
+    "head": {
+     "arena": 1100,
+     "honor": 0,
+     "rating": 0
+    },
+    "chest": {
+     "arena": 1100,
+     "honor": 0,
+     "rating": 0
+    },
+    "legs": {
+     "arena": 1100,
+     "honor": 0,
+     "rating": 0
+    },
+    "shoulders": {
+     "arena": 695,
+     "honor": 0,
+     "rating": 0
+    },
+    "hands": {
+     "arena": 695,
+     "honor": 0,
+     "rating": 0
+    }
+   },
+   "offset": {
+    "waist": {
+     "honor": 49600,
+     "arena": 0,
+     "rating": 0
+    },
+    "feet": {
+     "honor": 49600,
+     "arena": 0,
+     "rating": 0
+    },
+    "neck": {
+     "honor": 38000,
+     "arena": 0,
+     "rating": 0
+    },
+    "back": {
+     "honor": 38000,
+     "arena": 0,
+     "rating": 0
+    },
+    "finger": {
+     "honor": 38000,
+     "arena": 0,
+     "rating": 0
+    },
+    "wrist": {
+     "honor": 31600,
+     "arena": 0,
+     "rating": 0
+    }
+   },
+   "relic": {
+    "arena": 500,
+    "honor": 0,
+    "rating": 0
+   }
   },
-  "misc": {
-    "battlemaster245": {"honor": 49600, "arena": 0, "rating": 0},
-    "medallion264": {"honor": 68200, "arena": 0, "rating": 0}
+  "furious": {
+   "set": {
+    "head": {
+     "honor": 45650,
+     "arena": 0,
+     "rating": 0
+    },
+    "chest": {
+     "honor": 45650,
+     "arena": 0,
+     "rating": 0
+    },
+    "legs": {
+     "honor": 45650,
+     "arena": 0,
+     "rating": 0
+    },
+    "shoulders": {
+     "honor": 28800,
+     "arena": 0,
+     "rating": 0
+    },
+    "hands": {
+     "honor": 28800,
+     "arena": 0,
+     "rating": 0
+    }
+   },
+   "relic": {
+    "honor": 12000,
+    "arena": 0,
+    "rating": 0
+   },
+   "offset": {
+    "waist": {
+     "honor": 62000,
+     "arena": 0,
+     "rating": 0
+    },
+    "feet": {
+     "honor": 62000,
+     "arena": 0,
+     "rating": 0
+    },
+    "neck": {
+     "honor": 47400,
+     "arena": 0,
+     "rating": 0
+    },
+    "back": {
+     "honor": 47400,
+     "arena": 0,
+     "rating": 0
+    },
+    "finger": {
+     "honor": 47400,
+     "arena": 0,
+     "rating": 0
+    },
+    "wrist": {
+     "honor": 39400,
+     "arena": 0,
+     "rating": 0
+    }
+   }
   }
+ },
+ "emblemAlt": {
+  "furious": {
+   "cur": "triumph",
+   "head": 75,
+   "chest": 75,
+   "legs": 75,
+   "shoulders": 50,
+   "hands": 50
+  },
+  "deadly": {
+   "cur": "conquest",
+   "head": 58,
+   "chest": 58,
+   "legs": 58,
+   "shoulders": 46,
+   "hands": 46
+  },
+  "hateful": {
+   "cur": "valor",
+   "head": 45,
+   "chest": 45,
+   "legs": 45,
+   "shoulders": 30,
+   "hands": 30
+  },
+  "savage": {
+   "cur": "heroism",
+   "head": 45,
+   "chest": 45,
+   "legs": 45,
+   "shoulders": 30,
+   "hands": 30
+  }
+ },
+ "misc": {
+  "battlemaster245": {
+   "honor": 49600,
+   "arena": 0,
+   "rating": 0
+  },
+  "medallion264": {
+   "honor": 68200,
+   "arena": 0,
+   "rating": 0
+  }
+ },
+ "notes": {
+  "furiousOffset": "Cintura/pies, cuello/espalda/anillo y muñecas de Furious: tomados de un comentario de jugadores en Wowhead (item 40881) y comprobados contra las tablas del usuario (Relentless = 80 % y Wrathful = 110 % de estos valores). Sin rating desde el parche 3.2. No es una fuente oficial: verificar en el juego."
+ }
 }
