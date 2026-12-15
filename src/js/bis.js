@@ -135,6 +135,142 @@ function emblemLine(x, cur) {
   const icon = x.it.i ? '<img class="bis-ic" src="' + esc(iconSrc(x.it.i)) + '" alt="" loading="lazy" onerror="this.style.visibility=\'hidden\'">' : '<span class="bis-ic"></span>';
   return "<li" + (x.ok ? "" : ' class="later"') + ">" + icon + "<div>" + itemLink(x.id, false, "bis-name") + emblemGain(x.it, x.sc, cur) + (x.ok ? "" : '<span class="emb-later" title="' + esc(L("Aún no disponible en la fase elegida", "Not yet available in the chosen phase")) + '">' + L("desde ", "from ") + esc(embFrom(x.it)) + "</span>") + '<span class="bis-sub">iLvl ' + x.it.ilvl + " · " + badgeHtml(obtainInfo(x.it)) + "</span></div></li>";
 }
+/* ---------- Equipo PvP: costos en honor, puntos de arena y emblemas (tabla data/pvp_costs.json) ---------- */
+
+const PVP_NAME = /Gladiator's|^Battlemaster's|^Medallion of the (Alliance|Horde)$/;
+
+const PVP_SET = ["head", "chest", "legs", "shoulders", "hands"];
+
+function pvpSlotKey(it) {
+  const s = it.s, sub = it.sub, st = it.st || {};
+  if (s === "shoulder") return "shoulders";
+  if (["head", "chest", "legs", "hands", "waist", "feet", "neck", "back", "wrist"].includes(s)) return s;
+  if (s === "ring") return "finger";
+  if (s === "relic" || s === "thrown" || (s === "ranged" && sub === "Wand")) return "relic";
+  if (s === "ranged" || s === "twohand") return "twohand";
+  if (s === "held" || (s === "offhand" && sub === "Shield")) return "offhand";
+  if (s === "offhand") return "onehand";
+  if (s === "mainhand" || s === "onehand") return st.sp > 0 ? "mainhand_caster" : "onehand";
+  return null;
+}
+
+function pvpCostOf(it) {
+  const C = DATA.pvpCosts;
+  if (!C) return { cost: null, emblem: null };
+  const m = /^(Savage|Hateful|Deadly|Furious|Relentless|Wrathful) Gladiator's/.exec(it.n), season = m ? m[1].toLowerCase() : null, slot = pvpSlotKey(it);
+  let cost = null, emblem = null;
+  if (season && slot) {
+    const S = C.seasons[season];
+    if (S) {
+      if (PVP_SET.includes(slot)) cost = (S.set || {})[slot];
+      else if (slot === "relic") cost = S.relic;
+      else if (S.offset && S.offset[slot]) cost = S.offset[slot];
+      else { const W = it.ilvl >= 277 ? S.weaponsT2 : S.weaponsT1; cost = W ? W[slot] : null; }
+    }
+    const E = C.emblemAlt[season];
+    if (E && PVP_SET.includes(slot) && E[slot]) emblem = { cur: E.cur, n: E[slot] };
+  } else if (/^Battlemaster's/.test(it.n) && it.ilvl === 245) cost = C.misc.battlemaster245;
+  else if (/^Medallion of the/.test(it.n) && it.ilvl === 264) cost = C.misc.medallion264;
+  cost = cost || null;
+  return { cost, emblem };
+}
+
+function pvpKind(c) {
+  if (c.cost && c.cost.honor > 0 && c.cost.arena > 0) return "both";
+  if (c.cost && c.cost.arena > 0) return "arena";
+  if (c.cost && c.cost.honor > 0) return "honor";
+  return c.emblem ? "emblem" : "none";
+}
+
+const PVP_KINDS = ["honor", "arena", "both", "emblem", "none"];
+
+const PVP_KIND_LABEL = { honor: ["Solo honor", "Honor only"], arena: ["Solo puntos de arena", "Arena points only"], both: ["Arena + honor", "Arena + honor"], emblem: ["Solo emblemas", "Emblems only"], none: ["Sin dato de costo", "No cost data"] };
+
+const pvpFmt = (n) => Number(n).toLocaleString(state.lang === "en" ? "en-US" : "es-CO");
+
+function pvpCostHtml(c) {
+  const parts = [];
+  if (c.cost) {
+    if (c.cost.honor > 0) parts.push(pvpFmt(c.cost.honor) + " " + L("honor", "honor"));
+    if (c.cost.arena > 0) parts.push(pvpFmt(c.cost.arena) + " " + L("puntos de arena", "arena points"));
+  }
+  let h = parts.length ? '<span class="pvp-cost">' + parts.join(" + ") + "</span>" : "";
+  if (c.cost && c.cost.rating > 0) h += '<span class="bis-emb">rating ' + c.cost.rating + "</span>";
+  if (c.emblem) h += '<span class="pvp-alt">' + (parts.length ? L("o ", "or ") : "") + c.emblem.n + " " + esc(CURRENCY_LABEL[c.emblem.cur][state.lang === "en" ? 1 : 0]) + "</span>";
+  return h || '<span class="pvp-alt">' + L("costo sin dato", "cost unknown") + "</span>";
+}
+
+const pvpCtx = { data: null };
+
+function pvpLine(x, cur) {
+  const icon = x.it.i ? '<img class="bis-ic" src="' + esc(iconSrc(x.it.i)) + '" alt="" loading="lazy" onerror="this.style.visibility=\'hidden\'">' : '<span class="bis-ic"></span>';
+  return "<li>" + icon + "<div>" + itemLink(x.id, false, "bis-name") + emblemGain(x.it, x.sc, cur) + '<span class="bis-sub">iLvl ' + x.it.ilvl + " · " + pvpCostHtml(x.c) + "</span></div></li>";
+}
+
+function renderPvp(data) {
+  pvpCtx.data = data;
+  const spec = currentSpec(), w = weightsFor(spec, true, 80), o80 = { level: 80, faction: state.faction };
+  const byKey = {};
+  data.rows.forEach((r) => { const k = r.slot.replace(/\d$/, ""); (byKey[k] = byKey[k] || { items: [], seen: new Set() }); });
+  for (const id in GEAR_ITEMS) {
+    const raw = GEAR_ITEMS[id];
+    if (!raw.pvp || raw.req !== 80 || raw.ilvl < 200 || !PVP_NAME.test(raw.n)) continue;
+    const fm = /of the (Alliance|Horde)$/.exec(raw.n);
+    if (fm && fm[1].toLowerCase() !== state.faction) continue; // el medallón de la otra facción no sirve
+    const it = levelItem(raw, 80), r = evalItem(it, spec, w, o80, true, false);
+    if (!r) continue;
+    if (!state.pvpAllSpecs) {
+      const st = it.st || {}, main = ["str", "agi", "int"].filter((k) => st[k] > 0);
+      if (!r.rel || (main.length && !main.includes(spec.primary))) continue;
+    }
+    const c = pvpCostOf(raw);
+    r.pk.forEach((k) => {
+      const b = byKey[k], key = it.n + "|" + it.ilvl;
+      if (!b || b.seen.has(key)) return;
+      b.seen.add(key);
+      b.items.push({ id, it, sc: bisScore(spec, w, raw), c, kind: pvpKind(c) });
+    });
+  }
+  const all = {};
+  Object.values(byKey).forEach((b) => b.items.forEach((x) => { all[x.kind] = (all[x.kind] || 0) + 1; }));
+  const kinds = PVP_KINDS.filter((k) => all[k]);
+  const picked = (state.pvpTypes || []).filter((k) => kinds.includes(k));
+  const show = picked.length ? picked : kinds;
+  $("pvpHeading").textContent = L("Equipo PvP", "PvP gear");
+  $("pvpIntro").textContent = L("Todas las piezas PvP de nivel 80 con su costo, de mejor a peor por slot (puntuación con resistencia PvP). El porcentaje compara con la pieza que llevas puesta en ese slot. Separa lo que se compra solo con honor de lo que pide puntos de arena. «rating» es la valoración de arena que exige la pieza.", "All level 80 PvP pieces with their cost, best to worst per slot (scored with PvP resilience). The percentage compares with the piece you wear in that slot. It separates what is bought with honor only from what needs arena points. “rating” is the arena rating the piece requires.");
+  $("pvpAllSpecsText").textContent = L("Incluir piezas de otras especialidades de mi clase", "Include pieces for other specs of my class");
+  $("pvpAllSpecs").checked = !!state.pvpAllSpecs;
+  $("pvpFilter").innerHTML = kinds.map((k) => '<button type="button" data-pvp="' + k + '" aria-pressed="' + picked.includes(k) + '">' + esc(PVP_KIND_LABEL[k][state.lang === "en" ? 1 : 0]) + "<small>" + all[k] + "</small></button>").join("") +
+    (picked.length ? '<button type="button" data-pvp="*">' + L("Ver todos", "Show all") + "</button>" : "");
+  let covered = 0, total = 0;
+  $("pvpGrid").innerHTML = data.rows.map((r) => {
+    const b = byKey[r.slot.replace(/\d$/, "")], cur = rowCurrent(r, spec, w);
+    const list = (b ? b.items : []).filter((x) => show.includes(x.kind)).sort((a, c) => c.sc - a.sc || c.it.ilvl - a.it.ilvl);
+    if (list.length) covered++;
+    total += list.length;
+    const worn = cur.items.map((it) => it.n).join(" · ");
+    const head = '<div class="emb-cur">' + (worn ? L("Llevas: ", "Wearing: ") + esc(worn) : L("Sin pieza indicada", "No piece set")) + "</div>";
+    const body = list.length ? "<ol>" + list.slice(0, EMB_SHOW).map((x) => pvpLine(x, cur)).join("") + "</ol>" +
+      (list.length > EMB_SHOW ? '<details class="emb-more"><summary>' + L("Ver " + (list.length - EMB_SHOW) + " más", "See " + (list.length - EMB_SHOW) + " more") + "</summary><ol>" + list.slice(EMB_SHOW).map((x) => pvpLine(x, cur)).join("") + "</ol></details>" : "")
+      : '<div class="bis-empty">' + L("Sin piezas PvP para este slot", "No PvP pieces for this slot") + "</div>";
+    return '<article class="bis-card emb-card"><h3>' + esc(bisPairLabel(r.slot)) + "</h3>" + head + body + "</article>";
+  }).join("");
+  $("pvpCount").textContent = total + L(" piezas en ", " pieces in ") + covered + " / " + data.rows.length + " slots";
+}
+$("pvpAllSpecs").addEventListener("change", (e) => {
+  state.pvpAllSpecs = e.target.checked;
+  persist();
+  if (pvpCtx.data) renderPvp(pvpCtx.data);
+});
+$("pvpFilter").addEventListener("click", (e) => {
+  const b = e.target.closest("button[data-pvp]");
+  if (!b) return;
+  const k = b.dataset.pvp, cur = new Set(state.pvpTypes || []);
+  if (k === "*") cur.clear(); else if (cur.has(k)) cur.delete(k); else cur.add(k);
+  state.pvpTypes = PVP_KINDS.filter((x) => cur.has(x));
+  persist();
+  if (pvpCtx.data) renderPvp(pvpCtx.data);
+});
 
 function embAvailable(it, ph) {
   const o = bisOpts(ph);
@@ -482,6 +618,7 @@ function gameId(it) { return Object.keys(GEAR_ITEMS).find((id) => GEAR_ITEMS[id]
 function renderRoute(data, ph) {
   const spec = currentSpec(), w = weightsFor(spec, false, 80), labels = SLOT_LABEL[state.lang] || SLOT_LABEL.es;
   renderEmblems(data, ph);
+  renderPvp(data);
   $("routeHeading").textContent = L("Tu ruta a nivel 80", "Your level 80 route");
   $("routeIntro").textContent = L("Tres pasos: indica lo que ya tienes, elige hasta dónde está abierto tu servidor y mira qué te mejora y dónde conseguirlo. Todo se calcula para nivel 80.", "Three steps: enter what you already have, choose how far your server is open, and see what upgrades you and where to get it. Everything is calculated for level 80.");
   $("routeSpec").textContent = state.cls + " · " + state.spec;
@@ -921,4 +1058,4 @@ function renderBis(spec) {
 }
 /* ---------- Pesos de estadísticas editables ---------- */
 
-export { BIS_PHASES, BIS_F80, BIS_TABS, bisTabShort, bisTabLabel, bisOpts, BIS_ALTS, bisCache, bisCtx, bisRows, EMBLEM_CUR, isEmblemItem, bisGuideFor, applyRefBis, bisData, TANK_STATS, emblemFits, EMB_ORDER, emblemCtx, EMB_SHOW, emblemGain, emblemLine, embAvailable, embFrom, renderEmblems, bisCompletes, bisPairLabel, bisOwned, GEM_COLORS, ES_MARK, NOTE_EN, noteText, gemColorName, gemLink, enchLink, refFor, extraSocketsFor, gemPlan, gemColorOf, ENCH_EXTRA, sameStatKeys, statTotal, enchChoices, enchHtml, bisFx, enchValueText, renderGems, bisScore, GLYPH_PATH, GLYPH_OF, glyphFor, iconBox, srcGlyph, srcLine, routeCtx, ROUTE_LEFT, ROUTE_RIGHT, ROUTE_WEAP, routeTile, routeDrawer, expandPairs, renderRouteBoard, gainTxt, ROUTE_MIN_GAIN, rowSlots, rowPool, equippedMark, rowCurrent, rowUpgrades, upLine, gameId, renderRoute, sourceGroup, renderPlan, bisLater, bisLaterHtml, bisCard, colorWord, colorNoun, GEM_BY_ID, GEM_COLOR_KEYS, gemRef, colorsOf, curGems, entriesFromRows, entriesFromEquipped, setGemPlan, metaText, swapSteps, metaPlan, GEM_COLOR_LABEL, gemEditor, gemColorLabelOf, ownGems, BIS_FIRST, bisItemStatus, bisStatusText, bisFindShow, bisFindMatches, bisFindSearch, renderBisFind, renderBis };
+export { BIS_PHASES, BIS_F80, BIS_TABS, bisTabShort, bisTabLabel, bisOpts, BIS_ALTS, bisCache, bisCtx, bisRows, EMBLEM_CUR, isEmblemItem, bisGuideFor, applyRefBis, bisData, TANK_STATS, emblemFits, EMB_ORDER, emblemCtx, EMB_SHOW, emblemGain, emblemLine, PVP_NAME, PVP_SET, pvpSlotKey, pvpCostOf, pvpKind, PVP_KINDS, PVP_KIND_LABEL, pvpFmt, pvpCostHtml, pvpCtx, pvpLine, renderPvp, embAvailable, embFrom, renderEmblems, bisCompletes, bisPairLabel, bisOwned, GEM_COLORS, ES_MARK, NOTE_EN, noteText, gemColorName, gemLink, enchLink, refFor, extraSocketsFor, gemPlan, gemColorOf, ENCH_EXTRA, sameStatKeys, statTotal, enchChoices, enchHtml, bisFx, enchValueText, renderGems, bisScore, GLYPH_PATH, GLYPH_OF, glyphFor, iconBox, srcGlyph, srcLine, routeCtx, ROUTE_LEFT, ROUTE_RIGHT, ROUTE_WEAP, routeTile, routeDrawer, expandPairs, renderRouteBoard, gainTxt, ROUTE_MIN_GAIN, rowSlots, rowPool, equippedMark, rowCurrent, rowUpgrades, upLine, gameId, renderRoute, sourceGroup, renderPlan, bisLater, bisLaterHtml, bisCard, colorWord, colorNoun, GEM_BY_ID, GEM_COLOR_KEYS, gemRef, colorsOf, curGems, entriesFromRows, entriesFromEquipped, setGemPlan, metaText, swapSteps, metaPlan, GEM_COLOR_LABEL, gemEditor, gemColorLabelOf, ownGems, BIS_FIRST, bisItemStatus, bisStatusText, bisFindShow, bisFindMatches, bisFindSearch, renderBisFind, renderBis };

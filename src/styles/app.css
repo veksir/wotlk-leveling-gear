@@ -477,6 +477,8 @@
   .emb-opts label { cursor: pointer; }
   .emb-card li.later { opacity: .62; }
   .emb-later { display: inline-block; margin-left: 6px; font-size: 11px; color: var(--muted); border: 1px dashed var(--line-2); border-radius: 3px; padding: 0 6px; }
+  .pvp-cost { display: inline-block; margin-left: 6px; padding: 0 6px; border-radius: 3px; font-size: 11px; font-weight: 700; background: rgba(214, 177, 92, .12); color: var(--gold); }
+  .pvp-alt { display: inline-block; margin-left: 6px; font-size: 11px; color: var(--muted); }
   .emb-cur { font-size: 11px; color: var(--muted); margin: -2px 0 4px; }
   .emb-gain { display: inline-block; margin-left: 6px; padding: 0 6px; border-radius: 3px; font-size: 11px; font-weight: 800; }
   .emb-gain.pos { background: rgba(127, 212, 154, .16); color: #7fd49a; }

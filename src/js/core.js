@@ -1,7 +1,7 @@
 import { DATA } from "./data.js";
 
 const runtime = { lastGear: null, lastEquip: null, render: null };
-const STORE = { cls: "wotlk-gear-class", spec: "wotlk-gear-spec", level: "wotlk-gear-level", faction: "wotlk-gear-faction", lang: "wotlk-gear-lang", scope: "wotlk-gear-scope", phase: "wotlk-gear-phase", pvp: "wotlk-gear-pvp", alts: "wotlk-gear-alts", dungeon: "wotlk-gear-dungeon", gear: "wotlk-gear-equipped", onlyUp: "wotlk-gear-onlyup", showOffspec: "wotlk-gear-show-offspec", showHeirlooms: "wotlk-gear-show-heirlooms", fresh: "wotlk-gear-fresh", lootSlot: "wotlk-gear-loot-slot", lootSort: "wotlk-gear-loot-sort", bisPhase: "wotlk-gear-bis-phase", weights: "wotlk-gear-weights", gems: "wotlk-gear-gems", gemInfo: "wotlk-gear-gem-info", bisGuide: "wotlk-gear-bis-guide", embTypes: "wotlk-gear-emblem-types", embOnlyPhase: "wotlk-gear-emblem-phase", embAllSpecs: "wotlk-gear-emblem-allspecs" };
+const STORE = { cls: "wotlk-gear-class", spec: "wotlk-gear-spec", level: "wotlk-gear-level", faction: "wotlk-gear-faction", lang: "wotlk-gear-lang", scope: "wotlk-gear-scope", phase: "wotlk-gear-phase", pvp: "wotlk-gear-pvp", alts: "wotlk-gear-alts", dungeon: "wotlk-gear-dungeon", gear: "wotlk-gear-equipped", onlyUp: "wotlk-gear-onlyup", showOffspec: "wotlk-gear-show-offspec", showHeirlooms: "wotlk-gear-show-heirlooms", fresh: "wotlk-gear-fresh", lootSlot: "wotlk-gear-loot-slot", lootSort: "wotlk-gear-loot-sort", bisPhase: "wotlk-gear-bis-phase", weights: "wotlk-gear-weights", gems: "wotlk-gear-gems", gemInfo: "wotlk-gear-gem-info", bisGuide: "wotlk-gear-bis-guide", embTypes: "wotlk-gear-emblem-types", embOnlyPhase: "wotlk-gear-emblem-phase", embAllSpecs: "wotlk-gear-emblem-allspecs", pvpTypes: "wotlk-gear-pvp-types", pvpAllSpecs: "wotlk-gear-pvp-allspecs" };
 
 
 const I18N = {
@@ -280,6 +280,8 @@ let state = {
   bisPhase: load(STORE.bisPhase, "F80"),
   bisGuide: load(STORE.bisGuide, "1") === "1",
   embOnlyPhase: load(STORE.embOnlyPhase, "0") === "1",
+  pvpAllSpecs: load(STORE.pvpAllSpecs, "0") === "1",
+  pvpTypes: (() => { try { const a = JSON.parse(load(STORE.pvpTypes, "[]")); return Array.isArray(a) ? a : []; } catch (e) { return []; } })(),
   embAllSpecs: load(STORE.embAllSpecs, "0") === "1",
   embTypes: (() => { try { const a = JSON.parse(load(STORE.embTypes, "[]")); return Array.isArray(a) ? a : []; } catch (e) { return []; } })(),
   wOverride: (() => { try { return JSON.parse(load(STORE.weights, "{}")) || {}; } catch (e) { return {}; } })(),
@@ -507,6 +509,8 @@ function persist() {
   save(STORE.bisGuide, state.bisGuide ? "1" : "0");
   save(STORE.embTypes, JSON.stringify(state.embTypes || []));
   save(STORE.embOnlyPhase, state.embOnlyPhase ? "1" : "0");
+  save(STORE.pvpAllSpecs, state.pvpAllSpecs ? "1" : "0");
+  save(STORE.pvpTypes, JSON.stringify(state.pvpTypes || []));
   save(STORE.embAllSpecs, state.embAllSpecs ? "1" : "0");
   save(STORE.weights, JSON.stringify(state.wOverride || {}));
   save(STORE.gems, JSON.stringify(state.gems || {}));
