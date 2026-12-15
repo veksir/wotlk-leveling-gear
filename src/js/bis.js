@@ -30,7 +30,7 @@ const BIS_ALTS = 6;
 
 const bisCache = new Map();
 
-const bisCtx = () => [state.cls, state.spec, state.faction, state.showHeirlooms ? 1 : 0, state.bisGuide ? 1 : 0, JSON.stringify((state.wOverride || {})[state.cls + "|" + state.spec] || 0)].join("|");
+const bisCtx = () => [state.cls, state.spec, state.faction, state.showHeirlooms ? 1 : 0, state.bisGuide ? 1 : 0, (state.profs || []).join(), JSON.stringify((state.wOverride || {})[state.cls + "|" + state.spec] || 0)].join("|");
 
 
 function bisRows(spec, gear) {
@@ -76,6 +76,7 @@ function applyRefBis(rows, ph) {
       if (!it || seen.has(it.n)) return;
       const f = itemFactions(it);
       if (!f.has("both") && !f.has(state.faction)) return;
+      if (profLocked(it)) return; // la guía incluye piezas de profesión: no valen para quien no la tiene
       seen.add(it.n);
       const found = r.list.find((e) => e.it.n === it.n);
       head.push(Object.assign({}, found || { id, it, score: 0 }, { curated: true }));
@@ -933,7 +934,7 @@ function bisStatusText(st) {
   if (st.kind === "pos") return L("puesto " + (st.i + 1) + " de " + st.n + " (fuera del top)", "rank " + (st.i + 1) + " of " + st.n + " (outside the top)");
   if (st.kind === "blocked") {
     const it = st.it, first = BIS_FIRST(it), req = it.src && it.src.zid ? heroicRequirement(it.src.zid) : "?";
-    const why = { phase: L("aún no: se abre en " + first, "not yet: opens in " + first), raid: L("es de banda", "raid item"), pvp: "PvP", fresh: L("no entra en Recién 80", "not part of Fresh 80"),
+    const why = { phase: L("aún no: se abre en " + first, "not yet: opens in " + first), raid: L("es de banda", "raid item"), pvp: "PvP", prof: L("requiere la profesión", "needs the profession"), fresh: L("no entra en Recién 80", "not part of Fresh 80"),
       heroic: L("heroica: se abre con iLvl medio " + req, "heroic: opens at average item level " + req) };
     return st.reasons.map((r) => why[r] || r).join(" · ");
   }

@@ -1,5 +1,5 @@
 import { DATA } from "./data.js";
-import { state, $, t, L, esc, SLOT_LABEL, STATS_EN, STAT_ORDER, FACTION_HEIRLOOM, classesEl, specsEl, factionsEl, slotsEl, levelInput, levelRange, levelNumber, bracketLabel, classNote, statList, statsHint, dungeonList, heirloomPanel, heirloomList, slotCount, allSpecsFor, specFor, clampLevel, armorText, bracketName, bracketAdvice, bracketFor, qColor, iconHtml, itemLink, statLine, ITEM_URL, specSlots, equippedMap, gearKey, runtime, persist, renderSeg, scheduleRefresh, clearLootUndo, load, save, STORE, applyLanguage } from "./core.js";
+import { state, $, t, L, esc, SLOT_LABEL, STATS_EN, STAT_ORDER, FACTION_HEIRLOOM, classesEl, specsEl, factionsEl, slotsEl, levelInput, levelRange, levelNumber, bracketLabel, classNote, statList, statsHint, dungeonList, heirloomPanel, heirloomList, slotCount, allSpecsFor, specFor, clampLevel, armorText, bracketName, bracketAdvice, bracketFor, qColor, iconHtml, itemLink, statLine, ITEM_URL, specSlots, equippedMap, gearKey, runtime, persist, renderSeg, scheduleRefresh, clearLootUndo, load, save, STORE, applyLanguage, PROFS, profName } from "./core.js";
 import { ENG, computeGear } from "./engine.js";
 import { averageItemLevel, fmtIlvl } from "./heroic.js";
 import { partLabel, rivalNote, whyHtml, badgeHtml, obtainInfo, dungeonByName, bisLabel, rankPill, srcText } from "./format.js";
@@ -31,7 +31,13 @@ function renderClasses() {
 }
 
 
+function renderProfs() {
+  $("profLabel").textContent = L("Mis profesiones (piezas que solo usa quien las tiene)", "My professions (pieces only crafters can use)");
+  $("profs").innerHTML = PROFS.map((p) => '<button type="button" data-prof="' + p[0] + '" aria-pressed="' + (state.profs || []).includes(p[0]) + '">' + esc(p[state.lang === "en" ? 2 : 1]) + "</button>").join("");
+}
+
 function renderOptions() {
+  renderProfs();
   $("showHeirlooms").checked = state.showHeirlooms;
   $("fresh80").checked = state.fresh;
   $("fresh80").disabled = state.level !== 80 || state.pvp;
@@ -421,4 +427,4 @@ if ("IntersectionObserver" in window) {
 }
 
 
-export { renderClasses, renderOptions, renderSpecs, renderFactions, updateClassNote, setLevel, renderSlot, renderCaps, renderHeroicStatus, renderSlots, renderStats, renderDungeons, renderHeirlooms, render, baseWeights, renderWeights, renderEqTools, arrangeSections, renderNav };
+export { renderClasses, renderProfs, renderOptions, renderSpecs, renderFactions, updateClassNote, setLevel, renderSlot, renderCaps, renderHeroicStatus, renderSlots, renderStats, renderDungeons, renderHeirlooms, render, baseWeights, renderWeights, renderEqTools, arrangeSections, renderNav };

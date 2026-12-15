@@ -1,5 +1,5 @@
 import { DATA } from "./data.js";
-import { state, L, esc, t, STAT_LABEL, SLOT_LABEL, currentSpec, zoneOf, pctDiff } from "./core.js";
+import { state, L, esc, t, STAT_LABEL, SLOT_LABEL, currentSpec, zoneOf, pctDiff, profName } from "./core.js";
 import { heroicRequirement, averageItemLevel, fmtIlvl } from "./heroic.js";
 function partLabel(k) {
   if (k === "armor") return L("Armadura", "Armor");
@@ -16,6 +16,7 @@ function reasonText(e) {
   if (e.reasons.includes("fresh")) out.push(L("requiere Frost o una ficha de raid", "requires Frost or a raid token"));
   if (e.reasons.includes("raid")) out.push(L("es de banda y estás en «Sin bandas»", "is a raid item and you are in \"No raids\""));
   if (e.reasons.includes("pvp")) out.push(L("es de PvP, que se ve en el modo «Solo PvP»", "is PvP gear, shown in \"PvP only\" mode"));
+  if (e.reasons.includes("prof")) out.push(L("solo lo usa quien tiene " + profName(e.it.src.sk) + " (márcala en «Mis profesiones»)", "only usable by " + profName(e.it.src.sk) + " crafters (set it in \"My professions\")"));
   if (e.reasons.includes("phase")) out.push(L("es de la fase " + e.it.ph + ", posterior a la fase " + state.phase, "is from phase " + e.it.ph + ", later than phase " + state.phase));
   if (e.reasons.includes("heroic")) {
     const req = heroicRequirement((e.it.src || {}).zid), avg = averageItemLevel(currentSpec());
@@ -105,8 +106,9 @@ function obtainInfo(it) {
   }
   if (s.t === "RaidProb") return { cls: "raid", kind: L("Banda (prob.)", "Raid (likely)"), detail: L("fuente sin registrar (botín o ficha)", "unrecorded source (loot or token)") };
   if (s.t === "PvP") return { cls: "rare", kind: "PvP", detail: L("honor o arena (fuente no registrada)", "honor or arena (unrecorded source)") };
+  if (s.t === "Craft") return { cls: "craft", kind: L("Profesión", "Profession"), detail: profName(s.sk) + " · " + (s.bop ? L("solo para quien tiene la profesión", "only for crafters with the profession") : L("se puede comprar (BoE)", "tradable (BoE)")) };
   if (s.t === "Rare") return { cls: "rare", kind: L("Drop raro", "Rare drop"), detail: s.dc ? "~" + s.dc + "%" : L("monstruos raros o élite", "rare or elite mobs") };
-  return { cls: "other", kind: L("Otra fuente", "Other source"), detail: L("profesión, evento o fuente no registrada", "profession, event, or unrecorded source") };
+  return { cls: "other", kind: L("Otra fuente", "Other source"), detail: L("evento o fuente no registrada", "event or unrecorded source") };
 }
 
 const srcText = (it) => { const o = obtainInfo(it); return '<span class="src-text">' + esc(o.kind) + ": " + esc(o.detail) + "</span>"; };
