@@ -1,5 +1,5 @@
 import { DATA } from "./data.js";
-import { state, $, t, L, esc, currentSpec, specSlots, equippedMap, gearKey, gearItem, itemLink, persist, renderSeg, scheduleRefresh, SLOT_LABEL, levelItem, eqNorm, iconSrc, STORE, load, save } from "./core.js";
+import { state, $, t, L, esc, currentSpec, specSlots, equippedMap, gearKey, gearItem, itemLink, persist, renderSeg, scheduleRefresh, SLOT_LABEL, levelItem, eqNorm, iconSrc, STORE, load, save, profLocked } from "./core.js";
 import { ENG, GEAR_ITEMS, gemColors, computeGear, weightsFor, freshAccessible, raidGated, itemFactions, evalItem } from "./engine.js";
 import { evalEquip } from "./equipment.js";
 import { averageItemLevel, fmtIlvl, isHeroicOnlyDrop, heroicRequirement } from "./heroic.js";
