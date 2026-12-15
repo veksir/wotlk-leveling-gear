@@ -64,6 +64,8 @@ The page works without a local server. Tooltips and icons come from EVOWOW; icon
 - **Curated T10 and phased raids**: T10 can use the Icy Veins guide; raid gear enters when its tier opens, and each slot shows "Later" changes.
 - **Farming plan and finder**: group missing BiS pieces by source, or type a drop to see whether it fits and where it ranks.
 - **Emblem gear**: a dedicated section lists every emblem-vendor item for your spec, sorted by score, with emblem-type and phase filters, an all-spec toggle, and comparison against your equipped piece. The BiS ranking marks the best emblem item per slot.
+- **PvP gear**: a dedicated section lists level 80 PvP pieces with honor, arena points, rating, and emblem costs, filters for honor / arena / mixed / emblems / Wintergrasp, and comparison against your equipped piece.
+- **Crafted gear and professions**: crafted items show their profession and BoP/BoE status. BoP pieces stay out of rankings until you mark that profession under “My professions”; BoE pieces remain available as purchasable.
 - **Editable weights, export/import/share, and equipped marks**: adjust stat weights, share gear as text or a `#eq=` link, and see what you already wear.
 
 ### Gear model
@@ -81,7 +83,7 @@ The page works without a local server. Tooltips and icons come from EVOWOW; icon
 - **Loot browser**: pick a dungeon or raid and compare every drop with your equipped piece; off-spec loot is hidden by default.
 - **Faction-aware and bilingual**: Horde/Alliance filters, Spanish/English UI, item icons, quality, item level, stats, and source.
 - **EVOWOW tooltips** for every item, with responsive layout and persisted selection in `localStorage`.
-- **Navigation and design**: sticky section bar, collapsible mobile filters that remember your choice, visible keyboard focus, 11 px minimum text, larger touch targets, and clean printing.
+- **Navigation and design**: text tabs for route, ranking, Emblems, PvP, gems, recommended gear, and loot; sticky section bar, collapsible mobile filters that remember your choice, visible keyboard focus, 11 px minimum text, larger touch targets, and clean printing.
 - **Visual design (v2)**: neutral palette with meaningful colors (gold = current stage, green = slot at max, amber = upgrade available, quality colors only on item names), Alegreya typography, no forced caps, and only three border radii. Step 3 of "Your route" is a slot board with icon (the EVOWOW item icon over a fallback silhouette when offline), state, and upgrade percentage, plus a slot detail drawer, the farming plan as an icon list, and the finder with an icon. Gems show icons and a clear meta gem status banner; recommended gems by color are folded away.
 - **No backend**: one generated page, no server, and fonts embedded.
 

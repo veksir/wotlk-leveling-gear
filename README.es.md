@@ -65,6 +65,8 @@ La página funciona sin servidor local. Los tooltips e iconos vienen de EVOWOW; 
 - **T10 curado y bandas por fase**: T10 puede usar la guía de Icy Veins; el botín de banda entra cuando abre su tier y cada slot muestra en «Más adelante» lo que cambia.
 - **Plan de farmeo y buscador**: agrupa las piezas BiS que faltan por fuente, o escribe un drop para ver si encaja y en qué puesto queda.
 - **Equipo de emblemas**: una sección propia lista todos los objetos de vendedores de emblemas para tu especialidad, ordenados por puntuación, con filtros por tipo de emblema y fase, opción de ver otras especialidades y comparación con tu pieza equipada. El ranking BiS marca el mejor objeto de emblemas de cada slot.
+- **Equipo PvP**: una sección propia lista piezas PvP de nivel 80 con costes de honor, puntos de arena, rating y emblemas, filtros de honor / arena / mixto / emblemas / Wintergrasp y comparación con tu pieza equipada.
+- **Equipo fabricado y profesiones**: los objetos fabricados muestran su profesión y si son BoP o BoE. Las piezas BoP quedan fuera de los rankings hasta que marques esa profesión en «Mis profesiones»; las BoE siguen disponibles como compra.
 - **Pesos editables, exportar/importar/compartir y piezas equipadas**: ajusta estadísticas, comparte equipo como texto o enlace `#eq=`, y marca lo que ya llevas.
 
 ### Modelo de equipo
@@ -82,7 +84,7 @@ La página funciona sin servidor local. Los tooltips e iconos vienen de EVOWOW; 
 - **Buscador de botín**: elige una mazmorra o banda y compara cada drop con tu pieza equipada; el botín fuera de especialidad queda oculto por defecto.
 - **Filtro de facción y bilingüe**: Horda/Alianza, interfaz español/inglés, iconos, calidad, nivel de objeto, estadísticas y fuente.
 - **Tooltips de EVOWOW** para todos los objetos, con diseño adaptable y selección guardada en `localStorage`.
-- **Navegación y diseño**: barra de secciones fija, filtros plegables en móvil que recuerdan tu elección, foco de teclado visible, texto mínimo de 11 px, objetivos táctiles más grandes e impresión limpia.
+- **Navegación y diseño**: pestañas de texto para ruta, ranking, Emblemas, PvP, gemas, equipo recomendado y botín; barra de secciones fija, filtros plegables en móvil que recuerdan tu elección, foco de teclado visible, texto mínimo de 11 px, objetivos táctiles más grandes e impresión limpia.
 - **Diseño visual (v2)**: paleta neutra con colores de significado (oro = etapa actual, verde = slot al máximo, ámbar = hay mejora, colores de calidad solo en nombres de objeto), tipografía Alegreya, sin mayúsculas forzadas y solo tres radios de borde. El paso 3 de «Tu ruta» es un tablero de slots con icono (el del objeto de EVOWOW sobre una silueta de respaldo cuando no hay conexión), estado y porcentaje de mejora, con un panel de detalle del slot, el plan de farmeo en lista con iconos de origen y el buscador con icono. Las gemas se muestran con iconos y un aviso claro del estado de la meta-gema; las gemas recomendadas por color quedan plegadas.
 - **Sin backend**: una sola página generada, sin servidor y con las fuentes incrustadas.
 
