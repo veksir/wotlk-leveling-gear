@@ -352,11 +352,12 @@ function renderEqTools() {
 }
 
 function arrangeSections() {
-  const main = document.querySelector(".main"), route = $("routePanel"), bis = $("bisPanel"), gem = $("gemPanel"), loot = $("lootPanel");
-  if (!main || !route || !bis || !gem || !loot) return;
+  const main = document.querySelector(".main"), route = $("routePanel"), bis = $("bisPanel"), gem = $("gemPanel"), loot = $("lootPanel"), emb = $("emblemPanel"), pvp = $("pvpPanel");
+  if (!main || !route || !bis || !gem || !loot || !emb || !pvp) return;
   const top80 = state.level === 80;
-  if (top80 && main.previousElementSibling !== gem) main.before(route, bis, gem);
+  if (top80 && (main.previousElementSibling !== gem || bis.nextElementSibling !== emb || emb.nextElementSibling !== pvp || pvp.nextElementSibling !== gem)) main.before(route, bis, emb, pvp, gem);
   else if (!top80 && gem.nextElementSibling !== loot) loot.before(route, bis, gem);
+  emb.hidden = pvp.hidden = !top80; // equipo de emblemas y PvP se calculan para nivel 80
   const eqp = $("eqPanel"), eqSlot = $("routeEqSlot");
   if (top80 && eqp.parentElement !== eqSlot) eqSlot.appendChild(eqp);
   else if (!top80 && eqp.parentElement === eqSlot) loot.querySelector(".loot-ctl").before(eqp);
@@ -364,12 +365,12 @@ function arrangeSections() {
   $("advNote").textContent = L("A nivel 80 estos filtros solo cambian la ficha «Equipamiento recomendado»; «Tu ruta» usa la etapa del paso 2.", "At level 80 these filters only change the \"Recommended gear\" sheet; \"Your route\" uses the stage from step 2.");
   document.body.classList.toggle("lvl80", top80);
   const nav = $("jump");
-  (top80 ? ["route", "bis", "gem", "sheet", "loot", "top"] : ["sheet", "route", "bis", "gem", "loot", "top"]).forEach((k) => nav.appendChild(nav.querySelector('[data-j="' + k + '"]')));
+  (top80 ? ["route", "bis", "emblem", "pvp", "gem", "sheet", "loot", "top"] : ["sheet", "route", "bis", "gem", "loot", "top", "emblem", "pvp"]).forEach((k) => { const a = nav.querySelector('[data-j="' + k + '"]'); nav.appendChild(a); if (k === "emblem" || k === "pvp") a.hidden = !top80; });
 }
 
 function renderNav() {
   arrangeSections();
-  const names = { sheet: L("Equipo recomendado", "Recommended gear"), route: L("Tu ruta", "Your route"), bis: L("Ranking por slot", "Ranking by slot"), gem: L("Gemas y encantamientos", "Gems and enchants"), loot: L("Botín y mi equipo", "Loot and my gear"), top: L("↑ Arriba", "↑ Top") };
+  const names = { sheet: L("Equipo recomendado", "Recommended gear"), route: L("Tu ruta", "Your route"), bis: L("Ranking por slot", "Ranking by slot"), emblem: L("Emblemas", "Emblems"), pvp: "PvP", gem: L("Gemas y encantamientos", "Gems and enchants"), loot: L("Botín y mi equipo", "Loot and my gear"), top: L("↑ Arriba", "↑ Top") };
   document.querySelectorAll("#jump a").forEach((a) => { a.textContent = names[a.dataset.j]; });
   const fac = (state.faction === "alliance" ? L("Alianza", "Alliance") : L("Horda", "Horde"));
   $("deckToggle").innerHTML = "<span>" + esc(state.cls + " · " + state.spec + " · " + fac + " · " + L("Nivel ", "Level ") + state.level) + "</span><span>" + (state.deckCollapsed ? L("Cambiar ▾", "Change ▾") : L("Ocultar ▴", "Hide ▴")) + "</span>";
@@ -406,14 +407,14 @@ $("routeSummary").addEventListener("click", (e) => {
   $("bisGrid").scrollIntoView({ behavior: "smooth", block: "start" });
 });
 STORE.adv = "wotlk-gear-adv-open";
-$("advOpts").open = load(STORE.adv, "1") === "1";
+$("advOpts").open = load(STORE.adv, "0") === "1";
 $("advOpts").addEventListener("toggle", () => save(STORE.adv, $("advOpts").open ? "1" : "0"));
 $("deckToggle").addEventListener("click", () => { state.deckCollapsed = !state.deckCollapsed; save(STORE.deck, state.deckCollapsed ? "1" : "0"); renderNav(); });
 if ("IntersectionObserver" in window) {
-  const ids = ["routePanel", "sheetPanel", "bisPanel", "gemPanel", "lootPanel"], seen = new Set();
+  const ids = ["routePanel", "sheetPanel", "bisPanel", "emblemPanel", "pvpPanel", "gemPanel", "lootPanel"], seen = new Set();
   const io = new IntersectionObserver((entries) => {
     entries.forEach((e) => { if (e.isIntersecting) seen.add(e.target.id); else seen.delete(e.target.id); });
-    const cur = ids.find((id) => seen.has(id));
+    const cur = [...seen].sort((a, b) => document.getElementById(b).getBoundingClientRect().top - document.getElementById(a).getBoundingClientRect().top)[0]; // la sección que empieza más abajo dentro de la banda
     document.querySelectorAll("#jump a").forEach((a) => a.setAttribute("aria-current", String(cur && a.getAttribute("href") === "#" + cur)));
   }, { rootMargin: "-20% 0px -60% 0px" });
   ids.forEach((id) => { const el = document.getElementById(id); if (el) io.observe(el); });

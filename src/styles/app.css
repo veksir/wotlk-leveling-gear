@@ -639,9 +639,11 @@
   a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, summary:focus-visible, textarea:focus-visible { outline: 2px solid var(--ice); outline-offset: 2px; border-radius: 3px; }
   .jump { position: sticky; top: 0; z-index: 30; display: flex; gap: 6px; align-items: center; margin: 0 0 12px; padding: 8px 2px; overflow-x: auto; scrollbar-width: none; background: rgba(21, 23, 28, .93); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
   .jump::-webkit-scrollbar { display: none; }
-  .jump a { flex: none; padding: 6px 12px; border: 1px solid var(--line-2); border-radius: 6px; color: var(--muted); font-size: 12.5px; font-weight: 600; text-decoration: none; white-space: nowrap; }
-  .jump a:hover { color: var(--text); border-color: var(--ice); }
-  .jump a[aria-current="true"] { color: #15171c; background: var(--ice); border-color: var(--ice); }
+  .jump { gap: 2px; padding: 0 2px; }
+  .jump a { flex: none; padding: 11px 12px 9px; border: 0; border-bottom: 2px solid transparent; border-radius: 0; color: var(--muted); font-size: 13px; font-weight: 600; text-decoration: none; white-space: nowrap; }
+  .jump a[hidden] { display: none; }
+  .jump a:hover { color: var(--text); border-bottom-color: var(--line-2); }
+  .jump a[aria-current="true"] { color: var(--gold); background: transparent; border-bottom-color: var(--gold); }
   .jump .jump-top { margin-left: auto; }
   section[id], details[id].panel { scroll-margin-top: 58px; }
   .deck-toggle { display: none; width: 100%; align-items: center; justify-content: space-between; gap: 10px; padding: 11px 14px; border: 0; border-bottom: 1px solid var(--line); background: transparent; color: var(--text); font: inherit; font-size: 13.5px; font-weight: 600; text-align: left; cursor: pointer; }
