@@ -1,9 +1,5 @@
 import { DATA } from "./data.js";
-import {
-  state, $, t, L, esc, SLOT_LABEL, gearKey, gearItem, itemHands, currentSpec, specSlots,
-  equippedMap, equippedMainTwoHand, levelItem, poolOfSlot, titanGrip, persist, runtime,
-  clearLootUndo, renderLootUndo, qColor, itemLink, pctDiff, ITEM_URL, zoneOf
-} from "./core.js";
+import { state, $, t, L, esc, SLOT_LABEL, gearKey, gearItem, itemHands, currentSpec, specSlots, equippedMap, equippedMainTwoHand, levelItem, poolOfSlot, titanGrip, persist, runtime, clearLootUndo, renderLootUndo, qColor, itemLink, pctDiff, ITEM_URL, zoneOf } from "./core.js";
 import { ENG, weightsFor, evalItem } from "./engine.js";
 import { evalEquip, candidates, equippedEntry, targetEquipSlot, lootFilterForSlot } from "./equipment.js";
 import { heroicAccess, fmtIlvl } from "./heroic.js";
@@ -212,7 +208,7 @@ function lootWhyHtml(r, capText, isSet) {
   }).join("");
   const diff = cur ? pctDiff(r.score, cur.score) : 100;
   const score = t("scoreWord") + ": " + r.score.toFixed(1) + (cur ? " · " + t("lootWearing") + ": " + cur.score.toFixed(1) + " · " + (diff >= 0 ? "+" : "") + diff + "%" : "");
-  return '<details class="loot-why"><summary>' + t("lootWhy") + '</summary><table><thead><tr><th></th><th>' + t("lootThis") + "</th><th>" + t("lootWearing") + "</th><th>" + t("lootDiff") + "</th></tr></thead><tbody>" + rows + "</tbody></table><p><b>" + score + "</b></p><p>" + t("lootNoteGems") + "</p><p>" + t("lootNoteCaps") + "</p>" + (isSet ? "<p>" + t("lootSetNote") + "</p>" : "") + (capText ? '<p class="warn">' + esc(capText) + "</p>" : "") + "</details>";
+  return '<details class="loot-why"><summary title="' + esc(t("lootWhy")) + '" aria-label="' + esc(t("lootWhy")) + '">ⓘ</summary><table><thead><tr><th></th><th>' + t("lootThis") + "</th><th>" + t("lootWearing") + "</th><th>" + t("lootDiff") + "</th></tr></thead><tbody>" + rows + "</tbody></table><p><b>" + score + "</b></p><p>" + t("lootNoteGems") + "</p><p>" + t("lootNoteCaps") + "</p>" + (isSet ? "<p>" + t("lootSetNote") + "</p>" : "") + (capText ? '<p class="warn">' + esc(capText) + "</p>" : "") + "</details>";
 }
 
 function capWarning(r, targetSlot, totals, eq) {
@@ -342,8 +338,8 @@ function renderLoot(spec) {
         : r.delta > -3 ? '<span class="delta eq">≈</span>' : '<span class="delta dn">↓ ' + r.delta + "%</span>";
       const vs = r.vs ? " · vs " + esc(r.vs.it.n) : "";
       const equip = r.usable ? '<button type="button" class="mini-btn loot-equip" data-id="' + r.id + '" data-slot="' + r.target + '">' + esc(t("lootEquip")) + "</button>" : "";
-      return '<div class="loot-item"><div class="loot-row' + (r.usable ? "" : " na") + (r.offspec ? " offspec" : "") + '"><span class="m">' + esc(lootSlotLabel(r.it, r.pk)) + "</span><span>" + itemLink(r.id, false, "") +
-        ' <span class="m">iLvl ' + r.it.ilvl + (r.df ? " · " + diffLabel(r.df) : "") + (r.dc ? " · " + r.dc + "%" : "") + vs + '</span></span><span class="loot-actions">' + badge + equip + "</span></div>" +
+      return '<div class="loot-item"><div class="loot-row' + (r.usable ? "" : " na") + (r.offspec ? " offspec" : "") + '">' + badge + '<span class="loot-main">' + itemLink(r.id, false, "") +
+        '<span class="m"><span class="loot-slot">' + esc(lootSlotLabel(r.it, r.pk)) + "</span> · iLvl " + r.it.ilvl + (r.df ? " · " + diffLabel(r.df) : "") + (r.dc ? " · " + r.dc + "%" : "") + vs + '</span></span><span class="loot-actions">' + equip + "</span></div>" +
         lootWhyHtml(r, capWarning(r, r.target, eqTotals, eq), r.isSet) + "</div>";
     }).join("");
     return '<details class="boss"' + (collapsedBosses.has(n) ? "" : " open") + ' data-boss="' + esc(n) + '"><summary><h3>' + esc(n || t("zoneDrops")) + "</h3></summary>" + rows + "</details>";
