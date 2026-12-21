@@ -76,7 +76,9 @@ def main():
             for (const slot of specSlots(spec)) {
               if (!["head","shoulder","chest","wrist","hands","waist","legs","feet"].includes(slot)) continue;
               const e = g.slots[slot] && g.slots[slot].list[0];
-              if (e && e.it.at !== want) bad.push([key, slot, e.it.n, e.it.at]);
+              // Tanques: siempre su armadura. El resto, la suya o una más ligera (nunca una más pesada que no pueda llevar).
+              const order = ["Cloth", "Leather", "Mail", "Plate"], tank = spec.role === "tank" || spec.role === "bear";
+              if (e && e.it.at && (tank ? e.it.at !== want : order.indexOf(e.it.at) > order.indexOf(want))) bad.push([key, slot, e.it.n, e.it.at]);
             }
           }
           return bad;

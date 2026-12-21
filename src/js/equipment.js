@@ -50,7 +50,7 @@ function evalEquip(it, spec, w, o) {
   const al = availableLevel(it, spec);
   if (al === null) return null;
   const tiered = it.at && it.s !== "back" && ARMOR_KEYS.includes(it.s);
-  const af = tiered ? softArmor(armorFactor(spec.cls, it.at, o.level), spec.role) : 1;
+  const af = tiered ? softArmor(armorFactor(spec.cls, it.at, o.level, spec.role), spec.role) : 1;
   const sp = scoreParts(it, w);
   return { pk, al, parts: sp.parts, base: sp.base, af, score: Math.max(sp.base, 0) * af };
 }

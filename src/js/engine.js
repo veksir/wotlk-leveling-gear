@@ -28,11 +28,17 @@ function preferredArmor(cls, level) {
   return "Plate";
 }
 
-function armorFactor(cls, at, level) {
+function armorFactor(cls, at, level, role) {
   const tiers = ENG.armorTiers[cls] || ["Cloth"];
   if (!tiers.includes(at)) return 0;
   const pref = preferredArmor(cls, level);
-  if (level >= 40 && at !== pref) return 0;
+  if (level >= 40 && at !== pref) {
+    // En WotLK no hay penalización por llevar armadura más ligera: las guías de BiS la usan cuando da mejores
+    // estadísticas (cuero con penetración de armadura para guerreros DPS, tela con poder con hechizos para
+    // druidas, chamanes y paladines sanadores). Solo a nivel 80 y sin tanques, donde la armadura sí importa.
+    if (level === 80 && role !== "tank" && role !== "bear" && tiers.indexOf(at) > tiers.indexOf(pref)) return 0.98;
+    return 0;
+  }
   const diff = tiers.indexOf(at) - tiers.indexOf(pref);
   return diff >= 0 ? [1, 0.6, 0.35, 0.2][Math.min(diff, 3)] : 0.4;
 }
@@ -239,7 +245,7 @@ function evalItem(it, spec, w, o, cap, curated) {
   const tiered = it.at && it.s !== "back" && ARMOR_KEYS.includes(it.s);
   const pref = (ENG.weaponPref || {})[spec.cls + "|" + spec.name];
   const weaponF = it.dps && pref && !pref.includes(it.sub) ? 0.9 : 1;
-  const af = (tiered ? softArmor(armorFactor(spec.cls, it.at, o.level), spec.role) : 1) * weaponF;
+  const af = (tiered ? softArmor(armorFactor(spec.cls, it.at, o.level, spec.role), spec.role) : 1) * weaponF;
   if (af <= 0) return null;
   return { pk, al, parts: sp.parts, base: sp.base, af, score: sp.base * af, rel: curated || isRelevant(it, spec, w), item: it.est ? it : null };
 }
