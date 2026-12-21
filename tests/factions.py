@@ -25,6 +25,17 @@ with sync_playwright() as p:
             const its = byName[a.textContent] || []; if (its.length && its.every((i) => i.fac && i.fac !== f) && out.length < 6) out.push(key + ' ' + f + ' ' + a.textContent); }); } }
       return out; }""")
     assert not leaks, leaks
+    # Quel'Delar (cadena de misiones del Battered Hilt): lo consiguen ambas facciones; el dato de raza de Wowhead
+    # (solo elfo de sangre) no debe esconderla a la Alianza. Es el mejor arma a dos manos pre-raid de Retribución.
+    quel = page.evaluate("""() => { const out = { fac: [], top: [] };
+      for (const id in GEAR_ITEMS) if (GEAR_ITEMS[id].n.startsWith("Quel'Delar") && GEAR_ITEMS[id].fac) out.fac.push(GEAR_ITEMS[id].n);
+      state.cls = 'Paladin'; state.spec = 'Retribution'; state.level = 80;
+      for (const f of ['alliance', 'horde']) { state.faction = f; bisCache.clear();
+        for (const key of ['F80', 'PR', 'T7']) { const r = bisData(BIS_TABS.find((t) => t.key === key)).rows.find((x) => x.slot === 'mainhand' || x.slot === 'twohand');
+          if (!r.list.some((e) => e.it.n === "Quel'Delar, Might of the Faithful")) out.top.push(f + ' ' + key); } }
+      return out; }""")
+    assert not quel["fac"], quel
+    assert not quel["top"], "Quel'Delar debe estar en la lista de Retribución: " + str(quel["top"])
     assert not errors, errors
     browser.close()
-print("factions ok: %d piezas con facción por raza, %d entradas de ranking sin fugas entre facciones" % (stats["fac"], stats["lists"]))
+print("factions ok: %d piezas con facción completa por raza, %d entradas de ranking sin fugas entre facciones" % (stats["fac"], stats["lists"]))

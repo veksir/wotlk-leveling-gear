@@ -17,8 +17,10 @@ ALLIANCE, HORDE = 1101, 690
 
 
 def side(mask):
-    a, h = bool(mask & ALLIANCE), bool(mask & HORDE)
-    return "alliance" if a and not h else "horde" if h and not a else None
+    """Solo las piezas bloqueadas a UNA FACCIÓN COMPLETA (máscara = todas las razas de la Alianza o de la Horda).
+    Las máscaras parciales (p. ej. 512 = solo elfo de sangre en las espadas Quel'Delar, que ambas facciones
+    consiguen con la cadena de misiones) no son fiables y dejarían fuera piezas que sí se pueden usar."""
+    return "alliance" if mask == ALLIANCE else "horde" if mask == HORDE else None
 
 
 def main():
@@ -37,6 +39,7 @@ def main():
     data = json.loads(DATA.read_text(encoding="utf-8"))
     n = clash = 0
     for iid, it in data["items"].items():
+        it.pop("fac", None)  # recalcula desde cero (idempotente)
         f = side(masks.get(iid, 0))
         if not f:
             continue
@@ -46,7 +49,7 @@ def main():
         if sf in ("alliance", "horde") and sf != f:
             clash += 1
     DATA.write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
-    print("objetos con facción por raza:", n, "· contradicen la facción de su fuente:", clash)
+    print("objetos con facción completa por raza:", n, "· contradicen la facción de su fuente:", clash)
 
 
 if __name__ == "__main__":
