@@ -32,6 +32,10 @@ with sync_playwright() as p:
     assert "Shoulderplates of Enduring Order" in names, names
     assert not any("Aegis Shoulderplates" in n for n in names), "piezas de Retribución en un tanque: " + str(names)
     assert emblem("Reliquia de clase"), "la reliquia de clase debe tener opciones de emblemas"
+    shoulders = {x["name"]: x["text"] for x in emblem("Hombros")}
+    assert "45 emblemas" in shoulders["Shoulderplates of Enduring Order"], shoulders
+    assert "60 emblemas" in shoulders["Lightsworn Shoulderguards"], shoulders
+    assert any("Verdigris Chain Belt" in x["name"] and "60 emblemas" in x["text"] for x in emblem("Cintura")), "cintura de Escarcha = 60"
     all_names = " ".join(x["name"] for sl in ("Cabeza", "Hombros", "Pecho", "Manos", "Piernas") for x in emblem(sl))
     assert "Turalyon's" in all_names and "Liadrin's" not in all_names, "set T9 de la otra facción: " + all_names
     page.evaluate(SET, ["Paladin", "Protection", "horde"])

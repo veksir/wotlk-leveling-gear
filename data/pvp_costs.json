@@ -319,5 +319,98 @@
    }
   },
   "note": "Costos en Marcas de Honor de Wintergrasp (parche 3.3.5a). Verificados con la wiki de Warcraft y WoWClassicDB: cabeza 40, hombros 40, piernas 40, pies 15, cuello y capa 25, runas (abalorios ilvl 213) 25. Solo de ChatGPT, sin segunda fuente: pecho 40, cintura 15, muñecas 15, anillos 15. Sin dato: abalorios ilvl 200 (Flow of Knowledge, Anvil of Titans). Marshal Magruder y Champion Ros'slai venden las piezas de ilvl 245 y 251; Knight Dameron y Stone Guard Mukar el resto."
+ },
+ "emblemCosts": {
+  "frost": {
+   "251": {
+    "set": {
+     "head": 95,
+     "chest": 95,
+     "legs": 95,
+     "shoulder": 60,
+     "hands": 60
+    }
+   },
+   "264": {
+    "nonset": {
+     "chest": 95,
+     "hands": 60,
+     "waist": 60,
+     "trinket": 60,
+     "back": 50,
+     "relic": 30,
+     "wand": 30
+    }
+   }
+  },
+  "triumph": {
+   "232": {
+    "set": {
+     "head": 50,
+     "chest": 50,
+     "legs": 50,
+     "shoulder": 30,
+     "hands": 30
+    }
+   },
+   "245": {
+    "nonset": {
+     "head": 75,
+     "shoulder": 45,
+     "trinket": 50,
+     "ring": 35,
+     "relic": 25,
+     "wand": 25
+    }
+   }
+  },
+  "conquest": {
+   "226": {
+    "set": {
+     "head": 58,
+     "chest": 58
+    },
+    "nonset": {
+     "legs": 39,
+     "hands": 28,
+     "waist": 28,
+     "neck": 19,
+     "relic": 19
+    }
+   }
+  },
+  "valor": {
+   "213": {
+    "set": {
+     "legs": 75,
+     "shoulder": 60
+    },
+    "nonset": {
+     "wrist": 60,
+     "feet": 40,
+     "back": 25,
+     "ring": 25,
+     "relic": 25
+    }
+   }
+  },
+  "heroism": {
+   "200": {
+    "set": {
+     "chest": 80,
+     "hands": 60
+    },
+    "nonset": {
+     "waist": 40,
+     "trinket": 40,
+     "neck": 25,
+     "shield": 35,
+     "offhand": 25,
+     "relic": 15,
+     "wand": 15
+    }
+   }
+  },
+  "note": "Costos en emblemas por moneda, nivel de objeto y slot (set = pieza de tier con restricción de clase). Verificado: Frost T10 251 (Icy Veins: 95 cabeza/pecho/piernas, 60 manos/hombros) y cintura de Frost 264 = 60 (comentario de Wowhead en Malevolent Girdle 50987, y las tablas del usuario). El resto viene de las tablas aportadas por el usuario. Lo que no está aquí no muestra costo."
  }
 }

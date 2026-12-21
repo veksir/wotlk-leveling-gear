@@ -132,9 +132,18 @@ function emblemGain(it, sc, cur) {
   return '<span class="emb-gain ' + (g >= 0 ? "pos" : "neg") + '" title="' + esc(L("Frente a lo que llevas en este slot", "Versus what you wear in this slot")) + '">' + (g >= 0 ? "+" : "−") + txt + " %</span>";
 }
 
+function embCostOf(it) {
+  const T = (DATA.pvpCosts || {}).emblemCosts;
+  const byIlvl = T && T[it.src.cur] && T[it.src.cur][it.ilvl];
+  if (!byIlvl) return null;
+  const isSet = !!it.cl && ["head", "shoulder", "chest", "hands", "legs"].includes(it.s);
+  const g = (isSet ? byIlvl.set : byIlvl.nonset) || {};
+  const key = it.s === "thrown" || it.s === "ranged" ? "wand" : it.s === "offhand" && it.sub === "Shield" ? "shield" : it.s;
+  return g[key] || null;
+}
 function emblemLine(x, cur) {
   const icon = x.it.i ? '<img class="bis-ic" src="' + esc(iconSrc(x.it.i)) + '" alt="" loading="lazy" onerror="this.style.visibility=\'hidden\'">' : '<span class="bis-ic"></span>';
-  return "<li" + (x.ok ? "" : ' class="later"') + ">" + icon + "<div>" + itemLink(x.id, false, "bis-name") + emblemGain(x.it, x.sc, cur) + (x.ok ? "" : '<span class="emb-later" title="' + esc(L("Aún no disponible en la fase elegida", "Not yet available in the chosen phase")) + '">' + L("desde ", "from ") + esc(embFrom(x.it)) + "</span>") + '<span class="bis-sub">iLvl ' + x.it.ilvl + " · " + srcText(x.it) + "</span></div></li>";
+  return "<li" + (x.ok ? "" : ' class="later"') + ">" + icon + "<div>" + itemLink(x.id, false, "bis-name") + emblemGain(x.it, x.sc, cur) + (x.ok ? "" : '<span class="emb-later" title="' + esc(L("Aún no disponible en la fase elegida", "Not yet available in the chosen phase")) + '">' + L("desde ", "from ") + esc(embFrom(x.it)) + "</span>") + '<span class="bis-sub">iLvl ' + x.it.ilvl + (embCostOf(x.it) ? ' · <span class="pvp-cost">' + embCostOf(x.it) + " " + L("emblemas", "emblems") + "</span>" : "") + " · " + srcText(x.it) + "</span></div></li>";
 }
 /* ---------- Equipo PvP: costos en honor, puntos de arena y emblemas (tabla data/pvp_costs.json) ---------- */
 
