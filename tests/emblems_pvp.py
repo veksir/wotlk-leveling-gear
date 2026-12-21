@@ -93,7 +93,15 @@ with sync_playwright() as p:
     page.wait_for_timeout(150)
     wg_head = pvp("Cabeza")
     assert wg_head and all("Titan-Forged" in r["name"] and "Wintergrasp" in r["text"] for r in wg_head), wg_head
-    assert any("Wintergrasp" in r["text"] for r in pvp("Cuello")), "Wintergrasp debe tener cuello"
+    assert any("25 marcas de Wintergrasp" in r["text"] and "Marshal Magruder" in r["text"] for r in pvp("Cuello")), pvp("Cuello")
+    assert any("40 marcas de Wintergrasp" in r["text"] and "Knight Dameron" in r["text"] for r in pvp("Cabeza")), wg_head
+    assert any("15 marcas de Wintergrasp" in r["text"] for r in pvp("Pies"))
+    page.evaluate(SET, ["Warrior", "Arms", "horde"])
+    page.locator('#pvpFilter button[data-pvp="wg"]').click()
+    page.wait_for_timeout(150)
+    assert any("Stone Guard Mukar" in r["text"] for r in pvp("Cabeza")) and not any("Dameron" in r["text"] for r in pvp("Cabeza"))
+    page.evaluate(SET, ["Warrior", "Arms"])
+    page.locator('#pvpFilter button[data-pvp="wg"]').click()
     page.locator('#pvpFilter button[data-pvp="*"]').click()
     medallions = " ".join(r["name"] for r in pvp("Abalorios"))
     assert "Medallion of the Alliance" in medallions and "of the Horde" not in medallions, medallions

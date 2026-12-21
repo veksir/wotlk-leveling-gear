@@ -157,7 +157,13 @@ function pvpSlotKey(it) {
 
 function pvpCostOf(it) {
   const C = DATA.pvpCosts;
-  if (it.wg) return { cost: null, emblem: null, wg: true };
+  if (it.wg) {
+    const W = C && C.wintergrasp;
+    if (!W) return { cost: null, emblem: null, wg: true };
+    const key = it.s === "trinket" ? (it.ilvl === 213 ? "trinket213" : null) : it.s;
+    const V = W.vendors[state.faction === "horde" ? "horde" : "alliance"];
+    return { cost: null, emblem: null, wg: true, marks: key ? W.marks[key] || null : null, vendor: it.ilvl >= 245 ? V.high : V.base };
+  }
   if (!C) return { cost: null, emblem: null };
   const m = /^(Savage|Hateful|Deadly|Furious|Relentless|Wrathful) Gladiator's/.exec(it.n), season = m ? m[1].toLowerCase() : null, slot = pvpSlotKey(it);
   let cost = null, emblem = null;
@@ -197,7 +203,12 @@ function pvpCostHtml(c) {
     if (c.cost.honor > 0) parts.push(pvpFmt(c.cost.honor) + " " + L("honor", "honor"));
     if (c.cost.arena > 0) parts.push(pvpFmt(c.cost.arena) + " " + L("puntos de arena", "arena points"));
   }
-  if (c.wg) return '<span class="pvp-alt">' + L("Wintergrasp · costo sin dato", "Wintergrasp · cost unknown") + "</span>";
+  if (c.wg) {
+    const v = c.vendor ? '<span class="pvp-alt">' + esc(c.vendor) + "</span>" : "";
+    return c.marks
+      ? '<span class="pvp-cost">' + c.marks + " " + L("marcas de Wintergrasp", "Wintergrasp marks") + "</span>" + v
+      : '<span class="pvp-alt">' + L("Wintergrasp · costo sin dato", "Wintergrasp · cost unknown") + "</span>" + v;
+  }
   let h = parts.length ? '<span class="pvp-cost">' + parts.join(" + ") + "</span>" : "";
   if (c.cost && c.cost.rating > 0) h += '<span class="bis-emb">rating ' + c.cost.rating + "</span>";
   if (c.emblem) h += '<span class="pvp-alt">' + (parts.length ? L("o ", "or ") : "") + c.emblem.n + " " + esc(CURRENCY_LABEL[c.emblem.cur][state.lang === "en" ? 1 : 0]) + "</span>";

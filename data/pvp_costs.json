@@ -292,5 +292,32 @@
  },
  "notes": {
   "furiousOffset": "Cintura/pies, cuello/espalda/anillo y muñecas de Furious: tomados de un comentario de jugadores en Wowhead (item 40881) y comprobados contra las tablas del usuario (Relentless = 80 % y Wrathful = 110 % de estos valores). Sin rating desde el parche 3.2. No es una fuente oficial: verificar en el juego."
+ },
+ "wintergrasp": {
+  "currency": "Wintergrasp Mark of Honor",
+  "marks": {
+   "head": 40,
+   "chest": 40,
+   "legs": 40,
+   "shoulder": 40,
+   "feet": 15,
+   "waist": 15,
+   "wrist": 15,
+   "ring": 15,
+   "neck": 25,
+   "back": 25,
+   "trinket213": 25
+  },
+  "vendors": {
+   "alliance": {
+    "base": "Knight Dameron",
+    "high": "Marshal Magruder"
+   },
+   "horde": {
+    "base": "Stone Guard Mukar",
+    "high": "Champion Ros'slai"
+   }
+  },
+  "note": "Costos en Marcas de Honor de Wintergrasp (parche 3.3.5a). Verificados con la wiki de Warcraft y WoWClassicDB: cabeza 40, hombros 40, piernas 40, pies 15, cuello y capa 25, runas (abalorios ilvl 213) 25. Solo de ChatGPT, sin segunda fuente: pecho 40, cintura 15, muñecas 15, anillos 15. Sin dato: abalorios ilvl 200 (Flow of Knowledge, Anvil of Titans). Marshal Magruder y Champion Ros'slai venden las piezas de ilvl 245 y 251; Knight Dameron y Stone Guard Mukar el resto."
  }
 }
