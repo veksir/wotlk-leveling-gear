@@ -8,6 +8,7 @@ const GEAR_ITEMS = Object.assign({}, DATA.items, DATA.heirlooms);
 const ARMOR_KEYS = ["head", "shoulder", "chest", "wrist", "hands", "waist", "legs", "feet", "back"];
 
 function itemFactions(it) {
+  if (it.fac) return new Set([it.fac]); // restricción de raza del objeto (Wowhead): manda sobre la fuente
   const src = it.src || {};
   const set = new Set();
   const norm = (v) => { v = String(v || "both").toLowerCase(); return v === "none" ? "both" : v; };
