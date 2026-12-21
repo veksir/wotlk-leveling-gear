@@ -68,7 +68,7 @@ def main():
                     refined += 1
                 continue
             # «Drop»: reliquias de Ulduar que también se venden por emblemas de Conquista (el vendedor es la vía accesible).
-            if src.get("t") not in ("RaidProb", "Otra", "Drop"):
+            if src.get("t") not in ("RaidProb", "Otra", "Drop") and not (src.get("t") == "Vendor" and not src.get("cur")):
                 continue
             it["src"] = {"t": "Vendor", "n": vendor, "f": f, "cur": cur}
             it.pop("raid", None)

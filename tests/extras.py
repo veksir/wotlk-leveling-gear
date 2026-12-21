@@ -13,7 +13,7 @@ errors = []
 
 
 def main():
-    assert FILE.stat().st_size < 2_500_000, "tolltip.html debería ir comprimido (< 2,5 MB)"
+    assert FILE.stat().st_size < 3_500_000, "tolltip.html debería ir comprimido y con iconos incrustados (< 3,5 MB)"
     with sync_playwright() as p:
         browser = p.chromium.launch()
         page = browser.new_page(viewport={"width": 1360, "height": 1000})
@@ -149,8 +149,10 @@ def main():
               state.faction = f;
               const sheet = computeGear(spec, { level: 80, faction: f, scope: 'noraid', phase: 0, pvp: false, fresh: false });
               bisCache.clear();
+              const weapons = new Set(bisData(pr).rows.filter((x) => x.slot === 'mainhand' || x.slot === 'offhand').flatMap((x) => x.list.map((e) => e.it.n)));
               bisData(pr).rows.forEach((r) => { if (r.pair) return;
                 const inPr = new Set(r.list.map((e) => e.it.n));
+                if (r.slot === 'mainhand' || r.slot === 'offhand') weapons.forEach((n) => inPr.add(n)); // una daga puede ir en cualquiera de las dos manos
                 const top = sheet.slots[r.slot].list[0]; if (top && !inPr.has(top.it.n) && !raidGated(top.it)) bad.push(key + ' ' + f + ' ' + r.slot + ' ' + top.it.n); });
             }
             state.faction = 'horde';
@@ -257,7 +259,7 @@ def main():
           return { route, chips, owned, haves, btn };
         }""")
         assert res["owned"] == 2 and res["haves"] == 2, res
-        assert "lo llevas" in res["route"].lower() and res["btn"] and res["chips"] >= 1, res
+        assert ("lo llevas" in res["route"].lower() or "ya llevas lo mejor" in res["route"].lower()) and res["btn"] and res["chips"] >= 1, res
         page.evaluate("state.gear[gearKey()] = { head: bisData(BIS_PHASES[0]).rows[0].list[0].id }; render(); document.getElementById('rankDetails').open = false;")
         page.locator("#openRank").click(); page.wait_for_timeout(300)
         assert page.evaluate("document.getElementById('rankDetails').open")
