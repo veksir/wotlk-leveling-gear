@@ -7,18 +7,18 @@ Uso: python3 scripts/apply_sources_gp.py [ruta_a_wowhead_gearplannerdb.txt] [--d
 import json
 import re
 import sys
-import urllib.request
 from collections import Counter
 from pathlib import Path
 
-URL = "https://raw.githubusercontent.com/wowsims/wotlk/master/assets/db_inputs/wowhead_gearplannerdb.txt"
+from sources import fetch_text
+
 DATA = Path(__file__).resolve().parent.parent / "data" / "gear_data.json"
 
 
 def main():
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
     dry = "--dry" in sys.argv
-    text = Path(args[0]).read_text(encoding="utf-8") if args else urllib.request.urlopen(URL, timeout=120).read().decode("utf-8")
+    text = Path(args[0]).read_text(encoding="utf-8") if args else fetch_text("raw_wowhead_gearplannerdb.txt", timeout=120)
     data = json.loads(DATA.read_text(encoding="utf-8"))
     items = data["items"]
     zones = {}

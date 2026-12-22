@@ -4,14 +4,14 @@
 «bop»: sin precio medio de subasta (`avgbuyout`) = no se puede comprar, solo lo usa quien lo fabrica. Heurística
 (una pieza tan rara que nunca se subastó también cuenta como BoP). Idempotente.
 
-Uso: python3 scripts/apply_crafted.py [ruta_a_wowhead_gearplannerdb.txt]   (sin argumento lo descarga)"""
+Uso: python3 scripts/apply_crafted.py [ruta_a_wowhead_gearplannerdb.txt]   (sin argumento lo descarga desde la revisión fijada)"""
 import json
 import re
 import sys
-import urllib.request
 from pathlib import Path
 
-URL = "https://raw.githubusercontent.com/wowsims/wotlk/master/assets/db_inputs/wowhead_gearplannerdb.txt"
+from sources import fetch_text
+
 DATA = Path(__file__).resolve().parent.parent / "data" / "gear_data.json"
 SKILLS = {164, 165, 171, 197, 202, 333, 755, 773}  # herrería, peletería, alquimia, sastrería, ingeniería, encantamiento, joyería, inscripción
 
@@ -35,7 +35,7 @@ def crafted(text):
 
 
 def main():
-    text = Path(sys.argv[1]).read_text(encoding="utf-8") if len(sys.argv) > 1 else urllib.request.urlopen(URL, timeout=120).read().decode("utf-8")
+    text = Path(sys.argv[1]).read_text(encoding="utf-8") if len(sys.argv) > 1 else fetch_text("raw_wowhead_gearplannerdb.txt", timeout=120)
     data = json.loads(DATA.read_text(encoding="utf-8"))
     items, n, bop = data["items"], 0, 0
     for iid, c in crafted(text).items():

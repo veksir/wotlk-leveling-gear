@@ -12,8 +12,11 @@ import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
+from sources import repository_entry
+
 ROOT = Path(__file__).resolve().parent.parent
-RAW = "https://raw.githubusercontent.com/Gethe/wow-ui-textures/live/"
+PIN = repository_entry("wow-ui-textures")
+RAW = f"https://raw.githubusercontent.com/{PIN['repo']}/{PIN['commit']}/"
 ap = argparse.ArgumentParser()
 ap.add_argument("--min-ilvl", type=int, default=200)
 ARGS = ap.parse_args()
@@ -21,8 +24,11 @@ ARGS = ap.parse_args()
 
 def repo_paths():
     with tempfile.TemporaryDirectory() as tmp:
-        subprocess.run(["git", "clone", "--depth", "1", "--filter=blob:none", "--no-checkout", "https://github.com/Gethe/wow-ui-textures.git", tmp], check=True, capture_output=True)
-        out = subprocess.run(["git", "-C", tmp, "ls-tree", "-r", "--name-only", "HEAD"], check=True, capture_output=True, text=True).stdout
+        repo = PIN["url"] + ".git"
+        subprocess.run(["git", "init", tmp], check=True, capture_output=True)
+        subprocess.run(["git", "-C", tmp, "remote", "add", "origin", repo], check=True, capture_output=True)
+        subprocess.run(["git", "-C", tmp, "fetch", "--depth", "1", "--filter=blob:none", "origin", PIN["commit"]], check=True, capture_output=True)
+        out = subprocess.run(["git", "-C", tmp, "ls-tree", "-r", "--name-only", "FETCH_HEAD"], check=True, capture_output=True, text=True).stdout
     return {p.split("/")[-1][:-4].lower(): p for p in out.splitlines() if p.startswith("ICONS/") and p.lower().endswith(".png")}
 
 

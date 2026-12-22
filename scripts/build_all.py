@@ -90,6 +90,7 @@ def run_step(script, args=()):
 def run_pipeline(offline):
     if not offline:
         run_step("fetch_raw.py")
+    run_step("verify_sources.py", ["--check"])
     for script, args in STEPS:
         run_step(script, args)
     if STAGING_PAGE.exists():

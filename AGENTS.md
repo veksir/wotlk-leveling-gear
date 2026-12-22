@@ -47,7 +47,7 @@ python scripts/build_all.py --offline
 python scripts/build_all.py --check --offline
 ```
 
-El primer comando descarga los `data/raw_*`; `--offline` exige que ya existan y `--check` compara los artefactos normalizados con los versionados sin dejar cambios. `build_all.py` guarda backup en `.build-backups/` y restaura si falla un paso.
+El primer comando descarga los `data/raw_*`; `--offline` exige que ya existan y `--check` compara los artefactos normalizados con los versionados sin dejar cambios. `build_all.py` guarda backup en `.build-backups/`, restaura si falla un paso y ejecuta `verify_sources.py --check` antes de construir. Las fuentes están fijadas en `data/sources.lock.json`; `python scripts/verify_sources.py --remote` comprueba las URLs fijadas.
 
 Pruebas:
 
@@ -62,16 +62,17 @@ No edites `tolltip.html` a mano. Es un artefacto generado.
 
 `scripts/build_all.py` es la fuente de verdad del pipeline. Orden canónico:
 
-1. `python scripts/fetch_raw.py` (se omite con `--offline`): descarga todos los `data/raw_*`.
-2. `python scripts/build_loot.py`.
-3. `python scripts/build_item_db.py`.
-4. `python scripts/build_recommendations.py`.
-5. `python scripts/apply_emblem_vendors.py data/raw_atlasloot_collections_wrath.lua`.
-6. `python scripts/apply_crafted.py data/raw_wowhead_gearplannerdb.txt`.
-7. `python scripts/apply_wintergrasp.py data/raw_atlasloot_pvp_wrath.lua`.
-8. `python scripts/apply_sources_gp.py data/raw_wowhead_gearplannerdb.txt`.
-9. `python scripts/apply_race_masks.py data/raw_wowhead_gearplannerdb.txt`.
-10. `python scripts/build_page.py --out tolltip.html --icons assets/icons`.
+1. `python scripts/fetch_raw.py` (se omite con `--offline`): descarga todos los `data/raw_*` desde `data/sources.lock.json`.
+2. `python scripts/verify_sources.py --check`: falla si algún `data/raw_*` no coincide con su SHA-256.
+3. `python scripts/build_loot.py`.
+4. `python scripts/build_item_db.py`.
+5. `python scripts/build_recommendations.py`.
+6. `python scripts/apply_emblem_vendors.py data/raw_atlasloot_collections_wrath.lua`.
+7. `python scripts/apply_crafted.py data/raw_wowhead_gearplannerdb.txt`.
+8. `python scripts/apply_wintergrasp.py data/raw_atlasloot_pvp_wrath.lua`.
+9. `python scripts/apply_sources_gp.py data/raw_wowhead_gearplannerdb.txt`.
+10. `python scripts/apply_race_masks.py data/raw_wowhead_gearplannerdb.txt`.
+11. `python scripts/build_page.py --out tolltip.html --icons assets/icons`.
 
 No omitas los `apply_*`: son los que conservan `fac` y `wg` en el dataset. `data/heirloom_stats.json` es una entrada versionada; solo se regenera con `fetch_heirloom_stats.py` cuando cambian las reliquias.
 
@@ -91,6 +92,7 @@ Propiedad de campos:
 - Generar el HTML con `--icons assets/icons`.
 - Mantener la paridad ES/EN de los textos nuevos.
 - No introducir secretos, tokens ni URLs privadas.
+- No usar URLs de ramas móviles (`master`/`live`) para datos crudos; las fuentes se leen de `data/sources.lock.json` y se verifican contra su SHA-256.
 - No editar datos generados sin ejecutar el pipeline.
 - Toda corrección funcional debe incluir un test de regresión.
 - No bajar el baseline de `check_reference` sin documentar la excepción.

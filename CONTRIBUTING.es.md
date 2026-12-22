@@ -50,7 +50,7 @@ Genera los datos y la página con el orquestador:
 python scripts/build_all.py
 ```
 
-`build_all.py` es la fuente de verdad del pipeline: descarga los datos crudos, ejecuta `build_loot.py`, `build_item_db.py`, `build_recommendations.py`, los cinco `apply_*` en orden y `build_page.py --out tolltip.html --icons assets/icons`. Usa `--offline` si ya tienes los `data/raw_*` (no descarga nada) y `--check --offline` para comparar los artefactos normalizados con los versionados sin dejar cambios. Antes de sobrescribir guarda una copia en `.build-backups/` y restaura los artefactos si falla un paso. `data/heirloom_stats.json` es una entrada versionada; solo se regenera con `python scripts/fetch_heirloom_stats.py` cuando cambian las reliquias.
+`build_all.py` es la fuente de verdad del pipeline: descarga los datos crudos, verifica `data/sources.lock.json` con `verify_sources.py --check`, ejecuta `build_loot.py`, `build_item_db.py`, `build_recommendations.py`, los cinco `apply_*` en orden y `build_page.py --out tolltip.html --icons assets/icons`. Usa `--offline` si ya tienes los `data/raw_*` (no descarga nada) y `--check --offline` para comparar los artefactos normalizados con los versionados sin dejar cambios. Antes de sobrescribir guarda una copia en `.build-backups/` y restaura los artefactos si falla un paso. `data/heirloom_stats.json` es una entrada versionada; solo se regenera con `python scripts/fetch_heirloom_stats.py` cuando cambian las reliquias.
 
 Ejecuta las pruebas de humo y regresión:
 
@@ -86,7 +86,8 @@ python tests/run_all.py
 - `assets/icons/`: iconos de objeto opcionales que `scripts/build_all.py` incrusta automáticamente.
 - `src/js/`: módulos ES del cliente (`core`, `data`, `engine`, `heroic`, `equipment`, `format`, `loot`, `bis`, `render`, `main`). `data.js` importa `data/gear_data.json`; `main.js` conecta los eventos y expone los globals de las pruebas.
 - `scripts/build_all.py`: orquestador único; ordena descargas, datos, `apply_*` y página, con `--offline`, `--check` y backup/restauración.
-- `scripts/fetch_raw.py`: descarga todos los datos crudos ignorados del pipeline (objetos, zonas, AtlasLoot y base del planificador de Wowhead).
+- `scripts/fetch_raw.py`: descarga todos los datos crudos ignorados del pipeline (objetos, zonas, AtlasLoot y base del planificador de Wowhead) desde las URLs fijadas y verificadas de `data/sources.lock.json`.
+- `scripts/sources.py` y `scripts/verify_sources.py`: cargan el lock de fuentes y verifican los hashes locales (`--check`) o remotos (`--remote`).
 - `scripts/build_loot.py`: convierte las tablas de AtlasLoot en botín por jefe y dificultad.
 - `scripts/build_item_db.py`: parseo de objetos, estadísticas, niveles requeridos, armadura/armas y fuentes.
 - `scripts/build_recommendations.py`: reglas por clase/especialidad, filtro de facción, elegibilidad de armadura/armas, puntuación y ranking. Las prioridades de nivel 80 están en `data/spec_weights.json`; también procesa gemas y meta-gemas de referencia, listas BiS y alternativas de encantamiento.
@@ -117,6 +118,7 @@ python tests/run_all.py
 
 - No subas los datos crudos ni los intermedios: `data/raw_items.json`, `data/raw_zones.json`, `data/raw_atlasloot_wrath.lua`, `data/raw_atlasloot_pvp_wrath.lua`, `data/raw_atlasloot_collections_wrath.lua`, `data/raw_wowhead_gearplannerdb.txt`, `data/items.json`, `data/loot_wrath.json`, `data/loot.json`. Están ignorados a propósito, igual que `.build-backups/`.
 - Propiedad de campos: `fac` lo define `scripts/apply_race_masks.py`; `wg` lo define `scripts/apply_wintergrasp.py`; `src` lo crea `scripts/build_item_db.py` y lo refinan los `apply_*`; `loot` se genera en `build_item_db.py` y se incrusta desde `build_recommendations.py`.
+- Las fuentes crudas están fijadas por URL, commit y SHA-256 en `data/sources.lock.json`; no uses ramas móviles en scripts nuevos. Tras actualizar el lock, ejecuta `python scripts/verify_sources.py --check` y `python scripts/verify_sources.py --remote`.
 - Incluye `data/gear_data.json` cuando cambien las recomendaciones.
 - Incluye `data/heirloom_stats.json` cuando cambien las reliquias y `data/spec_weights.json` cuando cambien las prioridades. Cada especialidad conserva su fuente (Icy Veins y, si aplica, WowSims) y su prioridad; `data/reference_spec_stats.json` guarda los valores de calibración en bruto.
 - Mantén las fuentes y la disponibilidad por facción con la mayor precisión posible. Si una fuente es desconocida, usa “Otra fuente” en vez de adivinar.

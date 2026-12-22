@@ -4,14 +4,14 @@ la fuente (misión, vendedor, jefe) y las piezas sin esa información salían en
 Alianza = humano 1 + enano 4 + elfo de la noche 8 + gnomo 64 + draenei 1024 = 1101;
 Horda = orco 2 + no-muerto 16 + tauren 32 + trol 128 + elfo de sangre 512 = 690. Idempotente.
 
-Uso: python3 scripts/apply_race_masks.py [ruta_a_wowhead_gearplannerdb.txt]   (sin argumento lo descarga)"""
+Uso: python3 scripts/apply_race_masks.py [ruta_a_wowhead_gearplannerdb.txt]   (sin argumento lo descarga desde la revisión fijada)"""
 import json
 import re
 import sys
-import urllib.request
 from pathlib import Path
 
-URL = "https://raw.githubusercontent.com/wowsims/wotlk/master/assets/db_inputs/wowhead_gearplannerdb.txt"
+from sources import fetch_text
+
 DATA = Path(__file__).resolve().parent.parent / "data" / "gear_data.json"
 ALLIANCE, HORDE = 1101, 690
 
@@ -24,7 +24,7 @@ def side(mask):
 
 
 def main():
-    text = Path(sys.argv[1]).read_text(encoding="utf-8") if len(sys.argv) > 1 else urllib.request.urlopen(URL, timeout=120).read().decode("utf-8")
+    text = Path(sys.argv[1]).read_text(encoding="utf-8") if len(sys.argv) > 1 else fetch_text("raw_wowhead_gearplannerdb.txt", timeout=120)
     masks = {}
     for line in text.splitlines():
         m = re.match(r'^\s*"(\d+)":(\{.*\}),?\s*$', line)

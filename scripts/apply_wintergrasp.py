@@ -2,14 +2,14 @@
 sección «Equipo PvP» lo incluya aunque no se llame «Gladiator's». Las piezas que el dataset base dejaba como
 «RaidProb» pasan a PvP. Idempotente.
 
-Uso: python3 scripts/apply_wintergrasp.py [ruta_al_lua]   (sin argumento lo descarga)"""
+Uso: python3 scripts/apply_wintergrasp.py [ruta_al_lua]   (sin argumento lo descarga desde la revisión fijada)"""
 import json
 import re
 import sys
-import urllib.request
 from pathlib import Path
 
-URL = "https://raw.githubusercontent.com/Hoizame/AtlasLootClassic/master/AtlasLootClassic_PvP/data-wrath.lua"
+from sources import fetch_text
+
 DATA = Path(__file__).resolve().parent.parent / "data" / "gear_data.json"
 
 
@@ -19,7 +19,7 @@ def wintergrasp_ids(lua):
 
 
 def main():
-    lua = Path(sys.argv[1]).read_text(encoding="utf-8") if len(sys.argv) > 1 else urllib.request.urlopen(URL, timeout=60).read().decode("utf-8")
+    lua = Path(sys.argv[1]).read_text(encoding="utf-8") if len(sys.argv) > 1 else fetch_text("raw_atlasloot_pvp_wrath.lua", timeout=60)
     data = json.loads(DATA.read_text(encoding="utf-8"))
     items, n, moved = data["items"], 0, 0
     for iid in wintergrasp_ids(lua):
