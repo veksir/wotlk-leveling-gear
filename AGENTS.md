@@ -90,6 +90,8 @@ No omitas los `apply_*`: son los que conservan `fac` y `wg` en el dataset.
 
 ## Flujo de trabajo
 
+`main` está protegida: todo cambio debe entrar por pull request, con el check `tests` en verde. No hagas push directo a `main`.
+
 1. Lee la issue asignada y `ROADMAP.md`.
 2. Crea una rama: `fix/...`, `feat/...`, `data/...` o `chore/...`.
 3. Implementa el cambio con su test.
