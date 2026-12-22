@@ -481,10 +481,6 @@ def main():
         "setBonus": build_set_bonus(),
         "curated": build_curated(),
         "gems": build_gems(),
-        "refGems": build_ref_gems(),
-        "refBis": build_ref_bis(),
-        "refBisPhases": build_ref_bis_phases(),
-        "gemNotesEn": (json.loads((ROOT / "data" / "gem_text_en.json").read_text(encoding="utf-8")).get("notes", {}) if (ROOT / "data" / "gem_text_en.json").exists() else {}),
         "metaGems": {"wildcard": load_meta_gems().get("wildcard")},
         "caps": CAPS,
         "capsBySpec": build_caps_by_spec(),
@@ -494,6 +490,10 @@ def main():
         "armorUnlock": ARMOR_UNLOCK,
         "classWeapons": CLASS_WEAPONS,
         "weaponHands": {c: {sub: sorted(h) for sub, h in m.items()} for c, m in WEAPON_HANDS.items()},
+        "refGems": build_ref_gems(),
+        "refBis": build_ref_bis(),
+        "gemNotesEn": (json.loads((ROOT / "data" / "gem_text_en.json").read_text(encoding="utf-8")).get("notes", {}) if (ROOT / "data" / "gem_text_en.json").exists() else {}),
+        "refBisPhases": build_ref_bis_phases(),
     }
     data = {
         "items": {iid: compact(it) for iid, it in items.items()},

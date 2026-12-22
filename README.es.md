@@ -91,19 +91,29 @@ La página funciona sin servidor local. Los tooltips e iconos vienen de EVOWOW; 
 <details>
 <summary><strong>Funciones avanzadas y opcionales</strong></summary>
 
-- **Guías BiS por fase**: solo la guía de T10 viene con el repositorio. Para añadir otra fase, pega su lista en un archivo de texto (`Cabeza: Objeto A; Objeto B`, un slot por línea), ejecuta `python scripts/import_bis_list.py "Paladin|Protection" PR lista.txt`, luego `python scripts/build_recommendations.py` y por último `python scripts/build_page.py`. La lista se guarda en `data/reference_bis_phases.json`; haz commit de ese archivo si quieres que la guía se publique.
-- **Iconos sin conexión**: `python scripts/fetch_icons.py` descarga los iconos que usa BiS por fase a `assets/icons/`, y `python scripts/build_page.py --icons assets/icons` los incrusta. La página crece varios MB; sin ese paso los iconos se cargan desde EVOWOW.
-- **HTML comprimido**: `python scripts/build_page.py` escribe un `tolltip.html` comprimido (~1,4 MB). `--plain` lo escribe sin comprimir.
+- **Guías BiS por fase**: solo la guía de T10 viene con el repositorio. Para añadir otra fase, pega su lista en un archivo de texto (`Cabeza: Objeto A; Objeto B`, un slot por línea), ejecuta `python scripts/import_bis_list.py "Paladin|Protection" PR lista.txt` y después `python scripts/build_all.py`. La lista se guarda en `data/reference_bis_phases.json`; haz commit de ese archivo si quieres que la guía se publique.
+- **Iconos sin conexión**: `python scripts/fetch_icons.py` descarga los iconos que usa BiS por fase a `assets/icons/`; `python scripts/build_all.py` los incrusta automáticamente. La página crece varios MB; sin iconos, se cargan desde EVOWOW.
+- **HTML comprimido**: `python scripts/build_all.py` escribe un `tolltip.html` comprimido. `python scripts/build_page.py --plain` lo escribe sin comprimir.
 
 </details>
 
 <a id="como-funciona"></a>
 ## Cómo funciona
 
-1. `scripts/fetch_raw.py` descarga los datos crudos de objetos y zonas; `scripts/fetch_heirloom_stats.py` añade las estadísticas de las reliquias nivel a nivel; `scripts/fetch_atlasloot.py` y `scripts/build_loot.py` añaden las tablas de botín por jefe de WotLK.
-2. `scripts/build_item_db.py` normaliza objetos, estadísticas, niveles requeridos, armadura/armas y fuentes.
-3. `scripts/build_recommendations.py` genera la base de objetos, definiciones de especialidad, pesos, gemas y meta-gemas de referencia, bonus de set T10, abalorios y reliquias curados, guías BiS y la lista de mazmorras.
-4. `scripts/build_page.py` ejecuta el build de Vite sobre `src/` (HTML, CSS y módulos ES) y escribe la página autocontenida `tolltip.html`.
+El pipeline tiene un único orquestador:
+
+```bash
+python scripts/build_all.py
+```
+
+`scripts/build_all.py` ejecuta el orden completo:
+
+1. `scripts/fetch_raw.py` descarga los datos crudos ignorados (`data/raw_*`): objetos, zonas, tablas de botín de AtlasLoot y la base del planificador de Wowhead.
+2. `scripts/build_loot.py` prepara el botín por jefe; `scripts/build_item_db.py` normaliza objetos, estadísticas, niveles requeridos, armadura/armas y fuentes; `scripts/build_recommendations.py` genera recomendaciones, gemas, guías BiS y mazmorras.
+3. `scripts/apply_emblem_vendors.py`, `scripts/apply_crafted.py`, `scripts/apply_wintergrasp.py`, `scripts/apply_sources_gp.py` y `scripts/apply_race_masks.py` completan fuentes, profesiones, PvP y facción.
+4. `scripts/build_page.py --out tolltip.html --icons assets/icons` ejecuta el build de Vite sobre `src/` y escribe la página autocontenida.
+
+Opciones: `python scripts/build_all.py --offline` omite las descargas (exige los `data/raw_*` locales) y `python scripts/build_all.py --check --offline` compara los artefactos normalizados con los versionados y deja el árbol como estaba. Antes de sobrescribir, el orquestador guarda una copia en `.build-backups/` y restaura los artefactos si falla un paso. `data/heirloom_stats.json` es una entrada versionada; solo se regenera con `scripts/fetch_heirloom_stats.py` cuando se actualizan las reliquias.
 
 El ranking es una heurística práctica, no un simulador de combate. Ordena por una puntuación ponderada de estadísticas, usa prioridades por especialidad a nivel 80 y pesos por rol durante la subida, penaliza los tipos de armadura que no son ideales para la clase y compara dos manos contra una mano + secundaria.
 
@@ -126,26 +136,19 @@ npm ci
 python -m pip install -r requirements.txt
 python -m playwright install chromium
 
-python scripts/fetch_raw.py
-python scripts/fetch_heirloom_stats.py
-python scripts/fetch_atlasloot.py
-python scripts/build_loot.py
-python scripts/build_item_db.py
-python scripts/build_recommendations.py
-python scripts/build_page.py
+python scripts/build_all.py
 ```
 
-`build_page.py` escribe `tolltip.html` en el repositorio y, si existe, también en `~/Desktop/tolltip.html`. Usa `--plain` para omitir la compresión.
+`build_all.py` descarga las fuentes, ejecuta todo el pipeline, aplica los `apply_*` y escribe `tolltip.html` con `--icons assets/icons`. Usa `--offline` si ya tienes los `data/raw_*` y `--check --offline` para verificar que los artefactos versionados se reproducen sin dejar cambios. La copia de seguridad previa queda en `.build-backups/`.
 
 Guías e iconos opcionales:
 
 ```bash
 python scripts/import_bis_list.py "Paladin|Protection" PR lista.txt
-python scripts/build_recommendations.py
-python scripts/build_page.py
+python scripts/build_all.py
 
 python scripts/fetch_icons.py
-python scripts/build_page.py --icons assets/icons
+python scripts/build_all.py
 ```
 
 Pruebas:
@@ -155,7 +158,7 @@ python tests/run_all.py
 python tests/check_reference.py
 ```
 
-`run_all.py` ejecuta las 16 pruebas de navegador/datos del proyecto. `check_reference.py` es una auditoría de aciertos contra las listas de referencia de Icy Veins; la base actual es **493/518** aciertos (431 exactos), y `--min=497` falla hoy, así que no forma parte de `run_all.py`. Consulta [CONTRIBUTING.es.md](CONTRIBUTING.es.md) para la descripción de cada prueba.
+`run_all.py` ejecuta las 21 pruebas de navegador/datos del proyecto. `check_reference.py` es una auditoría de aciertos contra las listas de referencia de Icy Veins; la base actual es **495/518** aciertos (436 exactos), y `--min=497` falla hoy, así que no forma parte de `run_all.py`. Consulta [CONTRIBUTING.es.md](CONTRIBUTING.es.md) para la descripción de cada prueba.
 
 </details>
 

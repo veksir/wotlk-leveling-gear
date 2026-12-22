@@ -44,17 +44,13 @@ python -m pip install -r requirements.txt
 python -m playwright install chromium
 ```
 
-Build the data and page:
+Build the data and page with the orchestrator:
 
 ```bash
-python scripts/fetch_raw.py
-python scripts/fetch_heirloom_stats.py
-python scripts/fetch_atlasloot.py
-python scripts/build_loot.py
-python scripts/build_item_db.py
-python scripts/build_recommendations.py
-python scripts/build_page.py
+python scripts/build_all.py
 ```
+
+`build_all.py` is the single source of truth for the pipeline: it downloads raw inputs, runs `build_loot.py`, `build_item_db.py`, `build_recommendations.py`, the five `apply_*` scripts in order, and `build_page.py --out tolltip.html --icons assets/icons`. Use `--offline` when the `data/raw_*` files already exist (no downloads) and `--check --offline` to compare normalized artifacts with the committed ones without leaving changes. Before overwriting, it saves a backup in `.build-backups/` and restores artifacts if a step fails. `data/heirloom_stats.json` is a committed input; regenerate it only with `python scripts/fetch_heirloom_stats.py` when heirloom stats change.
 
 Run the smoke and regression tests:
 
@@ -72,6 +68,7 @@ python tests/spec_weights.py
 python tests/features.py
 python tests/reference_sets.py
 python tests/reference_ids.py
+python tests/pipeline.py
 python tests/bis.py
 python tests/extras.py
 python tests/ux.py
@@ -86,13 +83,17 @@ python tests/run_all.py
 - `src/styles/app.css`: all page styles.
 - `src/styles/fonts.css`: local `@font-face` declarations for the bundled fonts.
 - `assets/fonts/`: Cinzel and Source Sans 3 WOFF2 files and their OFL licenses.
-- `assets/icons/`: optional generated item icons embedded with `python scripts/build_page.py --icons assets/icons`.
+- `assets/icons/`: optional generated item icons embedded automatically by `scripts/build_all.py`.
 - `src/js/`: client-side ES modules (`core`, `data`, `engine`, `heroic`, `equipment`, `format`, `loot`, `bis`, `render`, `main`). `data.js` imports `data/gear_data.json`; `main.js` wires events and exposes the test globals.
+- `scripts/build_all.py`: single orchestrator; orders downloads, data steps, `apply_*`, and the page, with `--offline`, `--check`, and backup/restore.
+- `scripts/fetch_raw.py`: downloads every ignored raw input used by the pipeline (items, zones, AtlasLoot tables, and the Wowhead gear planner database).
+- `scripts/build_loot.py`: turns AtlasLoot tables into per-boss and per-difficulty loot.
 - `scripts/build_item_db.py`: item parsing, stats, required levels, armor/weapon metadata, and sources.
 - `scripts/build_recommendations.py`: class/spec rules, faction filtering, armor/weapon eligibility, scoring, and ranking. Level-80 priorities live in `data/spec_weights.json`; it also parses the reference gems, meta gems, BiS lists, and enchant alternatives.
+- `scripts/apply_emblem_vendors.py`, `apply_crafted.py`, `apply_wintergrasp.py`, `apply_sources_gp.py`, and `apply_race_masks.py`: complete sources, professions, PvP, vendors, and faction data; `build_all.py` runs them in that order.
 - `scripts/import_bis_list.py`: imports a per-phase BiS list (`Head: Item A; Item B`) into `data/reference_bis_phases.json`.
 - `scripts/fetch_icons.py`: downloads the optional phase icons into `assets/icons/`.
-- `scripts/fetch_heirloom_stats.py`: level-by-level heirloom stats from the WoWWiki archive and Wowhead.
+- `scripts/fetch_heirloom_stats.py`: level-by-level heirloom stats from the WoWWiki archive and Wowhead; run only when updating `data/heirloom_stats.json`.
 - `scripts/build_page.py`: runs the Vite single-file build, gzip-compresses the module script into a small bootstrap, and writes `tolltip.html`; `--plain` skips compression and `--icons assets/icons` embeds the downloaded icons.
 - `tests/smoke.py`: browser smoke test.
 - `tests/sockets.py`: socket colors, meta sockets, and exceptions such as item 23232.
@@ -114,7 +115,7 @@ Do **not** edit `tolltip.html` by hand. It is generated. After changing the sour
 
 ## Data rules
 
-- Never commit `data/raw_items.json`, `data/raw_zones.json`, `data/raw_atlasloot_wrath.lua`, or `data/items.json`. They are ignored on purpose.
+- Never commit raw or intermediate data: `data/raw_items.json`, `data/raw_zones.json`, `data/raw_atlasloot_wrath.lua`, `data/raw_atlasloot_pvp_wrath.lua`, `data/raw_atlasloot_collections_wrath.lua`, `data/raw_wowhead_gearplannerdb.txt`, `data/items.json`, `data/loot_wrath.json`, and `data/loot.json`. They are ignored on purpose, as is `.build-backups/`.
 - Field ownership: `fac` is set by `scripts/apply_race_masks.py`; `wg` is set by `scripts/apply_wintergrasp.py`; `src` starts in `scripts/build_item_db.py` and is refined by the `apply_*` scripts; `loot` is built in `build_item_db.py` and embedded by `build_recommendations.py`.
 - Commit the generated `data/gear_data.json` when recommendations change.
 - Commit `data/heirloom_stats.json` when heirloom stats change and `data/spec_weights.json` when priorities change. Every spec entry keeps its source (Icy Veins and, when applicable, WowSims) and priority; `data/reference_spec_stats.json` holds the raw calibration values.
@@ -147,8 +148,8 @@ Avoid mixing unrelated changes in one commit.
 
 ## Pull request checklist
 
-- [ ] The page builds with `python scripts/build_page.py`.
-- [ ] `python tests/smoke.py`, `tests/sockets.py`, `tests/gems.py`, `tests/optimizer.py`, `tests/check_reference.py`, `tests/check_reference.py --ref=reference_bis_ids.json`, `tests/fresh80.py`, `tests/heirlooms.py`, `tests/spec_weights.py`, `tests/features.py`, `tests/reference_sets.py`, `tests/reference_ids.py`, `tests/bis.py`, `tests/extras.py`, `tests/ux.py`, `tests/import_bis.py`, and `tests/icons.py` pass.
+- [ ] The page builds with `python scripts/build_all.py`.
+- [ ] `tests/run_all.py` and `tests/check_reference.py` pass (or the affected individual tests, including `tests/pipeline.py`).
 - [ ] `data/gear_data.json` and `tolltip.html` are regenerated if needed.
 - [ ] Both Spanish and English UI strings are updated.
 - [ ] No raw data, caches, or `__pycache__` files are included.
