@@ -10,7 +10,8 @@ concurrency:
   group: tests-${{ github.ref }}
   cancel-in-progress: true
 jobs:
-  test:
+  tests:
+    name: tests
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
