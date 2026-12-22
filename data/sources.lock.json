@@ -1,0 +1,67 @@
+{
+  "version": 1,
+  "sources": {
+    "raw_items.json": {
+      "repo": "nexus-devs/wow-classic-items",
+      "ref": "master",
+      "commit": "8339771805564c6de7850ff9428be8e841f69622",
+      "path": "data/json/data.json",
+      "url": "https://raw.githubusercontent.com/nexus-devs/wow-classic-items/8339771805564c6de7850ff9428be8e841f69622/data/json/data.json",
+      "size": 34813045,
+      "sha256": "8acd5a2e35d1bbcc830bc97c40089812ec6c8ca59f7750e9e08fab505f0bb0d9"
+    },
+    "raw_zones.json": {
+      "repo": "nexus-devs/wow-classic-items",
+      "ref": "master",
+      "commit": "8339771805564c6de7850ff9428be8e841f69622",
+      "path": "data/json/zones.json",
+      "url": "https://raw.githubusercontent.com/nexus-devs/wow-classic-items/8339771805564c6de7850ff9428be8e841f69622/data/json/zones.json",
+      "size": 17440,
+      "sha256": "8f43c3835656c349962567691e74269408d6217a819b1b117cdffe3c1bcfce64"
+    },
+    "raw_atlasloot_wrath.lua": {
+      "repo": "Hoizame/AtlasLootClassic",
+      "ref": "master",
+      "commit": "8e99341e4e779328460bf7684c0d5b22ce50ddf1",
+      "path": "AtlasLootClassic_DungeonsAndRaids/data-wrath.lua",
+      "url": "https://raw.githubusercontent.com/Hoizame/AtlasLootClassic/8e99341e4e779328460bf7684c0d5b22ce50ddf1/AtlasLootClassic_DungeonsAndRaids/data-wrath.lua",
+      "size": 373127,
+      "sha256": "a6ed6fdac357ed60dfb5029940d0a07f052cc3bcbf95c3d01ce5869a9c0545a6"
+    },
+    "raw_atlasloot_pvp_wrath.lua": {
+      "repo": "Hoizame/AtlasLootClassic",
+      "ref": "master",
+      "commit": "8e99341e4e779328460bf7684c0d5b22ce50ddf1",
+      "path": "AtlasLootClassic_PvP/data-wrath.lua",
+      "url": "https://raw.githubusercontent.com/Hoizame/AtlasLootClassic/8e99341e4e779328460bf7684c0d5b22ce50ddf1/AtlasLootClassic_PvP/data-wrath.lua",
+      "size": 58895,
+      "sha256": "b4e59b2c69a7e3eb871483212f60059f20649489b1ee5c8ea4cd46ec9fb98851"
+    },
+    "raw_atlasloot_collections_wrath.lua": {
+      "repo": "Hoizame/AtlasLootClassic",
+      "ref": "master",
+      "commit": "8e99341e4e779328460bf7684c0d5b22ce50ddf1",
+      "path": "AtlasLootClassic_Collections/data-wrath.lua",
+      "url": "https://raw.githubusercontent.com/Hoizame/AtlasLootClassic/8e99341e4e779328460bf7684c0d5b22ce50ddf1/AtlasLootClassic_Collections/data-wrath.lua",
+      "size": 58769,
+      "sha256": "30a0e68654bc1f7f161613c9ab4b2bdb98624454f8cf4deaec47a57245d57afe"
+    },
+    "raw_wowhead_gearplannerdb.txt": {
+      "repo": "wowsims/wotlk",
+      "ref": "master",
+      "commit": "563e4a08cb15729f1fdcbcf68e6d68224553bfef",
+      "path": "assets/db_inputs/wowhead_gearplannerdb.txt",
+      "url": "https://raw.githubusercontent.com/wowsims/wotlk/563e4a08cb15729f1fdcbcf68e6d68224553bfef/assets/db_inputs/wowhead_gearplannerdb.txt",
+      "size": 15020294,
+      "sha256": "aa571052a0810a11fa145a31e2bc414074bfe521b7f4296099a98a146e5fb8b9"
+    }
+  },
+  "repositories": {
+    "wow-ui-textures": {
+      "repo": "Gethe/wow-ui-textures",
+      "ref": "live",
+      "commit": "d23deaf8f44a7d280dc974a5c9d5321c013db59b",
+      "url": "https://github.com/Gethe/wow-ui-textures"
+    }
+  }
+}

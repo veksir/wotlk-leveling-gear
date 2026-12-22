@@ -7,12 +7,20 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
 import build_all  # noqa: E402
 import build_recommendations as recommendations  # noqa: E402
+import sources  # noqa: E402
 
 
 def main():
     assert build_all.canonical_json({"b": 1, "a": 2}) == build_all.canonical_json({"a": 2, "b": 1})
     assert build_all.normalize_text("a\r\nb\rc\n") == "a\nb\nc\n"
     assert [step[0] for step in build_all.STEPS][-1] == "apply_race_masks.py"
+    lock = sources.load_lock()
+    for name in build_all.RAW_FILES:
+        entry = lock["sources"][name.name]
+        assert len(entry["commit"]) == 40, name
+        assert len(entry["sha256"]) == 64, name
+        assert entry["commit"] in entry["url"], name
+        assert "/master/" not in entry["url"] and "/live/" not in entry["url"], name
 
     item = {
         "n": "Test Item",

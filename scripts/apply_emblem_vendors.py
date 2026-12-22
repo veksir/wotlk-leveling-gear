@@ -2,14 +2,14 @@
 dejaba como «RaidProb» (banda probable) u «Otra». Fuente: tablas de vendedores de AtlasLootClassic
 (AtlasLootClassic_Collections/data-wrath.lua). Idempotente: se puede ejecutar varias veces.
 
-Uso: python3 scripts/apply_emblem_vendors.py [ruta_al_lua]   (sin argumento lo descarga)"""
+Uso: python3 scripts/apply_emblem_vendors.py [ruta_al_lua]   (sin argumento lo descarga desde la revisión fijada)"""
 import json
 import re
 import sys
-import urllib.request
 from pathlib import Path
 
-URL = "https://raw.githubusercontent.com/Hoizame/AtlasLootClassic/master/AtlasLootClassic_Collections/data-wrath.lua"
+from sources import fetch_text
+
 DATA = Path(__file__).resolve().parent.parent / "data" / "gear_data.json"
 TABLES = {  # tabla de AtlasLoot -> (moneda del dataset, vendedor de Dalaran)
     "EmblemofHeroism": ("heroism", "Griselda Hunderland"),
@@ -50,7 +50,7 @@ def parse(lua):
 
 
 def main():
-    lua = Path(sys.argv[1]).read_text(encoding="utf-8") if len(sys.argv) > 1 else urllib.request.urlopen(URL, timeout=60).read().decode("utf-8")
+    lua = Path(sys.argv[1]).read_text(encoding="utf-8") if len(sys.argv) > 1 else fetch_text("raw_atlasloot_collections_wrath.lua", timeout=60)
     data = json.loads(DATA.read_text(encoding="utf-8"))
     items, fixed, refined = data["items"], 0, 0
     for table, facs in parse(lua).items():

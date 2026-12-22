@@ -50,7 +50,7 @@ Build the data and page with the orchestrator:
 python scripts/build_all.py
 ```
 
-`build_all.py` is the single source of truth for the pipeline: it downloads raw inputs, runs `build_loot.py`, `build_item_db.py`, `build_recommendations.py`, the five `apply_*` scripts in order, and `build_page.py --out tolltip.html --icons assets/icons`. Use `--offline` when the `data/raw_*` files already exist (no downloads) and `--check --offline` to compare normalized artifacts with the committed ones without leaving changes. Before overwriting, it saves a backup in `.build-backups/` and restores artifacts if a step fails. `data/heirloom_stats.json` is a committed input; regenerate it only with `python scripts/fetch_heirloom_stats.py` when heirloom stats change.
+`build_all.py` is the single source of truth for the pipeline: it downloads raw inputs, verifies `data/sources.lock.json` with `verify_sources.py --check`, runs `build_loot.py`, `build_item_db.py`, `build_recommendations.py`, the five `apply_*` scripts in order, and `build_page.py --out tolltip.html --icons assets/icons`. Use `--offline` when the `data/raw_*` files already exist (no downloads) and `--check --offline` to compare normalized artifacts with the committed ones without leaving changes. Before overwriting, it saves a backup in `.build-backups/` and restores artifacts if a step fails. `data/heirloom_stats.json` is a committed input; regenerate it only with `python scripts/fetch_heirloom_stats.py` when heirloom stats change.
 
 Run the smoke and regression tests:
 
@@ -86,7 +86,8 @@ python tests/run_all.py
 - `assets/icons/`: optional generated item icons embedded automatically by `scripts/build_all.py`.
 - `src/js/`: client-side ES modules (`core`, `data`, `engine`, `heroic`, `equipment`, `format`, `loot`, `bis`, `render`, `main`). `data.js` imports `data/gear_data.json`; `main.js` wires events and exposes the test globals.
 - `scripts/build_all.py`: single orchestrator; orders downloads, data steps, `apply_*`, and the page, with `--offline`, `--check`, and backup/restore.
-- `scripts/fetch_raw.py`: downloads every ignored raw input used by the pipeline (items, zones, AtlasLoot tables, and the Wowhead gear planner database).
+- `scripts/fetch_raw.py`: downloads every ignored raw input used by the pipeline (items, zones, AtlasLoot tables, and the Wowhead gear planner database) from the pinned, checksummed URLs in `data/sources.lock.json`.
+- `scripts/sources.py` and `scripts/verify_sources.py`: load the sources lock and verify local hashes (`--check`) or remote URLs (`--remote`).
 - `scripts/build_loot.py`: turns AtlasLoot tables into per-boss and per-difficulty loot.
 - `scripts/build_item_db.py`: item parsing, stats, required levels, armor/weapon metadata, and sources.
 - `scripts/build_recommendations.py`: class/spec rules, faction filtering, armor/weapon eligibility, scoring, and ranking. Level-80 priorities live in `data/spec_weights.json`; it also parses the reference gems, meta gems, BiS lists, and enchant alternatives.
@@ -117,6 +118,7 @@ Do **not** edit `tolltip.html` by hand. It is generated. After changing the sour
 
 - Never commit raw or intermediate data: `data/raw_items.json`, `data/raw_zones.json`, `data/raw_atlasloot_wrath.lua`, `data/raw_atlasloot_pvp_wrath.lua`, `data/raw_atlasloot_collections_wrath.lua`, `data/raw_wowhead_gearplannerdb.txt`, `data/items.json`, `data/loot_wrath.json`, and `data/loot.json`. They are ignored on purpose, as is `.build-backups/`.
 - Field ownership: `fac` is set by `scripts/apply_race_masks.py`; `wg` is set by `scripts/apply_wintergrasp.py`; `src` starts in `scripts/build_item_db.py` and is refined by the `apply_*` scripts; `loot` is built in `build_item_db.py` and embedded by `build_recommendations.py`.
+- Raw sources are pinned by URL, commit, and SHA-256 in `data/sources.lock.json`; do not use moving branches in new scripts. After updating the lock, run `python scripts/verify_sources.py --check` and `python scripts/verify_sources.py --remote`.
 - Commit the generated `data/gear_data.json` when recommendations change.
 - Commit `data/heirloom_stats.json` when heirloom stats change and `data/spec_weights.json` when priorities change. Every spec entry keeps its source (Icy Veins and, when applicable, WowSims) and priority; `data/reference_spec_stats.json` holds the raw calibration values.
 - Keep item sources and faction availability accurate. If a source is unknown, label it as “Other source” rather than guessing.
