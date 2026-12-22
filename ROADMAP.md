@@ -36,7 +36,7 @@ Este archivo es un snapshot para trabajar sin acceso a GitHub. Si cambia una iss
 - [x] [#1](https://github.com/veksir/wotlk-leveling-gear/issues/1) Versionar workflow, plantillas y controles del repositorio.
 - [x] [#2](https://github.com/veksir/wotlk-leveling-gear/issues/2) Proteger main y exigir CI en pull requests.
 - [ ] [#3](https://github.com/veksir/wotlk-leveling-gear/issues/3) Crear `build_all.py` con el orden completo y modo `--check`.
-- [ ] [#4](https://github.com/veksir/wotlk-leveling-gear/issues/4) Conservar `fac`/`wg` en `compact` o reordenar los `apply_*`.
+- [x] [#4](https://github.com/veksir/wotlk-leveling-gear/issues/4) Conservar `fac`/`wg` en `compact` o reordenar los `apply_*`.
 - [ ] [#5](https://github.com/veksir/wotlk-leveling-gear/issues/5) Fijar fuentes upstream con lock y checksums.
 - [ ] [#6](https://github.com/veksir/wotlk-leveling-gear/issues/6) Añadir schema JSON y validaciones mínimas.
 - [ ] [#7](https://github.com/veksir/wotlk-leveling-gear/issues/7) Baseline: build con iconos, `run_all` y `check_reference=495`.
