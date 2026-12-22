@@ -17,7 +17,7 @@ Las issues son la fuente de verdad. `ROADMAP.md` es un snapshot para agentes sin
 
 Fecha del snapshot: 2026-12-21.
 
-- Suite: **20/20 pruebas correctas**.
+- Suite: **21/21 pruebas correctas**.
 - Referencia BiS T10: **495/518 aciertos, 436 exactos**.
 - HTML actual: **2,80 MB** con **1.231 iconos** embebidos.
 - Dataset: **24.265 objetos**, 31 especialidades, 51 mazmorras y 22 bandas.
@@ -74,6 +74,13 @@ python scripts/build_page.py --out tolltip.html --icons assets/icons
 ```
 
 No omitas los `apply_*`: son los que conservan `fac` y `wg` en el dataset.
+
+Propiedad de campos:
+
+- `fac`: `scripts/apply_race_masks.py`.
+- `wg`: `scripts/apply_wintergrasp.py`.
+- `src`: `scripts/build_item_db.py`; lo refinan `apply_sources_gp.py`, `apply_crafted.py`, `apply_emblem_vendors.py` y `apply_wintergrasp.py`.
+- `loot`: `scripts/build_item_db.py` a partir de `build_loot.py`; se incrusta en `gear_data.json` desde `build_recommendations.py`.
 
 ## Invariantes
 
