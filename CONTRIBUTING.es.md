@@ -16,6 +16,18 @@ Gracias por tomarte el tiempo de mejorar WotLK Leveling Gear. El proyecto es una
 
 Para cambios pequeños, abre directamente un pull request. Para cambios grandes (nuevas funciones, cambio de fuente de datos, rediseño del ranking), abre primero un issue para acordar el enfoque.
 
+## Protección de la rama main
+
+La rama `main` está protegida:
+
+- Todo cambio debe entrar mediante pull request.
+- El check `tests` debe estar en verde antes de mergear.
+- La rama debe estar actualizada con `main` antes del merge.
+- Se bloquean force-push y borrado de la rama.
+- La protección se aplica también a administradores.
+
+No hagas push directo a `main`; el remoto lo rechazará.
+
 ## Preparar el entorno
 
 Requisitos:

@@ -16,6 +16,18 @@ Thanks for taking the time to improve WotLK Leveling Gear. This project is a sta
 
 For small fixes, open a pull request directly. For larger changes (new features, data source changes, scoring redesign), open an issue first so the approach can be discussed.
 
+## Main branch protection
+
+The `main` branch is protected:
+
+- Every change must go through a pull request.
+- The `tests` check must be green before merging.
+- The branch must be up to date with `main` before merging.
+- Force pushes and branch deletion are blocked.
+- Protection applies to administrators too.
+
+Do not push directly to `main`; the remote will reject it.
+
 ## Setup
 
 Requirements:
