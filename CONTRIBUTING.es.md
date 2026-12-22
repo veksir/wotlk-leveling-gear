@@ -114,7 +114,8 @@ python tests/run_all.py
 
 ## Reglas de datos
 
-- No subas `data/raw_items.json`, `data/raw_zones.json` ni `data/items.json`. Están ignorados a propósito.
+- No subas `data/raw_items.json`, `data/raw_zones.json`, `data/raw_atlasloot_wrath.lua` ni `data/items.json`. Están ignorados a propósito.
+- Propiedad de campos: `fac` lo define `scripts/apply_race_masks.py`; `wg` lo define `scripts/apply_wintergrasp.py`; `src` lo crea `scripts/build_item_db.py` y lo refinan los `apply_*`; `loot` se genera en `build_item_db.py` y se incrusta desde `build_recommendations.py`.
 - Incluye `data/gear_data.json` cuando cambien las recomendaciones.
 - Incluye `data/heirloom_stats.json` cuando cambien las reliquias y `data/spec_weights.json` cuando cambien las prioridades. Cada especialidad conserva su fuente (Icy Veins y, si aplica, WowSims) y su prioridad; `data/reference_spec_stats.json` guarda los valores de calibración en bruto.
 - Mantén las fuentes y la disponibilidad por facción con la mayor precisión posible. Si una fuente es desconocida, usa “Otra fuente” en vez de adivinar.

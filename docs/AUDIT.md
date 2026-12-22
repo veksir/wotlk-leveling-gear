@@ -10,7 +10,7 @@ La herramienta es funcional y cubre 10 clases, 31 especialidades, niveles 1–80
 
 ## Baseline verificado
 
-- Suite: **20/20**.
+- Suite: **21/21**.
 - Referencia T10: **495/518 aciertos, 436 exactos**; `--min=497` falla.
 - HTML: **2,80 MB** con **1.231 iconos**.
 - Dataset: **24.265 objetos**, 31 especialidades, 51 mazmorras y 22 bandas.

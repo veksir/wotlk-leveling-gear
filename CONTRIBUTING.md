@@ -114,7 +114,8 @@ Do **not** edit `tolltip.html` by hand. It is generated. After changing the sour
 
 ## Data rules
 
-- Never commit `data/raw_items.json`, `data/raw_zones.json`, or `data/items.json`. They are ignored on purpose.
+- Never commit `data/raw_items.json`, `data/raw_zones.json`, `data/raw_atlasloot_wrath.lua`, or `data/items.json`. They are ignored on purpose.
+- Field ownership: `fac` is set by `scripts/apply_race_masks.py`; `wg` is set by `scripts/apply_wintergrasp.py`; `src` starts in `scripts/build_item_db.py` and is refined by the `apply_*` scripts; `loot` is built in `build_item_db.py` and embedded by `build_recommendations.py`.
 - Commit the generated `data/gear_data.json` when recommendations change.
 - Commit `data/heirloom_stats.json` when heirloom stats change and `data/spec_weights.json` when priorities change. Every spec entry keeps its source (Icy Veins and, when applicable, WowSims) and priority; `data/reference_spec_stats.json` holds the raw calibration values.
 - Keep item sources and faction availability accurate. If a source is unknown, label it as “Other source” rather than guessing.
