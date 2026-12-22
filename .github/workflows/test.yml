@@ -1,0 +1,36 @@
+name: tests
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+      - run: npm ci
+      - run: python -m pip install -r requirements.txt
+      - run: python -m playwright install --with-deps chromium
+      - name: Comprobar sintaxis Python
+        run: python -m compileall -q scripts tests
+      - name: Construir la página con iconos
+        run: python scripts/build_page.py --out tolltip.html --icons assets/icons
+      - name: Pruebas
+        run: python tests/run_all.py
+      - name: Baseline de referencia BiS
+        run: python tests/check_reference.py --min=495

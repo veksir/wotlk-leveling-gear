@@ -1,0 +1,55 @@
+name: Corrección de datos
+description: Reportar un objeto, fuente, coste o restricción incorrecta.
+title: "[Data] "
+labels: ["type:data"]
+body:
+  - type: textarea
+    id: item
+    attributes:
+      label: Objeto o dato afectado
+      description: Nombre, ID y enlace de EVOWOW si es posible.
+      placeholder: "Nombre del objeto (ID) — https://wotlk.evowow.com/?item=..."
+    validations:
+      required: true
+  - type: textarea
+    id: current
+    attributes:
+      label: Dato actual
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Dato correcto
+    validations:
+      required: true
+  - type: textarea
+    id: source
+    attributes:
+      label: Fuente
+      description: Enlace a Wowhead, EVOWOW, AtlasLoot, Icy Veins o captura del juego.
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Área
+      options:
+        - Objeto o estadística
+        - Fuente o vendedor
+        - Coste o moneda
+        - Facción o raza
+        - Fase o disponibilidad
+        - Loot o jefe
+        - Otro
+    validations:
+      required: true
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Comprobaciones
+      options:
+        - label: He comprobado el dato en la fuente indicada.
+          required: true
+        - label: He buscado una issue existente.
+          required: true

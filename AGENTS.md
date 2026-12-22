@@ -1,0 +1,107 @@
+# AGENTS.md
+
+## Propósito
+
+Este archivo es el punto de entrada para cualquier persona o agente que trabaje en el repositorio. Explica qué hace el proyecto, cómo construir y probar, qué reglas no se deben romper y dónde está el trabajo pendiente.
+
+## Fuente de verdad
+
+- **Issues de GitHub:** https://github.com/veksir/wotlk-leveling-gear/issues
+- **Índice maestro:** issue [#50](https://github.com/veksir/wotlk-leveling-gear/issues/50)
+- **Snapshot local:** `ROADMAP.md`
+- **Auditoría de referencia:** `docs/AUDIT.md`
+
+Las issues son la fuente de verdad. `ROADMAP.md` es un snapshot para agentes sin acceso a GitHub y debe actualizarse cuando cambie el estado de un milestone o el alcance de una issue.
+
+## Estado de referencia
+
+Fecha del snapshot: 2026-12-21.
+
+- Suite: **20/20 pruebas correctas**.
+- Referencia BiS T10: **495/518 aciertos, 436 exactos**.
+- HTML actual: **2,80 MB** con **1.231 iconos** embebidos.
+- Dataset: **24.265 objetos**, 31 especialidades, 51 mazmorras y 22 bandas.
+- Primer bloque de trabajo: **#1–#7** (`v0.9.0 — Fundación`).
+
+## Comandos
+
+Requisitos:
+
+- Python 3.10+
+- Node.js 22.12+ o 20.19+
+- Playwright + Chromium
+
+Instalación:
+
+```bash
+npm ci
+python -m pip install -r requirements.txt
+python -m playwright install chromium
+```
+
+Build de referencia:
+
+```bash
+python scripts/build_page.py --out tolltip.html --icons assets/icons
+```
+
+Pruebas:
+
+```bash
+python tests/run_all.py
+python tests/check_reference.py
+```
+
+No edites `tolltip.html` a mano. Es un artefacto generado.
+
+## Pipeline de datos
+
+Mientras no exista `scripts/build_all.py` (issue #3), el orden completo es:
+
+```bash
+python scripts/fetch_raw.py
+python scripts/fetch_heirloom_stats.py
+python scripts/fetch_atlasloot.py
+python scripts/build_loot.py
+python scripts/build_item_db.py
+python scripts/build_recommendations.py
+python scripts/apply_sources_gp.py
+python scripts/apply_crafted.py
+python scripts/apply_emblem_vendors.py
+python scripts/apply_wintergrasp.py
+python scripts/apply_race_masks.py
+python scripts/build_page.py --out tolltip.html --icons assets/icons
+```
+
+No omitas los `apply_*`: son los que conservan `fac` y `wg` en el dataset.
+
+## Invariantes
+
+- No recomendar objetos que el personaje no pueda equipar.
+- No romper restricciones de `mainhand`, `offhand` ni Titan's Grip.
+- No ocultar objetos por máscaras raciales parciales.
+- Mantener `fac` y `wg` en `data/gear_data.json`.
+- Generar el HTML con `--icons assets/icons`.
+- Mantener la paridad ES/EN de los textos nuevos.
+- No introducir secretos, tokens ni URLs privadas.
+- No editar datos generados sin ejecutar el pipeline.
+- Toda corrección funcional debe incluir un test de regresión.
+- No bajar el baseline de `check_reference` sin documentar la excepción.
+
+## Flujo de trabajo
+
+1. Lee la issue asignada y `ROADMAP.md`.
+2. Crea una rama: `fix/...`, `feat/...`, `data/...` o `chore/...`.
+3. Implementa el cambio con su test.
+4. Ejecuta `python tests/run_all.py` y el build con iconos.
+5. Abre un PR con `Closes #N`.
+6. Actualiza `ROADMAP.md` y `docs/AUDIT.md` si cambia el estado o el alcance.
+
+## Cuándo actualizar la documentación
+
+- **`ROADMAP.md`:** al cerrar una issue, cambiar un milestone o reordenar prioridades.
+- **`AGENTS.md`:** al cambiar comandos, arquitectura, baseline o invariantes.
+- **`docs/AUDIT.md`:** solo si se repite la auditoría o se descubre un hallazgo estructural nuevo.
+- **README/CONTRIBUTING:** cuando el cambio afecte a usuarios o contribuidores.
+
+No dupliques el cuerpo completo de las issues en el repositorio. Enlaza la issue y resume solo lo necesario para trabajar sin conexión.

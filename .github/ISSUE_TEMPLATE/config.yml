@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Roadmap y estado del proyecto
+    url: https://github.com/veksir/wotlk-leveling-gear/issues/50
+    about: Consulta el orden de trabajo y los milestones antes de abrir una issue.
+  - name: Cómo contribuir
+    url: https://github.com/veksir/wotlk-leveling-gear/blob/main/CONTRIBUTING.es.md
+    about: Entorno, build, pruebas y reglas de datos.

@@ -1,0 +1,47 @@
+name: Feature
+description: Proponer una nueva capacidad o una mejora de producto.
+title: "[Feature] "
+labels: ["type:feature"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problema o necesidad
+      description: ¿Qué falta y por qué es importante?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Propuesta
+      description: Describe el comportamiento deseado, no solo la implementación.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternativas consideradas
+    validations:
+      required: false
+  - type: dropdown
+    id: scope
+    attributes:
+      label: Alcance
+      options:
+        - Núcleo BiS / motor
+        - Datos / pipeline
+        - Interfaz / UX
+        - Offline / rendimiento
+        - Documentación / accesibilidad
+        - Otro
+    validations:
+      required: true
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Comprobaciones
+      options:
+        - label: He revisado el roadmap y las issues existentes.
+          required: true
+        - label: La propuesta respeta el alcance de página estática sin backend.
+          required: false

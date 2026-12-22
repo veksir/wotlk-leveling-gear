@@ -1,0 +1,55 @@
+name: Bug
+description: Reportar un comportamiento incorrecto de la herramienta.
+title: "[Bug] "
+labels: ["type:bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Gracias por reportar. Incluye el mayor detalle posible para poder reproducirlo.
+  - type: textarea
+    id: context
+    attributes:
+      label: Contexto
+      description: Clase, especialidad, nivel, facción, modo de contenido y navegador.
+      placeholder: "Paladin Protection, nivel 80, Alianza, Con bandas, Chrome 131"
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Pasos para reproducir
+      placeholder: |
+        1. Abrir...
+        2. Seleccionar...
+        3. Ver...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Resultado esperado
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Resultado actual
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Evidencia
+      description: Capturas, consola, IDs de objeto o enlaces de EVOWOW.
+    validations:
+      required: false
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Comprobaciones
+      options:
+        - label: He buscado una issue existente con el mismo problema.
+          required: true
+        - label: Puedo reproducirlo de forma consistente.
+          required: false
