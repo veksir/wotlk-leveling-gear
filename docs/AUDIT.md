@@ -28,7 +28,7 @@ La herramienta es funcional y cubre 10 clases, 31 especialidades, niveles 1–80
 
 ## Pipeline y datos
 
-- El CI no está versionado; issue [#1](https://github.com/veksir/wotlk-leveling-gear/issues/1).
+- CI versionado, actualizado a actions v7 y en verde; issue [#1](https://github.com/veksir/wotlk-leveling-gear/issues/1) cerrada.
 - El pipeline documentado omite los `apply_*`; issue [#3](https://github.com/veksir/wotlk-leveling-gear/issues/3).
 - `compact()` elimina `fac` y `wg`; issue [#4](https://github.com/veksir/wotlk-leveling-gear/issues/4).
 - Fuentes upstream mutables; issue [#5](https://github.com/veksir/wotlk-leveling-gear/issues/5).
