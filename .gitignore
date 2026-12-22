@@ -8,3 +8,9 @@ data/items.json
 data/loot_wrath.json
 data/loot.json
 data/raw_atlasloot_wrath.lua
+data/raw_atlasloot_pvp_wrath.lua
+data/raw_atlasloot_collections_wrath.lua
+data/raw_wowhead_gearplannerdb.txt
+data/*.tmp
+.build-backups/
+.tolltip.html.tmp

@@ -90,19 +90,29 @@ The page works without a local server. Tooltips and icons come from EVOWOW; icon
 <details>
 <summary><strong>Advanced and optional</strong></summary>
 
-- **BiS guides per phase**: only the T10 guide ships with the repo. To add another phase, paste its list into a text file (`Head: Item A; Item B`, one slot per line), run `python scripts/import_bis_list.py "Paladin|Protection" PR list.txt`, then `python scripts/build_recommendations.py`, and finally `python scripts/build_page.py`. The list is stored in `data/reference_bis_phases.json`; commit it if you want that guide to ship.
-- **Offline icons**: `python scripts/fetch_icons.py` downloads the icons used by BiS by phase into `assets/icons/`, and `python scripts/build_page.py --icons assets/icons` embeds them. The page grows by several MB; without that step icons load from EVOWOW.
-- **Compressed HTML**: `python scripts/build_page.py` writes a compressed `tolltip.html` (~1.4 MB). `--plain` writes it uncompressed.
+- **BiS guides per phase**: only the T10 guide ships with the repo. To add another phase, paste its list into a text file (`Head: Item A; Item B`, one slot per line), run `python scripts/import_bis_list.py "Paladin|Protection" PR list.txt`, and then `python scripts/build_all.py`. The list is stored in `data/reference_bis_phases.json`; commit it if you want that guide to ship.
+- **Offline icons**: `python scripts/fetch_icons.py` downloads the icons used by BiS by phase into `assets/icons/`; `python scripts/build_all.py` embeds them automatically. The page grows by several MB; without icons, they load from EVOWOW.
+- **Compressed HTML**: `python scripts/build_all.py` writes a compressed `tolltip.html`. `python scripts/build_page.py --plain` writes it uncompressed.
 
 </details>
 
 <a id="how-it-works"></a>
 ## How it works
 
-1. `scripts/fetch_raw.py` downloads raw item and zone data; `scripts/fetch_heirloom_stats.py` adds level-by-level heirloom stats; `scripts/fetch_atlasloot.py` and `scripts/build_loot.py` add per-boss WotLK loot tables.
-2. `scripts/build_item_db.py` normalizes items, stats, required levels, armor/weapon metadata, and sources.
-3. `scripts/build_recommendations.py` emits the item database, spec definitions, stat weights, reference gems and meta gems, T10 set bonuses, curated trinkets/relics, BiS guides, and the dungeon list.
-4. `scripts/build_page.py` runs the Vite build over `src/` (HTML, CSS, and ES modules) and writes the single-file `tolltip.html`.
+The pipeline has a single orchestrator:
+
+```bash
+python scripts/build_all.py
+```
+
+`scripts/build_all.py` runs the complete order:
+
+1. `scripts/fetch_raw.py` downloads the ignored raw inputs (`data/raw_*`): items, zones, AtlasLoot tables, and the Wowhead gear planner database.
+2. `scripts/build_loot.py` prepares per-boss loot; `scripts/build_item_db.py` normalizes items, stats, required levels, armor/weapons, and sources; `scripts/build_recommendations.py` generates recommendations, gems, BiS guides, and dungeons.
+3. `scripts/apply_emblem_vendors.py`, `scripts/apply_crafted.py`, `scripts/apply_wintergrasp.py`, `scripts/apply_sources_gp.py`, and `scripts/apply_race_masks.py` complete sources, professions, PvP, and faction data.
+4. `scripts/build_page.py --out tolltip.html --icons assets/icons` runs the Vite build over `src/` and writes the single-file page.
+
+`python scripts/build_all.py --offline` skips downloads (requires local `data/raw_*` files), and `python scripts/build_all.py --check --offline` compares normalized artifacts with the committed ones without leaving changes. Before overwriting, the orchestrator saves a backup in `.build-backups/` and restores artifacts if a step fails. `data/heirloom_stats.json` is a committed input; regenerate it only with `scripts/fetch_heirloom_stats.py` when heirloom stats change.
 
 The ranking is a practical heuristic, not a combat simulator. It sorts by a weighted stat score, uses per-spec priorities at level 80 and role weights while leveling, penalizes armor types that are not ideal for the class, and compares two-handers against one-hand + off-hand.
 
@@ -125,26 +135,21 @@ npm ci
 python -m pip install -r requirements.txt
 python -m playwright install chromium
 
-python scripts/fetch_raw.py
-python scripts/fetch_heirloom_stats.py
-python scripts/fetch_atlasloot.py
-python scripts/build_loot.py
-python scripts/build_item_db.py
-python scripts/build_recommendations.py
-python scripts/build_page.py
+python scripts/build_all.py
 ```
 
-`build_page.py` writes `tolltip.html` in the repository and, when available, to `~/Desktop/tolltip.html`. Use `--plain` to skip compression.
+`build_all.py` is the single source of truth for the pipeline. It downloads the raw inputs, runs every data step and `apply_*` script, and writes `tolltip.html` with `--icons assets/icons`. Use `--offline` when the ignored `data/raw_*` files are already present, and `--check --offline` to compare normalized artifacts with the committed ones without leaving changes. The pre-build backup is stored in `.build-backups/`.
+
+The full order is: `fetch_raw.py` (skipped with `--offline`), `build_loot.py`, `build_item_db.py`, `build_recommendations.py`, `apply_emblem_vendors.py`, `apply_crafted.py`, `apply_wintergrasp.py`, `apply_sources_gp.py`, `apply_race_masks.py`, and `build_page.py --out tolltip.html --icons assets/icons`. `data/heirloom_stats.json` is a committed input; regenerate it only with `scripts/fetch_heirloom_stats.py` when heirloom stats change.
 
 Optional guides and icons:
 
 ```bash
 python scripts/import_bis_list.py "Paladin|Protection" PR list.txt
-python scripts/build_recommendations.py
-python scripts/build_page.py
+python scripts/build_all.py
 
 python scripts/fetch_icons.py
-python scripts/build_page.py --icons assets/icons
+python scripts/build_all.py
 ```
 
 Tests:
@@ -154,7 +159,7 @@ python tests/run_all.py
 python tests/check_reference.py
 ```
 
-`run_all.py` runs the 16 browser/data tests used by the project. `check_reference.py` is an accuracy audit against the Icy Veins reference lists; the current baseline is **493/518** hits (431 exact), and `--min=497` fails today, so it is not part of `run_all.py`. See [CONTRIBUTING.md](CONTRIBUTING.md) for the individual test descriptions.
+`run_all.py` runs the 21 browser/data tests used by the project. `check_reference.py` is an accuracy audit against the Icy Veins reference lists; the current baseline is **495/518** hits (436 exact), and `--min=497` fails today, so it is not part of `run_all.py`. See [CONTRIBUTING.md](CONTRIBUTING.md) for the individual test descriptions.
 
 </details>
 

@@ -42,8 +42,12 @@ python -m playwright install chromium
 Build de referencia:
 
 ```bash
-python scripts/build_page.py --out tolltip.html --icons assets/icons
+python scripts/build_all.py
+python scripts/build_all.py --offline
+python scripts/build_all.py --check --offline
 ```
+
+El primer comando descarga los `data/raw_*`; `--offline` exige que ya existan y `--check` compara los artefactos normalizados con los versionados sin dejar cambios. `build_all.py` guarda backup en `.build-backups/` y restaura si falla un paso.
 
 Pruebas:
 
@@ -56,24 +60,20 @@ No edites `tolltip.html` a mano. Es un artefacto generado.
 
 ## Pipeline de datos
 
-Mientras no exista `scripts/build_all.py` (issue #3), el orden completo es:
+`scripts/build_all.py` es la fuente de verdad del pipeline. Orden canónico:
 
-```bash
-python scripts/fetch_raw.py
-python scripts/fetch_heirloom_stats.py
-python scripts/fetch_atlasloot.py
-python scripts/build_loot.py
-python scripts/build_item_db.py
-python scripts/build_recommendations.py
-python scripts/apply_sources_gp.py
-python scripts/apply_crafted.py
-python scripts/apply_emblem_vendors.py
-python scripts/apply_wintergrasp.py
-python scripts/apply_race_masks.py
-python scripts/build_page.py --out tolltip.html --icons assets/icons
-```
+1. `python scripts/fetch_raw.py` (se omite con `--offline`): descarga todos los `data/raw_*`.
+2. `python scripts/build_loot.py`.
+3. `python scripts/build_item_db.py`.
+4. `python scripts/build_recommendations.py`.
+5. `python scripts/apply_emblem_vendors.py data/raw_atlasloot_collections_wrath.lua`.
+6. `python scripts/apply_crafted.py data/raw_wowhead_gearplannerdb.txt`.
+7. `python scripts/apply_wintergrasp.py data/raw_atlasloot_pvp_wrath.lua`.
+8. `python scripts/apply_sources_gp.py data/raw_wowhead_gearplannerdb.txt`.
+9. `python scripts/apply_race_masks.py data/raw_wowhead_gearplannerdb.txt`.
+10. `python scripts/build_page.py --out tolltip.html --icons assets/icons`.
 
-No omitas los `apply_*`: son los que conservan `fac` y `wg` en el dataset.
+No omitas los `apply_*`: son los que conservan `fac` y `wg` en el dataset. `data/heirloom_stats.json` es una entrada versionada; solo se regenera con `fetch_heirloom_stats.py` cuando cambian las reliquias.
 
 Propiedad de campos:
 
