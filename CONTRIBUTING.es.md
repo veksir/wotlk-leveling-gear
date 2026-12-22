@@ -44,17 +44,13 @@ python -m pip install -r requirements.txt
 python -m playwright install chromium
 ```
 
-Genera los datos y la página:
+Genera los datos y la página con el orquestador:
 
 ```bash
-python scripts/fetch_raw.py
-python scripts/fetch_heirloom_stats.py
-python scripts/fetch_atlasloot.py
-python scripts/build_loot.py
-python scripts/build_item_db.py
-python scripts/build_recommendations.py
-python scripts/build_page.py
+python scripts/build_all.py
 ```
+
+`build_all.py` es la fuente de verdad del pipeline: descarga los datos crudos, ejecuta `build_loot.py`, `build_item_db.py`, `build_recommendations.py`, los cinco `apply_*` en orden y `build_page.py --out tolltip.html --icons assets/icons`. Usa `--offline` si ya tienes los `data/raw_*` (no descarga nada) y `--check --offline` para comparar los artefactos normalizados con los versionados sin dejar cambios. Antes de sobrescribir guarda una copia en `.build-backups/` y restaura los artefactos si falla un paso. `data/heirloom_stats.json` es una entrada versionada; solo se regenera con `python scripts/fetch_heirloom_stats.py` cuando cambian las reliquias.
 
 Ejecuta las pruebas de humo y regresión:
 
@@ -72,6 +68,7 @@ python tests/spec_weights.py
 python tests/features.py
 python tests/reference_sets.py
 python tests/reference_ids.py
+python tests/pipeline.py
 python tests/bis.py
 python tests/extras.py
 python tests/ux.py
@@ -86,13 +83,17 @@ python tests/run_all.py
 - `src/styles/app.css`: todos los estilos de la página.
 - `src/styles/fonts.css`: declaraciones `@font-face` locales de las fuentes incluidas.
 - `assets/fonts/`: archivos WOFF2 de Cinzel y Source Sans 3 con sus licencias OFL.
-- `assets/icons/`: iconos de objeto opcionales generados e incrustados con `python scripts/build_page.py --icons assets/icons`.
+- `assets/icons/`: iconos de objeto opcionales que `scripts/build_all.py` incrusta automáticamente.
 - `src/js/`: módulos ES del cliente (`core`, `data`, `engine`, `heroic`, `equipment`, `format`, `loot`, `bis`, `render`, `main`). `data.js` importa `data/gear_data.json`; `main.js` conecta los eventos y expone los globals de las pruebas.
+- `scripts/build_all.py`: orquestador único; ordena descargas, datos, `apply_*` y página, con `--offline`, `--check` y backup/restauración.
+- `scripts/fetch_raw.py`: descarga todos los datos crudos ignorados del pipeline (objetos, zonas, AtlasLoot y base del planificador de Wowhead).
+- `scripts/build_loot.py`: convierte las tablas de AtlasLoot en botín por jefe y dificultad.
 - `scripts/build_item_db.py`: parseo de objetos, estadísticas, niveles requeridos, armadura/armas y fuentes.
 - `scripts/build_recommendations.py`: reglas por clase/especialidad, filtro de facción, elegibilidad de armadura/armas, puntuación y ranking. Las prioridades de nivel 80 están en `data/spec_weights.json`; también procesa gemas y meta-gemas de referencia, listas BiS y alternativas de encantamiento.
+- `scripts/apply_emblem_vendors.py`, `apply_crafted.py`, `apply_wintergrasp.py`, `apply_sources_gp.py` y `apply_race_masks.py`: completan fuentes, profesiones, PvP, vendedores y facción; se ejecutan en ese orden desde `build_all.py`.
 - `scripts/import_bis_list.py`: importa una lista BiS por fase (`Cabeza: Objeto A; Objeto B`) a `data/reference_bis_phases.json`.
 - `scripts/fetch_icons.py`: descarga los iconos de fase opcionales a `assets/icons/`.
-- `scripts/fetch_heirloom_stats.py`: estadísticas de reliquias nivel a nivel desde WoWWiki archive y Wowhead.
+- `scripts/fetch_heirloom_stats.py`: estadísticas de reliquias nivel a nivel desde WoWWiki archive y Wowhead; solo se ejecuta al actualizar `data/heirloom_stats.json`.
 - `scripts/build_page.py`: ejecuta el build single-file de Vite, comprime el módulo con gzip dentro de un bootstrap pequeño y escribe `tolltip.html`; `--plain` omite la compresión y `--icons assets/icons` incrusta los iconos descargados.
 - `tests/smoke.py`: prueba de humo en navegador.
 - `tests/sockets.py`: colores de socket, sockets meta y excepciones como el objeto 23232.
@@ -114,7 +115,7 @@ python tests/run_all.py
 
 ## Reglas de datos
 
-- No subas `data/raw_items.json`, `data/raw_zones.json`, `data/raw_atlasloot_wrath.lua` ni `data/items.json`. Están ignorados a propósito.
+- No subas los datos crudos ni los intermedios: `data/raw_items.json`, `data/raw_zones.json`, `data/raw_atlasloot_wrath.lua`, `data/raw_atlasloot_pvp_wrath.lua`, `data/raw_atlasloot_collections_wrath.lua`, `data/raw_wowhead_gearplannerdb.txt`, `data/items.json`, `data/loot_wrath.json`, `data/loot.json`. Están ignorados a propósito, igual que `.build-backups/`.
 - Propiedad de campos: `fac` lo define `scripts/apply_race_masks.py`; `wg` lo define `scripts/apply_wintergrasp.py`; `src` lo crea `scripts/build_item_db.py` y lo refinan los `apply_*`; `loot` se genera en `build_item_db.py` y se incrusta desde `build_recommendations.py`.
 - Incluye `data/gear_data.json` cuando cambien las recomendaciones.
 - Incluye `data/heirloom_stats.json` cuando cambien las reliquias y `data/spec_weights.json` cuando cambien las prioridades. Cada especialidad conserva su fuente (Icy Veins y, si aplica, WowSims) y su prioridad; `data/reference_spec_stats.json` guarda los valores de calibración en bruto.
@@ -147,8 +148,8 @@ Evita mezclar cambios no relacionados en un mismo commit.
 
 ## Lista de comprobación para pull requests
 
-- [ ] La página se genera con `python scripts/build_page.py`.
-- [ ] Pasan `python tests/smoke.py`, `tests/sockets.py`, `tests/gems.py`, `tests/optimizer.py`, `tests/check_reference.py`, `tests/check_reference.py --ref=reference_bis_ids.json`, `tests/fresh80.py`, `tests/heirlooms.py`, `tests/spec_weights.py`, `tests/features.py`, `tests/reference_sets.py`, `tests/reference_ids.py`, `tests/bis.py`, `tests/extras.py`, `tests/ux.py`, `tests/import_bis.py` y `tests/icons.py`.
+- [ ] La página se genera con `python scripts/build_all.py`.
+- [ ] Pasan `tests/run_all.py` y `tests/check_reference.py` (o los tests individuales afectados, incluido `tests/pipeline.py`).
 - [ ] `data/gear_data.json` y `tolltip.html` están regenerados si hace falta.
 - [ ] Los textos en español e inglés están actualizados.
 - [ ] No se incluyen datos crudos, cachés ni `__pycache__`.
