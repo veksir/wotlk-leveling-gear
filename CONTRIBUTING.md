@@ -126,7 +126,7 @@ python tests/run_all.py
 - `tests/features.py`: gems/sockets, T10 set bonuses, curated trinkets/class relics, and unique families (Ashen Band) in Your route, ring lists, and BiS alternatives, and profession locks in the item finder.
 - `tests/reference_sets.py`: validates the T10 set pieces used by the set bonus.
 - `tests/reference_ids.py`: validates that every ID reference exists, has the right name, and belongs to a compatible slot.
-- `tests/spec_weights.py`: all 31 level-80 specializations.
+- `tests/spec_weights.py`: all 31 level-80 specializations and the UI effective weights by level.
 - `tests/fresh80.py`: Fresh 80 coverage for all 31 specializations and both factions, plus the checkbox, route, persistence, and disabling in PvP/With raids.
 - `tests/bis.py`, `tests/extras.py`, and `tests/ux.py`: feature, ranking, and usability regressions.
 - `tests/import_bis.py` and `tests/icons.py`: per-phase guide importer and optional embedded icon build.

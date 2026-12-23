@@ -108,9 +108,9 @@ function armorFactor(cls, at, level, role) {
   return diff >= 0 ? [1, 0.6, 0.35, 0.2][Math.min(diff, 3)] : 0.4;
 }
 
-function weightsFor(spec, pvp, level) {
+function weightsFor(spec, pvp, level, noOverride) {
   const specW = level === 80 ? (ENG.specWeights || {})[spec.cls + "|" + spec.name] : null;
-  const w = Object.assign({}, ENG.weights[spec.role] || {}, specW || {}, (state.wOverride || {})[spec.cls + "|" + spec.name] || {});
+  const w = Object.assign({}, ENG.weights[spec.role] || {}, specW || {}, noOverride ? {} : (state.wOverride || {})[spec.cls + "|" + spec.name] || {});
   w.hs = w[spec.primary] || 0; // «mejor estadística» de un proc: la principal de la especialidad
   // Valor de un socket por debajo de nivel 80: la mejor de las gemas que recomiendan las guías para esta especialidad.
   const G = (ENG.gems || {})[spec.cls + "|" + spec.name] || null;

@@ -47,7 +47,7 @@ Este archivo es un snapshot para trabajar sin acceso a GitHub. Si cambia una iss
 - [x] [#9](https://github.com/veksir/wotlk-leveling-gear/issues/9) Validar equipo importado por texto, hash y WowSims.
 - [x] [#10](https://github.com/veksir/wotlk-leveling-gear/issues/10) Validar candidatos del editor y `setEquipped`.
 - [x] [#11](https://github.com/veksir/wotlk-leveling-gear/issues/11) Respetar familias únicas en Tu ruta y alternativas.
-- [ ] [#12](https://github.com/veksir/wotlk-leveling-gear/issues/12) Mostrar bloqueo por profesión en el buscador.
+- [x] [#12](https://github.com/veksir/wotlk-leveling-gear/issues/12) Mostrar bloqueo por profesión en el buscador.
 - [ ] [#13](https://github.com/veksir/wotlk-leveling-gear/issues/13) Mostrar pesos efectivos según el nivel.
 - [ ] [#14](https://github.com/veksir/wotlk-leveling-gear/issues/14) Escapar `wOverride` y validar `localStorage`.
 - [ ] [#15](https://github.com/veksir/wotlk-leveling-gear/issues/15) EVOWOW: SRI/CSP o tooltips locales.

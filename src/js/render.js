@@ -1,6 +1,6 @@
 import { DATA } from "./data.js";
 import { state, $, t, L, esc, SLOT_LABEL, STATS_EN, STAT_ORDER, FACTION_HEIRLOOM, classesEl, specsEl, factionsEl, slotsEl, levelInput, levelRange, levelNumber, bracketLabel, classNote, statList, statsHint, dungeonList, heirloomPanel, heirloomList, slotCount, allSpecsFor, specFor, clampLevel, armorText, bracketName, bracketAdvice, bracketFor, qColor, iconHtml, itemLink, statLine, ITEM_URL, specSlots, equippedMap, gearKey, runtime, persist, renderSeg, scheduleRefresh, clearLootUndo, load, save, STORE, applyLanguage, PROFS, profName } from "./core.js";
-import { ENG, computeGear } from "./engine.js";
+import { computeGear, weightsFor } from "./engine.js";
 import { averageItemLevel, fmtIlvl } from "./heroic.js";
 import { partLabel, rivalNote, whyHtml, badgeHtml, obtainInfo, dungeonByName, bisLabel, rankPill, srcText } from "./format.js";
 import { renderLoot, renderEquip } from "./loot.js";
@@ -323,8 +323,7 @@ function render() {
 /* ---------- BiS por fase (estilo BiS-Tooltip) ---------- */
 
 function baseWeights(spec) {
-  const specW = (ENG.specWeights || {})[spec.cls + "|" + spec.name] || {};
-  return Object.assign({}, ENG.weights[spec.role] || {}, specW);
+  return weightsFor(spec, false, state.level, true);
 }
 
 function renderWeights(spec) {
@@ -334,7 +333,7 @@ function renderWeights(spec) {
   $("wReset").textContent = L("Restablecer pesos", "Reset weights");
   const base = baseWeights(spec), ov = (state.wOverride || {})[key] || {};
   const keys = STAT_ORDER.filter((k) => (base[k] || 0) > 0 || ov[k] != null);
-  const sig = key + "|" + L("es", "en") + "|" + JSON.stringify(ov);
+  const sig = key + "|" + state.level + "|" + L("es", "en") + "|" + JSON.stringify(ov);
   const grid = $("wGrid");
   if (grid.dataset.sig === sig) return;
   grid.dataset.sig = sig;
