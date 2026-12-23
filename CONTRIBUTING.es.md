@@ -123,7 +123,7 @@ python tests/run_all.py
 - `tests/check_reference.py`: auditoría de aciertos contra las listas BiS de Icy Veins para las 31 especialidades a nivel 80; `--ref=reference_bis_ids.json` usa la referencia por ID, `--min=495` es el baseline del CI y `--strict` es el objetivo final de 518/518.
 - `tests/reference_bis_ids.json`: referencia por ID con alternativas; la valida `reference_ids.py`.
 - `tests/heirlooms.py`: escalado de reliquias de subida, filtro fuera de especialidad, reglas de mano secundaria con 2H y búsqueda de reliquias.
-- `tests/features.py`: gemas/sockets, bonus de set T10, abalorios/reliquias curados y familias únicas (Ashen Band) en Tu ruta, listas y alternativas BiS.
+- `tests/features.py`: gemas/sockets, bonus de set T10, abalorios/reliquias curados y familias únicas (Ashen Band) en Tu ruta, listas y alternativas BiS, y bloqueo por profesión en el buscador.
 - `tests/reference_sets.py`: valida las piezas de los sets T10 usadas por el bonus de set.
 - `tests/reference_ids.py`: comprueba que cada ID de referencia existe, tiene el nombre correcto y pertenece a una ranura compatible.
 - `tests/spec_weights.py`: las 31 especialidades a nivel 80.

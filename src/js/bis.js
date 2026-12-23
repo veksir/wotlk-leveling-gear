@@ -965,6 +965,7 @@ function bisItemStatus(it, ph) {
   if (!r) return { kind: "class" };
   if (!r.rel) return { kind: "useless" };
   const rs = [];
+  if (profLocked(it80)) rs.push("prof");
   if (o.fresh && !freshAccessible(it80)) rs.push("fresh");
   if (it80.pvp) rs.push("pvp");
   if (it80.raid && o.scope !== "raid") rs.push("raid");
