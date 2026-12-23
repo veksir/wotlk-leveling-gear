@@ -1,6 +1,6 @@
 import { DATA } from "./data.js";
 import { state, $, t, L, esc, currentSpec, specSlots, equippedMap, gearKey, gearItem, itemLink, persist, renderSeg, scheduleRefresh, SLOT_LABEL, levelItem, eqNorm, iconSrc, STORE, load, save, profLocked } from "./core.js";
-import { ENG, GEAR_ITEMS, gemColors, computeGear, weightsFor, freshAccessible, raidGated, itemFactions, evalItem } from "./engine.js";
+import { ENG, GEAR_ITEMS, gemColors, computeGear, weightsFor, freshAccessible, raidGated, itemFactions, evalItem, uniqueFamily, conflictsWithEquipped } from "./engine.js";
 import { evalEquip } from "./equipment.js";
 import { averageItemLevel, fmtIlvl, isHeroicOnlyDrop, heroicRequirement } from "./heroic.js";
 import { partLabel, badgeHtml, obtainInfo, bisLabel, rankPill, diffLabel, currencyLabel, CURRENCY_LABEL, srcText } from "./format.js";
@@ -43,9 +43,14 @@ function bisRows(spec, gear) {
     if (slot === "ring1" || slot === "trinket1") {
       pair = true;
       const other = gear.slots[slot.slice(0, -1) + "2"];
-      const seen = new Set(), merged = [];
+      const seen = new Set(), fams = new Set(), merged = [];
       [list[0], other && other.list[0]].concat(list.slice(1), other ? other.list.slice(1) : []).forEach((e) => {
-        if (e && !seen.has(e.it.n)) { seen.add(e.it.n); merged.push(e); }
+        if (!e) return;
+        const fam = uniqueFamily(e.it);
+        if (seen.has(e.it.n) || (fam && fams.has(fam))) return;
+        seen.add(e.it.n);
+        if (fam) fams.add(fam);
+        merged.push(e);
       });
       list = merged;
     }
@@ -70,19 +75,22 @@ function applyRefBis(rows, ph) {
   rows.forEach((r) => {
     const ids = ref[r.pair ? (r.slot === "ring1" ? "ring" : "trinket") : r.slot === "relic" ? "ranged" : r.slot];
     if (!ids || !ids.length) return;
-    const seen = new Set(), head = [];
+    const seen = new Set(), fams = new Set(), head = [];
     ids.forEach((id) => {
       const it = gearItem(id);
       if (!it || seen.has(it.n)) return;
       const f = itemFactions(it);
       if (!f.has("both") && !f.has(state.faction)) return;
       if (profLocked(it)) return; // la guía incluye piezas de profesión: no valen para quien no la tiene
+      const fam = uniqueFamily(it);
+      if (fam && fams.has(fam)) return;
       seen.add(it.n);
+      if (fam) fams.add(fam);
       const found = r.list.find((e) => e.it.n === it.n);
       head.push(Object.assign({}, found || { id, it, score: 0 }, { curated: true }));
     });
     if (!head.length) return;
-    r.list = head.concat(r.list.filter((e) => !seen.has(e.it.n))).slice(0, (r.pair ? 2 : 1) + BIS_ALTS);
+    r.list = head.concat(r.list.filter((e) => { const fam = uniqueFamily(e.it); return !seen.has(e.it.n) && !(fam && fams.has(fam)); })).slice(0, (r.pair ? 2 : 1) + BIS_ALTS);
   });
 }
 
@@ -565,14 +573,14 @@ function routeDrawer(x, hasGear) {
 }
 
 function expandPairs(rows, data) {
-  const spec = currentSpec(), w = weightsFor(spec, false, 80), eq = equippedMap(), labels = SLOT_LABEL[state.lang] || SLOT_LABEL.es, out = [];
+  const spec = currentSpec(), w = weightsFor(spec, false, 80), labels = SLOT_LABEL[state.lang] || SLOT_LABEL.es, out = [];
   rows.forEach((x) => {
     if (!x.r.pair) { out.push(Object.assign({}, x, { key: x.r.slot })); return; }
-    const keys = [x.r.slot, x.r.slot.slice(0, -1) + "2"];
+    const keys = [x.r.slot, x.r.slot.slice(0, -1) + "2"], full = rowCurrent(x.r, spec, w);
     keys.forEach((k) => {
-      const it = eq[k] && gearItem(eq[k]) ? gearItem(eq[k]) : null, score = it ? bisScore(spec, w, it) : 0;
-      const cur = { items: it ? [it] : [], names: x.cur.names, score, sum: score, hasAny: !!it };
-      out.push({ r: x.r, key: k, label: labels[k] || k, cur, ups: rowUpgrades(x.r, data, spec, w, cur) });
+      const it = full.bySlot[k] || null, score = it ? bisScore(spec, w, it) : 0;
+      const cur = { items: it ? [it] : [], bySlot: full.bySlot, names: full.names, score, sum: score, hasAny: !!it };
+      out.push({ r: x.r, key: k, label: labels[k] || k, cur, ups: rowUpgrades(x.r, data, spec, w, cur, k) });
     });
   });
   return out;
@@ -611,21 +619,37 @@ function equippedMark(r, it) {
 }
 
 function rowCurrent(r, spec, w) {
-  const eq = equippedMap(), items = rowSlots(r).map((sl) => (eq[sl] && gearItem(eq[sl])) || null);
-  const scores = items.map((it) => (it ? bisScore(spec, w, it) : 0)), owned = items.filter(Boolean);
-  return { items: owned, names: new Set(owned.map((it) => it.n)), score: r.pair ? Math.min(...scores) : scores[0] || 0, sum: scores.reduce((a, c) => a + c, 0), hasAny: owned.length > 0 };
+  const eq = equippedMap(), slots = rowSlots(r), bySlot = {}, items = [];
+  slots.forEach((sl) => {
+    const id = eq[sl], it = (id && gearItem(id)) || null;
+    bySlot[sl] = it;
+    if (it) items.push(it);
+  });
+  const scores = slots.map((sl) => (bySlot[sl] ? bisScore(spec, w, bySlot[sl]) : 0));
+  return { items, bySlot, names: new Set(items.map((it) => it.n)), score: r.pair ? Math.min(...scores) : scores[0] || 0, sum: scores.reduce((a, c) => a + c, 0), hasAny: items.length > 0 };
 }
 
-function rowUpgrades(r, data, spec, w, cur) {
+function rowUpgrades(r, data, spec, w, cur, target) {
   const weapon = ["mainhand", "offhand", "ranged", "relic"].includes(r.slot);
   const cands = (weapon ? [] : (data.pools[rowPool(r)] || []).slice(0, 90).map((e) => e.it)).concat(r.list.map((e) => e.it));
-  const seen = new Set(), out = [];
+  const seen = new Set(), out = [], slots = target ? [target] : rowSlots(r), eq = equippedMap();
+  const baseFor = (sl) => {
+    if (cur && cur.bySlot && sl in cur.bySlot) { const e = cur.bySlot[sl]; return e ? bisScore(spec, w, e) : 0; }
+    if (target && sl === target && cur && cur.score != null) return cur.score;
+    const id = eq[sl], e = id && gearItem(id);
+    return e ? bisScore(spec, w, e) : 0;
+  };
   cands.forEach((it) => {
-    if (seen.has(it.n) || cur.names.has(it.n)) return;
+    if (seen.has(it.n) || (cur.names && cur.names.has(it.n))) return;
     seen.add(it.n);
     const sc = bisScore(spec, w, it);
     if (!sc) return;
-    const gain = cur.score > 0 ? (sc - cur.score) / cur.score : Infinity;
+    let gain = -Infinity;
+    slots.forEach((sl) => {
+      if (conflictsWithEquipped(it, sl, cur)) return;
+      const base = baseFor(sl), g = base > 0 ? (sc - base) / base : Infinity;
+      if (g > gain) gain = g;
+    });
     if (gain >= ROUTE_MIN_GAIN) out.push({ it, sc, gain });
   });
   return out.sort((a, b) => b.sc - a.sc);
@@ -1082,4 +1106,4 @@ function renderBis(spec) {
 }
 /* ---------- Pesos de estadísticas editables ---------- */
 
-export { BIS_PHASES, BIS_F80, BIS_TABS, bisTabShort, bisTabLabel, bisOpts, BIS_ALTS, bisCache, bisCtx, bisRows, EMBLEM_CUR, isEmblemItem, bisGuideFor, applyRefBis, bisData, TANK_STATS, emblemFits, EMB_ORDER, emblemCtx, EMB_SHOW, emblemGain, emblemLine, PVP_NAME, PVP_SET, pvpSlotKey, pvpCostOf, pvpKind, PVP_KINDS, PVP_KIND_LABEL, pvpFmt, pvpCostHtml, pvpCtx, pvpLine, renderPvp, embAvailable, embFrom, renderEmblems, bisCompletes, bisPairLabel, bisOwned, GEM_COLORS, ES_MARK, NOTE_EN, noteText, gemColorName, gemLink, enchLink, refFor, extraSocketsFor, gemPlan, gemColorOf, ENCH_EXTRA, sameStatKeys, statTotal, enchChoices, enchHtml, bisFx, enchValueText, renderGems, bisScore, GLYPH_PATH, GLYPH_OF, glyphFor, iconBox, srcGlyph, srcLine, routeCtx, ROUTE_LEFT, ROUTE_RIGHT, ROUTE_WEAP, routeTile, routeDrawer, expandPairs, renderRouteBoard, gainTxt, ROUTE_MIN_GAIN, rowSlots, rowPool, equippedMark, rowCurrent, rowUpgrades, upLine, gameId, renderRoute, sourceGroup, renderPlan, bisLater, bisLaterHtml, bisCard, colorWord, colorNoun, GEM_BY_ID, GEM_COLOR_KEYS, gemRef, colorsOf, curGems, entriesFromRows, entriesFromEquipped, setGemPlan, metaText, swapSteps, metaPlan, GEM_COLOR_LABEL, gemEditor, gemColorLabelOf, ownGems, BIS_FIRST, bisItemStatus, bisStatusText, bisFindShow, bisFindMatches, bisFindSearch, renderBisFind, renderBis };
+export { uniqueFamily, conflictsWithEquipped, BIS_PHASES, BIS_F80, BIS_TABS, bisTabShort, bisTabLabel, bisOpts, BIS_ALTS, bisCache, bisCtx, bisRows, EMBLEM_CUR, isEmblemItem, bisGuideFor, applyRefBis, bisData, TANK_STATS, emblemFits, EMB_ORDER, emblemCtx, EMB_SHOW, emblemGain, emblemLine, PVP_NAME, PVP_SET, pvpSlotKey, pvpCostOf, pvpKind, PVP_KINDS, PVP_KIND_LABEL, pvpFmt, pvpCostHtml, pvpCtx, pvpLine, renderPvp, embAvailable, embFrom, renderEmblems, bisCompletes, bisPairLabel, bisOwned, GEM_COLORS, ES_MARK, NOTE_EN, noteText, gemColorName, gemLink, enchLink, refFor, extraSocketsFor, gemPlan, gemColorOf, ENCH_EXTRA, sameStatKeys, statTotal, enchChoices, enchHtml, bisFx, enchValueText, renderGems, bisScore, GLYPH_PATH, GLYPH_OF, glyphFor, iconBox, srcGlyph, srcLine, routeCtx, ROUTE_LEFT, ROUTE_RIGHT, ROUTE_WEAP, routeTile, routeDrawer, expandPairs, renderRouteBoard, gainTxt, ROUTE_MIN_GAIN, rowSlots, rowPool, equippedMark, rowCurrent, rowUpgrades, upLine, gameId, renderRoute, sourceGroup, renderPlan, bisLater, bisLaterHtml, bisCard, colorWord, colorNoun, GEM_BY_ID, GEM_COLOR_KEYS, gemRef, colorsOf, curGems, entriesFromRows, entriesFromEquipped, setGemPlan, metaText, swapSteps, metaPlan, GEM_COLOR_LABEL, gemEditor, gemColorLabelOf, ownGems, BIS_FIRST, bisItemStatus, bisStatusText, bisFindShow, bisFindMatches, bisFindSearch, renderBisFind, renderBis };
