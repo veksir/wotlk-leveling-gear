@@ -56,7 +56,7 @@ python tests/run_all.py
 python tests/check_reference.py
 ```
 
-El CI construye `ci-tolltip.html` con `--icons assets/icons`, lo compara con `tolltip.html` mediante `scripts/compare_page.py`, publica el artefacto `tolltip-html`, ejecuta `tests/run_all.py` y exige `tests/check_reference.py --min=495`.
+El CI construye `tolltip.html` con `--icons assets/icons`, publica el artefacto `tolltip-html`, ejecuta `tests/run_all.py` y exige `tests/check_reference.py --min=495`.
 
 No edites `tolltip.html` a mano. Es un artefacto generado.
 

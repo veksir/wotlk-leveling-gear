@@ -14,4 +14,3 @@ data/raw_wowhead_gearplannerdb.txt
 data/*.tmp
 .build-backups/
 .tolltip.html.tmp
-ci-tolltip.html

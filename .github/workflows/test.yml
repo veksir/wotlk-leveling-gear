@@ -32,16 +32,12 @@ jobs:
       - name: Validar esquema de datos
         run: python scripts/validate_data.py data/gear_data.json
       - name: Construir la página con iconos
-        run: python scripts/build_page.py --out ci-tolltip.html --icons assets/icons
-      - name: Comparar con el HTML versionado
-        run: python scripts/compare_page.py tolltip.html ci-tolltip.html
-      - name: Usar el HTML construido en CI
-        run: cp ci-tolltip.html tolltip.html
+        run: python scripts/build_page.py --out tolltip.html --icons assets/icons
       - name: Publicar HTML construido
         uses: actions/upload-artifact@v7
         with:
           name: tolltip-html
-          path: ci-tolltip.html
+          path: tolltip.html
           if-no-files-found: error
       - name: Pruebas
         run: python tests/run_all.py

@@ -30,7 +30,7 @@ Do not push directly to `main`; the remote will reject it.
 
 ## Continuous integration
 
-The `tests` workflow builds the page with icons, compares it with the committed `tolltip.html`, and publishes the `tolltip-html` artifact. It then runs `validate_data.py` on `gear_data.json`, the full `tests/run_all.py` suite, and `tests/check_reference.py --min=495`; the PR fails if the 495-hit baseline drops or the built HTML does not reproduce the committed one.
+The `tests` workflow builds `tolltip.html` with icons and publishes it as the `tolltip-html` artifact. It then runs `validate_data.py` on `gear_data.json`, the full `tests/run_all.py` suite, and `tests/check_reference.py --min=495`; the PR fails if the 495-hit baseline drops.
 
 ## Setup
 
@@ -114,7 +114,7 @@ python tests/run_all.py
 - `tests/sockets.py`: socket colors, meta sockets, and exceptions such as item 23232.
 - `tests/gems.py`: meta-gem activation, gem choice by color, and socket bonuses.
 - `tests/optimizer.py`: level-80 beam search, performance (<750 ms), and that level 79 does not use it.
-- `tests/check_reference.py`: Icy Veins BiS accuracy audit for all 31 level-80 specializations; `--ref=reference_bis_ids.json` uses the ID-based reference, `--min=495` is the CI baseline, and `--strict` is the final 518/518 target. `scripts/compare_page.py` compares the built HTML with the committed one while normalizing line endings.
+- `tests/check_reference.py`: Icy Veins BiS accuracy audit for all 31 level-80 specializations; `--ref=reference_bis_ids.json` uses the ID-based reference, `--min=495` is the CI baseline, and `--strict` is the final 518/518 target.
 - `tests/reference_bis_ids.json`: ID-based reference with alternatives; validated by `reference_ids.py`.
 - `tests/heirlooms.py`: heirloom scaling, off-spec filtering, two-handed off-hand rules, and relic search.
 - `tests/features.py`: gems/sockets, T10 set bonuses, and curated trinkets/class relics.
