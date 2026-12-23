@@ -74,7 +74,7 @@ def main():
         assert page.evaluate("bisData(BIS_PHASES[2]).rows.map((r) => r.list.map((e) => e.it.n).join(',')).join('|')") == before
 
         # 5. Exportar, importar y compartir
-        page.evaluate("""() => { const d = bisData(BIS_PHASES[4]), g = {}; d.rows.forEach((r) => { g[r.slot] = r.list[0].id; if (r.pair) g[r.slot.slice(0, -1) + '2'] = r.list[1].id; }); state.gear[gearKey()] = g; render(); }""")
+        page.evaluate("""() => { state.level = 80; const d = bisData(BIS_PHASES[4]), g = {}; d.rows.forEach((r) => { g[r.slot] = r.list[0].id; if (r.pair) g[r.slot.slice(0, -1) + '2'] = r.list[1].id; }); state.gear[gearKey()] = g; render(); }""")
         want = page.evaluate("JSON.stringify(equippedMap())")
         page.locator("#eqExport").click(); page.wait_for_timeout(300)
         text = page.locator("#eqText").input_value()
@@ -101,7 +101,7 @@ def main():
         assert page2.evaluate("JSON.stringify(equippedMap())") == want
         assert "#eq=" not in page2.url
         page2.close()
-        page.evaluate("state.gear[gearKey()] = {}; persist(); render();")
+        page.evaluate("state.level = 20; state.gear[gearKey()] = {}; persist(); render();")
 
         # 6. Inglés: ninguna nota de gemas queda sin traducir y las 31 reglas existen
         res = page.evaluate("""() => {
@@ -326,11 +326,12 @@ def main():
         # 14. Se respetan las gemas que ya llevas (importadas con el JSON de WoWSims): no se rebaja el pecho y la meta se evalúa con ellas
         sims = json.dumps({"class": "paladin", "gear": {"items": [
             {"gems": [41380, 40167, 0, 0], "id": 46175}, {"gems": [0], "id": 45821}, {"gems": [0], "id": 44312}, {"gems": [0], "id": 44188},
-            {"gems": [40119, 0, 0, 0], "id": 49816}, {"gems": [0], "id": 44341}, {"gems": [23115, 0, 0, 0], "id": 48633}, {"gems": [39934, 0, 0, 0], "id": 49853},
+            {"gems": [40119, 0, 0, 0], "id": 49816}, {"gems": [0], "id": 44341}, {"gems": [23115, 0, 0, 0], "id": 48653}, {"gems": [39934, 0, 0, 0], "id": 49853},
             {"gems": [39919, 0, 0, 0], "id": 49794}, {"gems": [0], "id": 49795}, {"gems": [0], "id": 43306}, {"gems": [0], "id": 36961}, {"gems": [0], "id": 50235},
             {"gems": [0], "id": 36993}, {"gems": [0], "id": 49783}, {"gems": [0], "id": 37107}, {"gems": [0], "id": 40707}]}})
         page.get_by_role("button", name="Paladin", exact=True).click(); page.get_by_role("button", name="Protection", exact=True).click()
         page.locator("#levelInput").fill("80"); page.locator("#levelInput").dispatch_event("change"); page.wait_for_timeout(500)
+        page.evaluate("state.faction = 'horde'; persist(); render();")
         page.locator("#eqImport").click(); page.locator("#eqText").fill(sims); page.locator("#eqApply").click(); page.wait_for_timeout(600)
         assert "17 piezas y 6 gemas" in page.locator("#eqIoMsg").inner_text()
         assert page.evaluate("equippedMap().relic") == "40707" and page.locator("#eqText").input_value() == ""

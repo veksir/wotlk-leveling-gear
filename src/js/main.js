@@ -7,10 +7,11 @@ import * as format from "./format.js";
 import * as loot from "./loot.js";
 import * as bis from "./bis.js";
 import * as renderer from "./render.js";
-const { runtime, STORE, I18N, SLOT_LABEL, STAT_LABEL, STATS_EN, FACTION_HEIRLOOM, $, classesEl, specsEl, factionsEl, slotsEl, levelInput, levelRange, levelNumber, bracketLabel, classNote, statList, statsHint, dungeonList, heirloomPanel, heirloomList, slotCount, load, save, esc, state, STAT_ORDER, QUALITY_COLOR, allSpecsFor, specFor, clampLevel, t, applyLanguage, armorText, bracketName, bracketAdvice, bracketFor, qColor, ICON_LOCAL, iconSrc, iconHtml, itemLink, statLine, ITEM_URL, L, gearItem, itemHands, levelItem, zoneOf, specSlots, PROFS, profName, profLocked, poolOfSlot, gearKey, equippedMap, currentSpec, titanGrip, equippedMainTwoHand, clearLootUndo, renderLootUndo, pctDiff, renderSeg, persist, eqNorm, refreshTimer, scheduleRefresh } = core;
+const { runtime, STORE, I18N, SLOT_LABEL, STAT_LABEL, STATS_EN, FACTION_HEIRLOOM, $, classesEl, specsEl, factionsEl, slotsEl, levelInput, levelRange, levelNumber, bracketLabel, classNote, statList, statsHint, dungeonList, heirloomPanel, heirloomList, slotCount, load, save, esc, state, STAT_ORDER, QUALITY_COLOR, allSpecsFor, specFor, clampLevel, t, applyLanguage, armorText, bracketName, bracketAdvice, bracketFor, qColor, ICON_LOCAL, iconSrc, iconHtml, itemLink, statLine, ITEM_URL, L, gearItem, itemHands, levelItem, zoneOf, specSlots, PROFS, profName, profLocked, poolOfSlot, gearKey, equippedMap, currentSpec, titanGrip, equippedMainTwoHand, clearLootUndo, renderLootUndo, pctDiff, renderSeg, persist, eqNorm, refreshTimer, scheduleRefresh, setGearEntryValidator, pruneGearState } = core;
 const { ENG, GEAR_ITEMS, ARMOR_KEYS, canUseInSlot, itemFactions, armorUnlock, preferredArmor, armorFactor, weightsFor, gemContext, scoreParts, isRelevant, availableLevel, poolsFor, ARMOR_PENALTY_SCALE, softArmor, SUFFIX_SLOPE, SUFFIXES, withSuffix, FRESH_CURRENCIES, FROST_CUR, raidGated, freshAccessible, evalItem, BEAM_SLOTS, jointOptimize, evalListCache, evaluatedItems, computeGear, GEM_FAMILY, gemColors } = engine;
 const { HEROIC_REQ, HEROIC_REQ_DEFAULT, heroicReqCache, heroicRequirement, isHeroicOnlyDrop, equippedItemLevel, averageItemLevel, heroicAccess, fmtIlvl } = heroic;
-const { SHIELD_CLASSES, DW_CLASSES, CLASS_RELIC, CLASS_RANGED, equipPools, evalEquip, candCache, candidates, equippedEntry, lootFilterForSlot, slotScore, targetEquipSlot } = equipment;
+const { SHIELD_CLASSES, DW_CLASSES, CLASS_RELIC, CLASS_RANGED, equipPools, validateGearEntry, evalEquip, candCache, candidates, equippedEntry, lootFilterForSlot, slotScore, targetEquipSlot } = equipment;
+setGearEntryValidator(validateGearEntry);
 const { partLabel, reasonText, rivalNote, whyHtml, CURRENCY_LABEL, currencyLabel, goldLabel, obtainInfo, srcText, badgeHtml, DIFF_LABEL, diffLabel, normName, dungeonByName, bisLabel, rankClass, rankPill } = format;
 const { equipLoot, setEquipped, renderEquip, syncEquipHighlight, autoDungeon, LOOT_SLOT_LABEL, lootSlotText, lootFilterValues, lootMatchesSlot, lootSlotLabel, collapsedBosses, lootHoverCard, lootHoverTimer, hideLootHover, showLootHover, lootPartVal, lootWhyHtml, capWarning, renderLoot, bindLootEvents } = loot;
 const { BIS_PHASES, BIS_F80, BIS_TABS, bisTabShort, bisTabLabel, bisOpts, BIS_ALTS, bisCache, bisCtx, bisRows, EMBLEM_CUR, isEmblemItem, bisGuideFor, applyRefBis, bisData, TANK_STATS, emblemFits, EMB_ORDER, emblemCtx, EMB_SHOW, emblemGain, emblemLine, PVP_NAME, PVP_SET, pvpSlotKey, pvpCostOf, pvpKind, PVP_KINDS, PVP_KIND_LABEL, pvpFmt, pvpCostHtml, pvpCtx, pvpLine, renderPvp, embAvailable, embFrom, renderEmblems, bisCompletes, bisPairLabel, bisOwned, GEM_COLORS, ES_MARK, NOTE_EN, noteText, gemColorName, gemLink, enchLink, refFor, extraSocketsFor, gemPlan, gemColorOf, ENCH_EXTRA, sameStatKeys, statTotal, enchChoices, enchHtml, bisFx, enchValueText, renderGems, bisScore, GLYPH_PATH, GLYPH_OF, glyphFor, iconBox, srcGlyph, srcLine, routeCtx, ROUTE_LEFT, ROUTE_RIGHT, ROUTE_WEAP, routeTile, routeDrawer, expandPairs, renderRouteBoard, gainTxt, ROUTE_MIN_GAIN, rowSlots, rowPool, equippedMark, rowCurrent, rowUpgrades, upLine, gameId, renderRoute, sourceGroup, renderPlan, bisLater, bisLaterHtml, bisCard, colorWord, colorNoun, GEM_BY_ID, GEM_COLOR_KEYS, gemRef, colorsOf, curGems, entriesFromRows, entriesFromEquipped, setGemPlan, metaText, swapSteps, metaPlan, GEM_COLOR_LABEL, gemEditor, gemColorLabelOf, ownGems, BIS_FIRST, bisItemStatus, bisStatusText, bisFindShow, bisFindMatches, bisFindSearch, renderBisFind, renderBis } = bis;
@@ -53,7 +54,7 @@ function parseEquipText(text) {
       if (!pk.length) { bad.push(line); return; }
       slot = pk.includes("ring") ? "ring" + (++extra.ring > 1 ? 2 : 1) : pk.includes("trinket") ? "trinket" + (++extra.trinket > 1 ? 2 : 1) : pk[0];
     }
-    if (!canUseInSlot(levelItem(it, state.level), slot, spec, state.level)) { bad.push(line); return; }
+    if (!validateGearEntry(slot, id, spec, state.level)) { bad.push(line); return; }
     set[slot] = String(id);
   });
   return { set, bad };
@@ -82,18 +83,28 @@ function applyEquipHash() {
     if (DATA.factions.includes(d.f)) state.faction = d.f;
     if (d.l >= 1 && d.l <= 80) state.level = d.l;
     const g = {};
+    let invalid = 0;
     Object.entries(d.g || {}).forEach(([sl, id]) => {
-      const it = gearItem(String(id));
-      if (it && canUseInSlot(levelItem(it, state.level), sl, spec, state.level)) g[sl] = String(id);
+      if (validateGearEntry(sl, id, spec, state.level)) g[sl] = String(id);
+      else invalid++;
     });
     state.gear[d.c + "|" + d.s] = g;
     persist();
     history.replaceState(null, "", location.href.split("#")[0]);
+    if (invalid) {
+      eqMsg(L("Enlace con " + invalid + " pieza(s) no válida(s) omitida(s).", "Link with " + invalid + " invalid piece(s) skipped."));
+      $("eqIo").hidden = false;
+    }
     return true;
   } catch (e) { return false; }
 }
 
 const eqMsg = (m) => { $("eqIoMsg").textContent = m; };
+const warnGearPruned = (n) => {
+  eqMsg(L("Se descartaron " + n + " pieza(s) no válida(s) del equipo guardado.", "Dropped " + n + " invalid saved gear piece(s)."));
+  $("eqIo").hidden = false;
+};
+runtime.gearPruned = warnGearPruned;
 $("eqExport").addEventListener("click", async () => {
   const text = exportEquipText();
   $("eqIo").hidden = false; $("eqText").value = text;
@@ -126,12 +137,12 @@ function parseWowSims(text) {
     gems[sl] = { id: String(x.id), g: (x.gems || []).map((g) => g || 0) };
   });
   const spec = currentSpec();
-  const rk = specSlots(spec).includes("relic") ? "relic" : "ranged";
-  if (gear.ranged && rk !== "ranged") { gear[rk] = gear.ranged; gems[rk] = gems.ranged; delete gear.ranged; delete gems.ranged; }
+  if (gear.ranged && specSlots(spec).includes("relic") && validateGearEntry("relic", gear.ranged, spec, state.level)) {
+    gear.relic = gear.ranged; gems.relic = gems.ranged; delete gear.ranged; delete gems.ranged;
+  }
   const cleanGear = {}, cleanGems = {};
   Object.keys(gear).forEach((sl) => {
-    const it = gearItem(gear[sl]);
-    if (!it || !canUseInSlot(levelItem(it, state.level), sl, spec, state.level)) { bad++; return; }
+    if (!validateGearEntry(sl, gear[sl], spec, state.level)) { bad++; return; }
     cleanGear[sl] = gear[sl]; cleanGems[sl] = gems[sl];
   });
   return { gear: cleanGear, gems: cleanGems, bad, cls: WOWSIMS_CLASS[String(j.class || "").toLowerCase()] || "" };
@@ -140,7 +151,11 @@ $("eqApply").addEventListener("click", () => {
   const ws = parseWowSims($("eqText").value);
   if (ws) {
     const n = Object.keys(ws.gear).length;
-    if (!n) { eqMsg(L("No se reconoció ninguna pieza del JSON.", "No piece in the JSON was recognised.")); return; }
+    if (!n) {
+      eqMsg(ws.bad ? L("No se reconoció ninguna pieza válida del JSON; descartadas: " + ws.bad + ".", "No valid piece in the JSON was recognised; skipped: " + ws.bad + ".")
+        : L("No se reconoció ninguna pieza del JSON.", "No piece in the JSON was recognised."));
+      return;
+    }
     if (ws.cls && ws.cls !== state.cls) { eqMsg(L("Este equipo es de " + ws.cls + ": selecciona esa clase y su especialidad y vuelve a importarlo.", "This gear is for " + ws.cls + ": select that class and spec and import it again.")); return; }
     clearLootUndo();
     state.gear[gearKey()] = ws.gear; state.gems[gearKey()] = ws.gems; persist(); runtime.render();
@@ -150,7 +165,11 @@ $("eqApply").addEventListener("click", () => {
     return;
   }
   const r = parseEquipText($("eqText").value), n = Object.keys(r.set).length;
-  if (!n) { eqMsg(L("No se reconoció ninguna pieza.", "No piece was recognised.")); return; }
+  if (!n) {
+    eqMsg(r.bad.length ? L("No se reconoció ninguna pieza válida; sin reconocer: " + r.bad.length + ".", "No valid piece was recognised; not recognised: " + r.bad.length + ".")
+      : L("No se reconoció ninguna pieza.", "No piece was recognised."));
+    return;
+  }
   clearLootUndo();
   state.gear[gearKey()] = r.set; persist(); runtime.render();
   eqMsg(L("Importadas " + n + " piezas" + (r.bad.length ? "; sin reconocer: " + r.bad.length : "") + ".", "Imported " + n + " pieces" + (r.bad.length ? "; not recognised: " + r.bad.length : "") + "."));
@@ -241,6 +260,11 @@ document.querySelectorAll(".lang-switch button").forEach((btn) => {
   });
 });
 
+const stale = pruneGearState();
+if (stale) {
+  persist();
+  warnGearPruned(stale);
+}
 applyEquipHash();
 state.level = clampLevel(state.level);
 renderClasses();

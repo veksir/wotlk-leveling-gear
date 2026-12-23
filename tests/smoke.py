@@ -99,7 +99,7 @@ def main():
         assert page.locator("#eq-offhand").input_value().startswith("Glorenzelg")
         page.evaluate("""() => { state.level = 40; state.gear = {}; render(); }""")
         page.wait_for_timeout(200)
-        page.evaluate("""() => setEquipped("mainhand", "49623")""")
+        page.evaluate("""() => setEquipped("mainhand", "9413")""")
         page.wait_for_timeout(200)
         assert page.locator("#eq-offhand").is_disabled(), "sin Titan's Grip la mano secundaria debe bloquearse"
         page.evaluate("""() => { state.gear = {}; }""")

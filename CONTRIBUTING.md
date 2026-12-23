@@ -82,6 +82,7 @@ python tests/reference_ids.py
 python tests/pipeline.py
 python tests/schemas.py
 python tests/weapons.py
+python tests/import_validation.py
 python tests/bis.py
 python tests/extras.py
 python tests/ux.py
@@ -116,6 +117,7 @@ python tests/run_all.py
 - `tests/gems.py`: meta-gem activation, gem choice by color, and socket bonuses.
 - `tests/optimizer.py`: level-80 beam search, performance (<750 ms), and that level 79 does not use it.
 - `tests/weapons.py`: central `canUseInSlot` validation for `mainhand`, `offhand`, one-hand weapons, and Titan's Grip (Axe, Mace, or Sword offhand only from level 60); covers Rogue, Shaman, Warrior, and Fury below/above 60, and sweeps all 31 specializations across levels 1–80.
+- `tests/import_validation.py`: `validateGearEntry` rejects or corrects entries with an invalid slot, class, specialization, level, or faction during text/hash/WowSims import and persistence load/save, with a warning and without saving invalid state.
 - `tests/check_reference.py`: Icy Veins BiS accuracy audit for all 31 level-80 specializations; `--ref=reference_bis_ids.json` uses the ID-based reference, `--min=495` is the CI baseline, and `--strict` is the final 518/518 target.
 - `tests/reference_bis_ids.json`: ID-based reference with alternatives; validated by `reference_ids.py`.
 - `tests/heirlooms.py`: heirloom scaling, off-spec filtering, two-handed off-hand rules, and relic search.
