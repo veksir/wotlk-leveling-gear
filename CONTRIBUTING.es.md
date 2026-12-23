@@ -81,6 +81,7 @@ python tests/reference_sets.py
 python tests/reference_ids.py
 python tests/pipeline.py
 python tests/schemas.py
+python tests/weapons.py
 python tests/bis.py
 python tests/extras.py
 python tests/ux.py
@@ -114,6 +115,7 @@ python tests/run_all.py
 - `tests/sockets.py`: colores de socket, sockets meta y excepciones como el objeto 23232.
 - `tests/gems.py`: activación de meta-gemas, elección de gemas por color y bonus de socket.
 - `tests/optimizer.py`: búsqueda en haz de nivel 80, rendimiento (<750 ms) y que el nivel 79 no la use.
+- `tests/weapons.py`: validación central `canUseInSlot` para `mainhand`, `offhand`, armas de una mano y Titan's Grip (solo Axe, Mace o Sword en offhand desde nivel 60); cubre Rogue, Shaman, Warrior y Fury bajo/sobre 60, y barre las 31 especialidades en niveles 1–80.
 - `tests/check_reference.py`: auditoría de aciertos contra las listas BiS de Icy Veins para las 31 especialidades a nivel 80; `--ref=reference_bis_ids.json` usa la referencia por ID, `--min=495` es el baseline del CI y `--strict` es el objetivo final de 518/518.
 - `tests/reference_bis_ids.json`: referencia por ID con alternativas; la valida `reference_ids.py`.
 - `tests/heirlooms.py`: escalado de reliquias de subida, filtro fuera de especialidad, reglas de mano secundaria con 2H y búsqueda de reliquias.

@@ -8,7 +8,7 @@ import * as loot from "./loot.js";
 import * as bis from "./bis.js";
 import * as renderer from "./render.js";
 const { runtime, STORE, I18N, SLOT_LABEL, STAT_LABEL, STATS_EN, FACTION_HEIRLOOM, $, classesEl, specsEl, factionsEl, slotsEl, levelInput, levelRange, levelNumber, bracketLabel, classNote, statList, statsHint, dungeonList, heirloomPanel, heirloomList, slotCount, load, save, esc, state, STAT_ORDER, QUALITY_COLOR, allSpecsFor, specFor, clampLevel, t, applyLanguage, armorText, bracketName, bracketAdvice, bracketFor, qColor, ICON_LOCAL, iconSrc, iconHtml, itemLink, statLine, ITEM_URL, L, gearItem, itemHands, levelItem, zoneOf, specSlots, PROFS, profName, profLocked, poolOfSlot, gearKey, equippedMap, currentSpec, titanGrip, equippedMainTwoHand, clearLootUndo, renderLootUndo, pctDiff, renderSeg, persist, eqNorm, refreshTimer, scheduleRefresh } = core;
-const { ENG, GEAR_ITEMS, ARMOR_KEYS, itemFactions, armorUnlock, preferredArmor, armorFactor, weightsFor, gemContext, scoreParts, isRelevant, availableLevel, poolsFor, ARMOR_PENALTY_SCALE, softArmor, SUFFIX_SLOPE, SUFFIXES, withSuffix, FRESH_CURRENCIES, FROST_CUR, raidGated, freshAccessible, evalItem, BEAM_SLOTS, jointOptimize, evalListCache, evaluatedItems, computeGear, GEM_FAMILY, gemColors } = engine;
+const { ENG, GEAR_ITEMS, ARMOR_KEYS, canUseInSlot, itemFactions, armorUnlock, preferredArmor, armorFactor, weightsFor, gemContext, scoreParts, isRelevant, availableLevel, poolsFor, ARMOR_PENALTY_SCALE, softArmor, SUFFIX_SLOPE, SUFFIXES, withSuffix, FRESH_CURRENCIES, FROST_CUR, raidGated, freshAccessible, evalItem, BEAM_SLOTS, jointOptimize, evalListCache, evaluatedItems, computeGear, GEM_FAMILY, gemColors } = engine;
 const { HEROIC_REQ, HEROIC_REQ_DEFAULT, heroicReqCache, heroicRequirement, isHeroicOnlyDrop, equippedItemLevel, averageItemLevel, heroicAccess, fmtIlvl } = heroic;
 const { SHIELD_CLASSES, DW_CLASSES, CLASS_RELIC, CLASS_RANGED, equipPools, evalEquip, candCache, candidates, equippedEntry, lootFilterForSlot, slotScore, targetEquipSlot } = equipment;
 const { partLabel, reasonText, rivalNote, whyHtml, CURRENCY_LABEL, currencyLabel, goldLabel, obtainInfo, srcText, badgeHtml, DIFF_LABEL, diffLabel, normName, dungeonByName, bisLabel, rankClass, rankPill } = format;
@@ -49,10 +49,11 @@ function parseEquipText(text) {
     const it = id && gearItem(id);
     if (!it) { bad.push(line); return; }
     if (!slot) {
-      const pk = equipPools(it, spec, 80);
+      const pk = equipPools(it, spec, state.level);
       if (!pk.length) { bad.push(line); return; }
       slot = pk.includes("ring") ? "ring" + (++extra.ring > 1 ? 2 : 1) : pk.includes("trinket") ? "trinket" + (++extra.trinket > 1 ? 2 : 1) : pk[0];
     }
+    if (!canUseInSlot(levelItem(it, state.level), slot, spec, state.level)) { bad.push(line); return; }
     set[slot] = String(id);
   });
   return { set, bad };
@@ -75,12 +76,16 @@ function applyEquipHash() {
   if (!m) return false;
   try {
     const d = JSON.parse(decodeURIComponent(escape(atob(m[1]))));
-    if (!DATA.specs[d.c + "|" + d.s]) return false;
+    const spec = DATA.specs[d.c + "|" + d.s];
+    if (!spec) return false;
     state.cls = d.c; state.spec = d.s;
     if (DATA.factions.includes(d.f)) state.faction = d.f;
     if (d.l >= 1 && d.l <= 80) state.level = d.l;
     const g = {};
-    Object.entries(d.g || {}).forEach(([sl, id]) => { if (gearItem(String(id))) g[sl] = String(id); });
+    Object.entries(d.g || {}).forEach(([sl, id]) => {
+      const it = gearItem(String(id));
+      if (it && canUseInSlot(levelItem(it, state.level), sl, spec, state.level)) g[sl] = String(id);
+    });
     state.gear[d.c + "|" + d.s] = g;
     persist();
     history.replaceState(null, "", location.href.split("#")[0]);
@@ -120,9 +125,16 @@ function parseWowSims(text) {
     gear[sl] = String(x.id);
     gems[sl] = { id: String(x.id), g: (x.gems || []).map((g) => g || 0) };
   });
-  const rk = specSlots(currentSpec()).includes("relic") ? "relic" : "ranged";
+  const spec = currentSpec();
+  const rk = specSlots(spec).includes("relic") ? "relic" : "ranged";
   if (gear.ranged && rk !== "ranged") { gear[rk] = gear.ranged; gems[rk] = gems.ranged; delete gear.ranged; delete gems.ranged; }
-  return { gear, gems, bad, cls: WOWSIMS_CLASS[String(j.class || "").toLowerCase()] || "" };
+  const cleanGear = {}, cleanGems = {};
+  Object.keys(gear).forEach((sl) => {
+    const it = gearItem(gear[sl]);
+    if (!it || !canUseInSlot(levelItem(it, state.level), sl, spec, state.level)) { bad++; return; }
+    cleanGear[sl] = gear[sl]; cleanGems[sl] = gems[sl];
+  });
+  return { gear: cleanGear, gems: cleanGems, bad, cls: WOWSIMS_CLASS[String(j.class || "").toLowerCase()] || "" };
 }
 $("eqApply").addEventListener("click", () => {
   const ws = parseWowSims($("eqText").value);
@@ -209,7 +221,7 @@ $("eqUseRec").addEventListener("click", () => {
   const ph = BIS_TABS.find((p) => p.key === state.bisPhase) || BIS_TABS[0];
   const gear = state.level === 80 && !state.pvp ? computeGear(spec, bisOpts(ph)) : runtime.lastGear;
   if (!gear) return;
-  specSlots(spec).forEach((sl) => { const e = gear.slots[sl] && gear.slots[sl].list[0]; if (e) g[sl] = e.id; });
+  specSlots(spec).forEach((sl) => { const e = gear.slots[sl] && gear.slots[sl].list[0]; if (e && canUseInSlot(e.it, sl, spec, state.level)) g[sl] = e.id; });
   const mh = g.mainhand && gearItem(g.mainhand);
   if (mh && itemHands(mh) === 2 && !titanGrip(spec, state.level)) delete g.offhand;
   clearLootUndo();

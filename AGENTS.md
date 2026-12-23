@@ -17,7 +17,7 @@ Las issues son la fuente de verdad. `ROADMAP.md` es un snapshot para agentes sin
 
 Fecha del snapshot: 2026-12-22.
 
-- Suite: **22/22 pruebas correctas**.
+- Suite: **23/23 pruebas correctas**.
 - Referencia BiS T10: **495/518 aciertos, 436 exactos**.
 - HTML actual: **2,80 MB** con **1.231 iconos** embebidos.
 - Dataset: **24.265 objetos**, 31 especialidades, 51 mazmorras y 22 bandas.
@@ -90,6 +90,7 @@ Propiedad de campos:
 
 - No recomendar objetos que el personaje no pueda equipar.
 - No romper restricciones de `mainhand`, `offhand` ni Titan's Grip.
+- Toda validación de arma o slot pasa por `canUseInSlot()` en `src/js/engine.js`; no dupliques reglas de armas o manos.
 - No ocultar objetos por máscaras raciales parciales.
 - Mantener `fac` y `wg` en `data/gear_data.json`.
 - Generar el HTML con `--icons assets/icons`.
