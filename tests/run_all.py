@@ -10,7 +10,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 ALL = ["reference_ids", "reference_sets", "pipeline", "schemas", "sockets", "spec_weights", "smoke", "features", "gems", "emblems_pvp", "professions", "factions", "bis_agreement", "heirlooms", "leveling",
-       "fresh80", "optimizer", "weapons", "import_validation", "bis", "extras", "ux", "import_bis", "icons"]
+       "fresh80", "optimizer", "weapons", "import_validation", "editor_validation", "bis", "extras", "ux", "import_bis", "icons"]
 
 
 def main():

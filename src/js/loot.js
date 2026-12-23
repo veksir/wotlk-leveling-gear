@@ -1,7 +1,7 @@
 import { DATA } from "./data.js";
 import { state, $, t, L, esc, SLOT_LABEL, gearKey, gearItem, itemHands, currentSpec, specSlots, equippedMap, equippedMainTwoHand, levelItem, poolOfSlot, titanGrip, persist, runtime, clearLootUndo, renderLootUndo, qColor, itemLink, pctDiff, ITEM_URL, zoneOf } from "./core.js";
-import { ENG, weightsFor, evalItem, canUseInSlot } from "./engine.js";
-import { evalEquip, candidates, equippedEntry, targetEquipSlot, lootFilterForSlot } from "./equipment.js";
+import { ENG, weightsFor, evalItem } from "./engine.js";
+import { evalEquip, validateGearEntry, candidates, equippedEntry, targetEquipSlot, lootFilterForSlot } from "./equipment.js";
 import { heroicAccess, fmtIlvl } from "./heroic.js";
 import { badgeHtml, obtainInfo, diffLabel, partLabel, DIFF_LABEL } from "./format.js";
 function equipLoot(id) {
@@ -18,13 +18,13 @@ function equipLoot(id) {
 
 function setEquipped(slot, id, opts) {
   if (!opts || !opts.keepUndo) clearLootUndo();
-  const g = (state.gear[gearKey()] = state.gear[gearKey()] || {}), spec = currentSpec();
+  const spec = currentSpec();
+  if (!spec || !specSlots(spec).includes(slot)) return;
   if (slot === "offhand" && equippedMainTwoHand(spec)) return;
-  if (id) {
-    const source = gearItem(id);
-    if (!source || !canUseInSlot(levelItem(source, state.level), slot, spec, state.level)) return;
-    g[slot] = id;
-  } else delete g[slot];
+  if (id && !validateGearEntry(slot, id, spec, state.level)) return;
+  const g = (state.gear[gearKey()] = state.gear[gearKey()] || {});
+  if (id) g[slot] = id;
+  else delete g[slot];
   if (slot === "mainhand") {
     const it = id && gearItem(id);
     if (it && itemHands(it) === 2 && !titanGrip(spec, state.level)) delete g.offhand;
@@ -63,7 +63,7 @@ function renderEquip(spec) {
     const show = () => {
       const q = inp.value.trim().toLowerCase();
       const q2 = q === curName().toLowerCase() ? "" : q;
-      const matches = (pools[poolOfSlot(slot)] || []).filter((e) => !q2 || e.it.n.toLowerCase().includes(q2));
+      const matches = (pools[poolOfSlot(slot)] || []).filter((e) => e.usable && (!q2 || e.it.n.toLowerCase().includes(q2)));
       matches.sort((a, b) => {
         const an = a.it.n.toLowerCase(), bn = b.it.n.toLowerCase();
         const ar = an === q2 ? 0 : an.startsWith(q2) ? 1 : 2;

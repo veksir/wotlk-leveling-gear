@@ -8,7 +8,7 @@ Este archivo es un snapshot para trabajar sin acceso a GitHub. Si cambia una iss
 
 ## Estado de referencia
 
-- Suite: **24/24**.
+- Suite: **25/25**.
 - Referencia BiS T10: **495/518 aciertos, 436 exactos**.
 - HTML: **2,80 MB** con **1.231 iconos**.
 - Dataset: **24.265 objetos**, 31 especialidades, 51 mazmorras y 22 bandas.
@@ -44,7 +44,7 @@ Este archivo es un snapshot para trabajar sin acceso a GitHub. Si cambia una iss
 ## v0.9.1 — Confiabilidad
 
 - [x] [#8](https://github.com/veksir/wotlk-leveling-gear/issues/8) Validación central de armas y slots.
-- [ ] [#9](https://github.com/veksir/wotlk-leveling-gear/issues/9) Validar equipo importado por texto, hash y WowSims.
+- [x] [#9](https://github.com/veksir/wotlk-leveling-gear/issues/9) Validar equipo importado por texto, hash y WowSims.
 - [ ] [#10](https://github.com/veksir/wotlk-leveling-gear/issues/10) Validar candidatos del editor y `setEquipped`.
 - [ ] [#11](https://github.com/veksir/wotlk-leveling-gear/issues/11) Respetar familias únicas en Tu ruta y alternativas.
 - [ ] [#12](https://github.com/veksir/wotlk-leveling-gear/issues/12) Mostrar bloqueo por profesión en el buscador.
