@@ -123,6 +123,22 @@ def main():
         assert not unique["gain"], "ganancia de anillo contra hueco equivocado: " + str(unique["gain"])
         assert not unique["helper"] and not unique["own"], "conflictsWithEquipped incorrecto: " + str(unique)
 
+        # Bloqueo por profesión en el buscador: una pieza Craft BoP sin la profesión está bloqueada, no es inútil
+        prof = page.evaluate("""() => {
+          const sp = DATA.specs["Warrior|Arms"], ph = BIS_PHASES[4];
+          state.cls = sp.cls; state.spec = sp.name; state.level = 80; state.faction = "horde"; state.lang = "es";
+          const id = Object.keys(GEAR_ITEMS).find((k) => GEAR_ITEMS[k].n === "Charged Titanium Specs"), it = gearItem(id);
+          state.profs = []; bisCache.clear();
+          const off = bisItemStatus(it, ph); bisFindShow(id); const offTxt = document.getElementById("bisFindOut").innerText;
+          state.profs = [202]; bisCache.clear();
+          const on = bisItemStatus(it, ph); bisFindShow(id); const onTxt = document.getElementById("bisFindOut").innerText;
+          state.profs = []; Object.keys(state.gear).forEach((k) => delete state.gear[k]); bisCache.clear();
+          return {id, off, on, offTxt, onTxt};
+        }""")
+        assert prof["id"] and prof["off"]["kind"] == "blocked" and "prof" in prof["off"].get("reasons", []), prof
+        assert "requiere la profesión" in prof["offTxt"] and "no aporta estadísticas" not in prof["offTxt"], prof["offTxt"]
+        assert prof["on"]["kind"] in ("top", "pos") and "Podría servirte" not in prof["onTxt"], prof
+
         equipped = page.evaluate("""() => {
           const paladin = DATA.specs["Paladin|Holy"];
           state.cls = paladin.cls; state.spec = paladin.name; state.level = 80; state.faction = "horde";

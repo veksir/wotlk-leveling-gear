@@ -123,7 +123,7 @@ python tests/run_all.py
 - `tests/check_reference.py`: Icy Veins BiS accuracy audit for all 31 level-80 specializations; `--ref=reference_bis_ids.json` uses the ID-based reference, `--min=495` is the CI baseline, and `--strict` is the final 518/518 target.
 - `tests/reference_bis_ids.json`: ID-based reference with alternatives; validated by `reference_ids.py`.
 - `tests/heirlooms.py`: heirloom scaling, off-spec filtering, two-handed off-hand rules, and relic search.
-- `tests/features.py`: gems/sockets, T10 set bonuses, curated trinkets/class relics, and unique families (Ashen Band) in Your route, ring lists, and BiS alternatives.
+- `tests/features.py`: gems/sockets, T10 set bonuses, curated trinkets/class relics, and unique families (Ashen Band) in Your route, ring lists, and BiS alternatives, and profession locks in the item finder.
 - `tests/reference_sets.py`: validates the T10 set pieces used by the set bonus.
 - `tests/reference_ids.py`: validates that every ID reference exists, has the right name, and belongs to a compatible slot.
 - `tests/spec_weights.py`: all 31 level-80 specializations.
