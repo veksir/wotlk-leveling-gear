@@ -9,6 +9,7 @@ import sys
 from pathlib import Path
 
 from sources import fetch_text
+from validate_data import validate_document
 
 DATA = Path(__file__).resolve().parent.parent / "data" / "gear_data.json"
 TABLES = {  # tabla de AtlasLoot -> (moneda del dataset, vendedor de Dalaran)
@@ -83,6 +84,7 @@ def main():
             src["f"], src["n"] = side, "Dubin Clay"
             t9 += 1
     print("sets T9 con facción por nombre:", t9)
+    validate_document("gear_data", data)
     DATA.write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     print("objetos corregidos:", fixed, "· facción/vendedor afinados:", refined)
 

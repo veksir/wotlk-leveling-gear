@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/veksir/wotlk-leveling-gear/schemas/loot.schema.json",
+  "title": "loot.json",
+  "description": "Botín por zona, jefe y objeto generado por build_item_db.py.",
+  "type": "object",
+  "propertyNames": { "pattern": "^[0-9]+$" },
+  "additionalProperties": { "$ref": "#/$defs/zone" },
+  "$defs": {
+    "zone": {
+      "type": "object",
+      "required": ["id", "n", "ty", "lv", "b"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "integer" },
+        "n": { "type": "string", "minLength": 1 },
+        "ty": { "type": "string", "enum": ["Dungeon", "Raid"] },
+        "lv": { "$ref": "#/$defs/levelRange" },
+        "b": {
+          "type": "object",
+          "additionalProperties": { "$ref": "#/$defs/drops" }
+        }
+      }
+    },
+    "levelRange": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 2,
+      "items": { "type": "integer", "minimum": 0, "maximum": 80 }
+    },
+    "drops": {
+      "type": "object",
+      "propertyNames": { "pattern": "^[0-9]+$" },
+      "additionalProperties": { "$ref": "#/$defs/dropArray" }
+    },
+    "dropArray": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "type": "string", "enum": ["N", "H", "10", "25", "10H", "25H", "horde", "alliance"] }
+    }
+  }
+}

@@ -1,0 +1,90 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/veksir/wotlk-leveling-gear/schemas/items.schema.json",
+  "title": "items.json",
+  "description": "Catálogo intermedio de objetos generado por build_item_db.py.",
+  "type": "object",
+  "minProperties": 1,
+  "propertyNames": { "pattern": "^[0-9]+$" },
+  "additionalProperties": { "$ref": "#/$defs/item" },
+  "$defs": {
+    "slot": {
+      "type": "string",
+      "enum": ["head", "neck", "shoulder", "back", "chest", "wrist", "hands", "waist", "legs", "feet", "ring", "trinket", "twohand", "onehand", "mainhand", "offhand", "held", "ranged", "thrown", "relic"]
+    },
+    "armorType": {
+      "type": ["string", "null"],
+      "enum": ["Cloth", "Leather", "Mail", "Plate", "Shield", null]
+    },
+    "statMap": {
+      "type": "object",
+      "additionalProperties": { "type": "integer" }
+    },
+    "quest": {
+      "type": "object",
+      "required": ["n", "f"],
+      "additionalProperties": false,
+      "properties": {
+        "n": { "type": "string" },
+        "f": { "type": "string" },
+        "id": { "type": ["integer", "null"] }
+      }
+    },
+    "source": {
+      "type": "object",
+      "required": ["t"],
+      "additionalProperties": false,
+      "properties": {
+        "t": { "type": "string", "enum": ["Drop", "Rare", "Quest", "Vendor", "PvP", "Otra", "Craft", "RaidProb"] },
+        "n": { "type": "string" },
+        "f": { "type": "string" },
+        "z": { "type": "string" },
+        "zc": { "type": ["string", "null"] },
+        "zid": { "type": "integer" },
+        "df": { "type": "string" },
+        "q": { "type": "array", "items": { "$ref": "#/$defs/quest" } },
+        "rq": { "type": "integer", "minimum": 0 },
+        "dc": { "type": "number" },
+        "cost": { "type": "integer", "minimum": 0 },
+        "cur": { "type": "string" },
+        "sk": { "type": "integer" },
+        "bop": { "type": "boolean" }
+      }
+    },
+    "item": {
+      "type": "object",
+      "required": ["n", "i", "q", "ilvl", "req", "s", "sub", "at", "st", "px", "sc", "sg", "mt", "sb", "ar", "dps", "spd", "src", "sk", "raid", "pvp", "ph", "cl", "ra", "h", "rg"],
+      "additionalProperties": false,
+      "properties": {
+        "n": { "type": "string", "minLength": 1 },
+        "i": { "type": "string" },
+        "q": { "type": "integer", "minimum": 0, "maximum": 7 },
+        "ilvl": { "type": "integer", "minimum": 0, "maximum": 300 },
+        "req": { "type": "integer", "minimum": 0, "maximum": 80 },
+        "s": { "$ref": "#/$defs/slot" },
+        "sub": { "type": "string" },
+        "at": { "$ref": "#/$defs/armorType" },
+        "st": { "$ref": "#/$defs/statMap" },
+        "px": { "$ref": "#/$defs/statMap" },
+        "sc": { "type": "integer", "minimum": 0, "maximum": 4 },
+        "sg": { "type": "array", "maxItems": 4, "items": { "type": "string", "enum": ["red", "yellow", "blue", "prismatic"] } },
+        "mt": { "type": "boolean" },
+        "sb": { "$ref": "#/$defs/statMap" },
+        "ar": { "type": "integer", "minimum": 0 },
+        "dps": { "type": "number", "minimum": 0 },
+        "spd": { "type": "number", "minimum": 0 },
+        "src": { "$ref": "#/$defs/source" },
+        "sk": { "type": "string", "minLength": 1 },
+        "raid": { "type": "boolean" },
+        "pvp": { "type": "boolean" },
+        "ph": { "type": "integer", "minimum": 0, "maximum": 6 },
+        "cl": { "type": ["array", "null"], "items": { "type": "string" } },
+        "ra": { "type": ["array", "null"], "items": { "type": "string" } },
+        "h": { "type": "integer", "minimum": 0, "maximum": 2 },
+        "rg": { "type": "boolean" },
+        "x": { "const": 1 },
+        "re": { "const": 1 }
+      }
+    }
+  }
+}

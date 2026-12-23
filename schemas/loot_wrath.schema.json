@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/veksir/wotlk-leveling-gear/schemas/loot_wrath.schema.json",
+  "title": "loot_wrath.json",
+  "description": "Zonas y botín de Wrath parseados de AtlasLootClassic por build_loot.py.",
+  "type": "array",
+  "items": { "$ref": "#/$defs/zone" },
+  "$defs": {
+    "zone": {
+      "type": "object",
+      "required": ["key", "n", "id", "type", "lv", "bosses"],
+      "additionalProperties": false,
+      "properties": {
+        "key": { "type": "string", "minLength": 1 },
+        "n": { "type": "string", "minLength": 1 },
+        "id": { "type": "integer" },
+        "type": { "type": "string", "enum": ["Dungeon", "Raid"] },
+        "lv": { "$ref": "#/$defs/levelRange" },
+        "bosses": {
+          "type": "object",
+          "additionalProperties": { "$ref": "#/$defs/drops" }
+        }
+      }
+    },
+    "levelRange": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 2,
+      "items": { "type": "integer", "minimum": 0, "maximum": 80 }
+    },
+    "drops": {
+      "type": "object",
+      "propertyNames": { "pattern": "^[0-9]+$" },
+      "additionalProperties": { "$ref": "#/$defs/drop" }
+    },
+    "drop": {
+      "type": "object",
+      "required": ["d"],
+      "additionalProperties": false,
+      "properties": {
+        "d": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "type": "string", "enum": ["N", "H", "10", "25", "10H", "25H"] }
+        },
+        "f": { "type": "string", "enum": ["horde", "alliance"] }
+      }
+    }
+  }
+}

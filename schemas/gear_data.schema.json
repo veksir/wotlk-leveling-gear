@@ -1,0 +1,1223 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/veksir/wotlk-leveling-gear/schemas/gear_data.schema.json",
+  "title": "gear_data.json",
+  "description": "Dataset final que consume la página de equipamiento.",
+  "type": "object",
+  "required": [
+    "items",
+    "heirlooms",
+    "heirloomSets",
+    "legacySets",
+    "specs",
+    "engine",
+    "dungeons",
+    "raids",
+    "loot",
+    "classOrder",
+    "classMeta",
+    "classMetaEn",
+    "brackets",
+    "stats",
+    "slotOrder",
+    "factions"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "items": {
+      "type": "object",
+      "propertyNames": {
+        "pattern": "^[0-9]+$"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/gearItem"
+      }
+    },
+    "heirlooms": {
+      "type": "object",
+      "propertyNames": {
+        "pattern": "^[0-9]+$"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/heirloom"
+      }
+    },
+    "heirloomSets": {
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "#/$defs/heirloomSet"
+      }
+    },
+    "legacySets": {
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "#/$defs/legacySet"
+      }
+    },
+    "specs": {
+      "type": "object",
+      "propertyNames": {
+        "pattern": "^.+\\|.+$"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/spec"
+      }
+    },
+    "engine": {
+      "$ref": "#/$defs/engine"
+    },
+    "dungeons": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/worldZone"
+      }
+    },
+    "raids": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/worldZone"
+      }
+    },
+    "loot": {
+      "type": "object",
+      "propertyNames": {
+        "pattern": "^[0-9]+$"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/bossMap"
+      }
+    },
+    "classOrder": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/className"
+      }
+    },
+    "classMeta": {
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "#/$defs/classMeta"
+      }
+    },
+    "classMetaEn": {
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "#/$defs/classMetaEn"
+      }
+    },
+    "brackets": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/bracket"
+      }
+    },
+    "stats": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      }
+    },
+    "slotOrder": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "factions": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "horde",
+          "alliance"
+        ]
+      }
+    }
+  },
+  "$defs": {
+    "className": {
+      "type": "string",
+      "enum": [
+        "Death Knight",
+        "Druid",
+        "Hunter",
+        "Mage",
+        "Paladin",
+        "Priest",
+        "Rogue",
+        "Shaman",
+        "Warlock",
+        "Warrior"
+      ]
+    },
+    "slot": {
+      "type": "string",
+      "enum": [
+        "head",
+        "neck",
+        "shoulder",
+        "back",
+        "chest",
+        "wrist",
+        "hands",
+        "waist",
+        "legs",
+        "feet",
+        "ring",
+        "trinket",
+        "twohand",
+        "onehand",
+        "mainhand",
+        "offhand",
+        "held",
+        "ranged",
+        "thrown",
+        "relic"
+      ]
+    },
+    "armorType": {
+      "type": "string",
+      "enum": [
+        "Cloth",
+        "Leather",
+        "Mail",
+        "Plate",
+        "Shield"
+      ]
+    },
+    "statMap": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "integer"
+      }
+    },
+    "numberMap": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "number"
+      }
+    },
+    "specKey": {
+      "type": "string",
+      "pattern": "^.+\\|.+$"
+    },
+    "quest": {
+      "type": "object",
+      "required": [
+        "n",
+        "f"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "n": {
+          "type": "string"
+        },
+        "f": {
+          "type": "string"
+        },
+        "id": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        }
+      }
+    },
+    "source": {
+      "type": "object",
+      "required": [
+        "t"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "t": {
+          "type": "string",
+          "enum": [
+            "Drop",
+            "Rare",
+            "Quest",
+            "Vendor",
+            "PvP",
+            "Otra",
+            "Craft",
+            "RaidProb"
+          ]
+        },
+        "n": {
+          "type": "string"
+        },
+        "f": {
+          "type": "string"
+        },
+        "z": {
+          "type": "string"
+        },
+        "zc": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "zid": {
+          "type": "integer"
+        },
+        "df": {
+          "type": "string"
+        },
+        "q": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/quest"
+          }
+        },
+        "rq": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "dc": {
+          "type": "number"
+        },
+        "cost": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "cur": {
+          "type": "string"
+        },
+        "sk": {
+          "type": "integer"
+        },
+        "bop": {
+          "type": "boolean"
+        }
+      }
+    },
+    "gearItem": {
+      "type": "object",
+      "required": [
+        "n",
+        "i",
+        "q",
+        "ilvl",
+        "req",
+        "s",
+        "sub",
+        "src"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "n": {
+          "type": "string",
+          "minLength": 1
+        },
+        "i": {
+          "type": "string"
+        },
+        "q": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 7
+        },
+        "ilvl": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 300
+        },
+        "req": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 80
+        },
+        "s": {
+          "$ref": "#/$defs/slot"
+        },
+        "sub": {
+          "type": "string"
+        },
+        "src": {
+          "$ref": "#/$defs/source"
+        },
+        "at": {
+          "$ref": "#/$defs/armorType"
+        },
+        "ar": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "dps": {
+          "type": "number",
+          "minimum": 0
+        },
+        "cl": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/className"
+          }
+        },
+        "st": {
+          "$ref": "#/$defs/statMap"
+        },
+        "px": {
+          "$ref": "#/$defs/statMap"
+        },
+        "sc": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4
+        },
+        "sg": {
+          "type": "array",
+          "maxItems": 4,
+          "items": {
+            "type": "string",
+            "enum": [
+              "red",
+              "yellow",
+              "blue",
+              "prismatic"
+            ]
+          }
+        },
+        "mt": {
+          "type": "boolean"
+        },
+        "sb": {
+          "$ref": "#/$defs/statMap"
+        },
+        "x": {
+          "const": 1
+        },
+        "re": {
+          "const": 1
+        },
+        "fac": {
+          "type": "string",
+          "enum": [
+            "horde",
+            "alliance"
+          ]
+        },
+        "wg": {
+          "const": 1
+        },
+        "raid": {
+          "const": 1
+        },
+        "pvp": {
+          "const": 1
+        },
+        "ph": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 6
+        }
+      }
+    },
+    "heirloomLevel": {
+      "type": "object",
+      "required": [
+        "st"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "st": {
+          "$ref": "#/$defs/statMap"
+        },
+        "ar": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "dps": {
+          "type": "number",
+          "minimum": 0
+        }
+      }
+    },
+    "heirloom": {
+      "type": "object",
+      "required": [
+        "n",
+        "i",
+        "q",
+        "ilvl",
+        "req",
+        "s",
+        "sub",
+        "src",
+        "hl"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "n": {
+          "type": "string",
+          "minLength": 1
+        },
+        "i": {
+          "type": "string"
+        },
+        "q": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 7
+        },
+        "ilvl": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 300
+        },
+        "req": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 80
+        },
+        "s": {
+          "$ref": "#/$defs/slot"
+        },
+        "sub": {
+          "type": "string"
+        },
+        "src": {
+          "$ref": "#/$defs/source"
+        },
+        "at": {
+          "$ref": "#/$defs/armorType"
+        },
+        "hl": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "prefixItems": [
+              {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 80
+              },
+              {
+                "$ref": "#/$defs/heirloomLevel"
+              }
+            ],
+            "minItems": 2,
+            "maxItems": 2
+          }
+        }
+      }
+    },
+    "heirloomSet": {
+      "type": "object",
+      "required": [
+        "set",
+        "weapons",
+        "offhand"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "set": {
+          "type": "string"
+        },
+        "weapons": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "offhand": {
+          "type": "string"
+        }
+      }
+    },
+    "legacySet": {
+      "type": "object",
+      "required": [
+        "shoulders",
+        "chest",
+        "weapons",
+        "trinkets"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "shoulders": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "chest": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "weapons": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "trinkets": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "spec": {
+      "type": "object",
+      "required": [
+        "cls",
+        "name",
+        "role",
+        "primary",
+        "min",
+        "off",
+        "ranged",
+        "relic",
+        "mode"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "cls": {
+          "$ref": "#/$defs/className"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "role": {
+          "type": "string",
+          "minLength": 1
+        },
+        "primary": {
+          "type": "string",
+          "enum": [
+            "str",
+            "agi",
+            "int"
+          ]
+        },
+        "min": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 80
+        },
+        "off": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "ranged": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "relic": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "mode": {
+          "type": "string",
+          "enum": [
+            "1h",
+            "2h",
+            "any",
+            "tg"
+          ]
+        }
+      }
+    },
+    "setBonusEntry": {
+      "type": "object",
+      "required": [
+        "ids",
+        "need",
+        "slots",
+        "pct"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "ids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "need": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "slots": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "pct": {
+          "type": "number"
+        }
+      }
+    },
+    "curatedEntry": {
+      "type": "object",
+      "required": [
+        "trinket",
+        "relic"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "trinket": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "relic": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "gemMeta": {
+      "type": "object",
+      "required": [
+        "id",
+        "name",
+        "st"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "integer"
+        },
+        "name": {
+          "type": "string"
+        },
+        "st": {
+          "$ref": "#/$defs/statMap"
+        },
+        "requires": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer"
+          }
+        },
+        "extraEp": {
+          "type": "number"
+        }
+      }
+    },
+    "gemSet": {
+      "type": "object",
+      "required": [
+        "red",
+        "yellow",
+        "blue",
+        "meta"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "red": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/statMap"
+          }
+        },
+        "yellow": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/statMap"
+          }
+        },
+        "blue": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/statMap"
+          }
+        },
+        "meta": {
+          "$ref": "#/$defs/gemMeta"
+        }
+      }
+    },
+    "metaGem": {
+      "type": "object",
+      "required": [
+        "id",
+        "name",
+        "st"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "integer"
+        },
+        "name": {
+          "type": "string"
+        },
+        "st": {
+          "$ref": "#/$defs/statMap"
+        },
+        "unique": {
+          "type": "boolean"
+        }
+      }
+    },
+    "refGem": {
+      "type": "object",
+      "required": [
+        "id",
+        "name",
+        "stats",
+        "st"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "name": {
+          "type": "string"
+        },
+        "stats": {
+          "type": "string"
+        },
+        "st": {
+          "$ref": "#/$defs/statMap"
+        }
+      }
+    },
+    "enchant": {
+      "type": "object",
+      "required": [
+        "id",
+        "name",
+        "stats",
+        "st",
+        "alts"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "integer"
+        },
+        "name": {
+          "type": "string"
+        },
+        "stats": {
+          "type": "string"
+        },
+        "st": {
+          "$ref": "#/$defs/statMap"
+        },
+        "alts": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/refGem"
+          }
+        }
+      }
+    },
+    "refGemEntry": {
+      "type": "object",
+      "required": [
+        "meta",
+        "rule",
+        "ruleEn",
+        "enchants",
+        "red",
+        "yellow",
+        "blue"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "meta": {
+          "$ref": "#/$defs/refGem"
+        },
+        "rule": {
+          "type": "string"
+        },
+        "ruleEn": {
+          "type": "string"
+        },
+        "enchants": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/enchant"
+          }
+        },
+        "red": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/refGem"
+          }
+        },
+        "yellow": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/refGem"
+          }
+        },
+        "blue": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/refGem"
+          }
+        }
+      }
+    },
+    "engine": {
+      "type": "object",
+      "required": [
+        "specWeights",
+        "setBonus",
+        "curated",
+        "gems",
+        "metaGems",
+        "caps",
+        "capsBySpec",
+        "weaponPref",
+        "weights",
+        "armorTiers",
+        "armorUnlock",
+        "classWeapons",
+        "weaponHands",
+        "refGems",
+        "refBis",
+        "gemNotesEn",
+        "refBisPhases"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "specWeights": {
+          "type": "object",
+          "propertyNames": {
+            "pattern": "^.+\\|.+$"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/numberMap"
+          }
+        },
+        "setBonus": {
+          "type": "object",
+          "propertyNames": {
+            "pattern": "^.+\\|.+$"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/setBonusEntry"
+          }
+        },
+        "curated": {
+          "type": "object",
+          "propertyNames": {
+            "pattern": "^.+\\|.+$"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/curatedEntry"
+          }
+        },
+        "gems": {
+          "type": "object",
+          "propertyNames": {
+            "pattern": "^.+\\|.+$"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/gemSet"
+          }
+        },
+        "metaGems": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/metaGem"
+          }
+        },
+        "caps": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "integer"
+            }
+          }
+        },
+        "capsBySpec": {
+          "type": "object",
+          "propertyNames": {
+            "pattern": "^.+\\|.+$"
+          },
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "integer"
+            }
+          }
+        },
+        "weaponPref": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "weights": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/numberMap"
+          }
+        },
+        "armorTiers": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "armorUnlock": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "integer"
+            }
+          }
+        },
+        "classWeapons": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "weaponHands": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "array",
+              "uniqueItems": true,
+              "items": {
+                "type": "integer",
+                "enum": [
+                  1,
+                  2
+                ]
+              }
+            }
+          }
+        },
+        "refGems": {
+          "type": "object",
+          "propertyNames": {
+            "pattern": "^.+\\|.+$"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/refGemEntry"
+          }
+        },
+        "refBis": {
+          "type": "object",
+          "propertyNames": {
+            "pattern": "^.+\\|.+$"
+          },
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "gemNotesEn": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "refBisPhases": {
+          "type": "object",
+          "additionalProperties": true
+        }
+      }
+    },
+    "worldZone": {
+      "type": "object",
+      "required": [
+        "id",
+        "n",
+        "lv"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "integer"
+        },
+        "n": {
+          "type": "string",
+          "minLength": 1
+        },
+        "lv": {
+          "$ref": "#/$defs/levelRange"
+        }
+      }
+    },
+    "levelRange": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 2,
+      "items": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 80
+      }
+    },
+    "bossMap": {
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "#/$defs/drops"
+      }
+    },
+    "drops": {
+      "type": "object",
+      "propertyNames": {
+        "pattern": "^[0-9]+$"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/dropArray"
+      }
+    },
+    "dropArray": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "enum": [
+          "N",
+          "H",
+          "10",
+          "25",
+          "10H",
+          "25H",
+          "horde",
+          "alliance"
+        ]
+      }
+    },
+    "classMeta": {
+      "type": "object",
+      "required": [
+        "min",
+        "color",
+        "armor",
+        "weapons"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "min": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 80
+        },
+        "color": {
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}$"
+        },
+        "armor": {
+          "type": "string"
+        },
+        "weapons": {
+          "type": "string"
+        }
+      }
+    },
+    "classMetaEn": {
+      "type": "object",
+      "required": [
+        "armor",
+        "weapons"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "armor": {
+          "type": "string"
+        },
+        "weapons": {
+          "type": "string"
+        }
+      }
+    },
+    "bracket": {
+      "type": "object",
+      "required": [
+        "min",
+        "max",
+        "name",
+        "advice",
+        "dungeons",
+        "nameEn",
+        "adviceEn"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "min": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 80
+        },
+        "max": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 80
+        },
+        "name": {
+          "type": "string"
+        },
+        "advice": {
+          "type": "string"
+        },
+        "dungeons": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "prefixItems": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "integer"
+              },
+              {
+                "type": "integer"
+              }
+            ],
+            "minItems": 3,
+            "maxItems": 3
+          }
+        },
+        "nameEn": {
+          "type": "string"
+        },
+        "adviceEn": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}

@@ -1,6 +1,6 @@
 # Roadmap
 
-Última actualización: 2026-12-21.
+Última actualización: 2026-12-22.
 
 Fuente de verdad: https://github.com/veksir/wotlk-leveling-gear/issues/50
 
@@ -8,7 +8,7 @@ Este archivo es un snapshot para trabajar sin acceso a GitHub. Si cambia una iss
 
 ## Estado de referencia
 
-- Suite: **21/21**.
+- Suite: **22/22**.
 - Referencia BiS T10: **495/518 aciertos, 436 exactos**.
 - HTML: **2,80 MB** con **1.231 iconos**.
 - Dataset: **24.265 objetos**, 31 especialidades, 51 mazmorras y 22 bandas.
@@ -37,7 +37,7 @@ Este archivo es un snapshot para trabajar sin acceso a GitHub. Si cambia una iss
 - [x] [#2](https://github.com/veksir/wotlk-leveling-gear/issues/2) Proteger main y exigir CI en pull requests.
 - [x] [#3](https://github.com/veksir/wotlk-leveling-gear/issues/3) Crear `build_all.py` con el orden completo y modo `--check`.
 - [x] [#4](https://github.com/veksir/wotlk-leveling-gear/issues/4) Conservar `fac`/`wg` en `compact` o reordenar los `apply_*`.
-- [ ] [#5](https://github.com/veksir/wotlk-leveling-gear/issues/5) Fijar fuentes upstream con lock y checksums.
+- [x] [#5](https://github.com/veksir/wotlk-leveling-gear/issues/5) Fijar fuentes upstream con lock y checksums.
 - [ ] [#6](https://github.com/veksir/wotlk-leveling-gear/issues/6) Añadir schema JSON y validaciones mínimas.
 - [ ] [#7](https://github.com/veksir/wotlk-leveling-gear/issues/7) Baseline: build con iconos, `run_all` y `check_reference=495`.
 

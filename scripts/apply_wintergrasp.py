@@ -9,6 +9,7 @@ import sys
 from pathlib import Path
 
 from sources import fetch_text
+from validate_data import validate_document
 
 DATA = Path(__file__).resolve().parent.parent / "data" / "gear_data.json"
 
@@ -33,6 +34,7 @@ def main():
             it.pop("raid", None)
             moved += 1
         n += 1
+    validate_document("gear_data", data)
     DATA.write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     print("piezas de Wintergrasp marcadas:", n, "· pasadas de «banda probable» a PvP:", moved)
 

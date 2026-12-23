@@ -10,6 +10,7 @@ OUT = ROOT / "data" / "gear_data.json"
 SPEC_WEIGHTS_PATH = ROOT / "data" / "spec_weights.json"
 sys.path.insert(0, str(ROOT / "legacy"))
 from data_leveling import payload as legacy  # noqa: E402
+from validate_data import validate_document  # noqa: E402
 
 ARMOR_KEYS = ["head", "shoulder", "chest", "wrist", "hands", "waist", "legs", "feet", "back"]
 SLOT_ORDER = [
@@ -513,6 +514,7 @@ def main():
         "slotOrder": SLOT_ORDER,
         "factions": list(FACTIONS),
     }
+    validate_document("gear_data", data)
     OUT.write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     print("specs", len(specs), "items", len(data["items"]), "dungeons", len(dungeons), "bytes", OUT.stat().st_size)
 

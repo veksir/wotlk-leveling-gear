@@ -15,9 +15,9 @@ Las issues son la fuente de verdad. `ROADMAP.md` es un snapshot para agentes sin
 
 ## Estado de referencia
 
-Fecha del snapshot: 2026-12-21.
+Fecha del snapshot: 2026-12-22.
 
-- Suite: **21/21 pruebas correctas**.
+- Suite: **22/22 pruebas correctas**.
 - Referencia BiS T10: **495/518 aciertos, 436 exactos**.
 - HTML actual: **2,80 MB** con **1.231 iconos** embebidos.
 - Dataset: **24.265 objetos**, 31 especialidades, 51 mazmorras y 22 bandas.
@@ -47,7 +47,7 @@ python scripts/build_all.py --offline
 python scripts/build_all.py --check --offline
 ```
 
-El primer comando descarga los `data/raw_*`; `--offline` exige que ya existan y `--check` compara los artefactos normalizados con los versionados sin dejar cambios. `build_all.py` guarda backup en `.build-backups/`, restaura si falla un paso y ejecuta `verify_sources.py --check` antes de construir. Las fuentes están fijadas en `data/sources.lock.json`; `python scripts/verify_sources.py --remote` comprueba las URLs fijadas.
+El primer comando descarga los `data/raw_*`; `--offline` exige que ya existan y `--check` compara los artefactos normalizados con los versionados sin dejar cambios. `build_all.py` guarda backup en `.build-backups/`, restaura si falla un paso y ejecuta `verify_sources.py --check` antes de construir. Las fuentes están fijadas en `data/sources.lock.json`; `python scripts/verify_sources.py --remote` comprueba las URLs fijadas. `python scripts/validate_data.py --require-all` valida `gear_data` y los intermedios contra `schemas/`; indica ruta y campo exactos.
 
 Pruebas:
 
@@ -72,9 +72,10 @@ No edites `tolltip.html` a mano. Es un artefacto generado.
 8. `python scripts/apply_wintergrasp.py data/raw_atlasloot_pvp_wrath.lua`.
 9. `python scripts/apply_sources_gp.py data/raw_wowhead_gearplannerdb.txt`.
 10. `python scripts/apply_race_masks.py data/raw_wowhead_gearplannerdb.txt`.
-11. `python scripts/build_page.py --out tolltip.html --icons assets/icons`.
+11. `python scripts/validate_data.py`.
+12. `python scripts/build_page.py --out tolltip.html --icons assets/icons`.
 
-No omitas los `apply_*`: son los que conservan `fac` y `wg` en el dataset. `data/heirloom_stats.json` es una entrada versionada; solo se regenera con `fetch_heirloom_stats.py` cuando cambian las reliquias.
+No omitas los `apply_*`: son los que conservan `fac` y `wg` en el dataset. Cada generador llama a `validate_document()` antes de escribir y `build_all.py` ejecuta `validate_data.py` antes de la página; los esquemas están en `schemas/` (`gear_data`, `items`, `loot`, `loot_wrath`). `data/heirloom_stats.json` es una entrada versionada; solo se regenera con `fetch_heirloom_stats.py` cuando cambian las reliquias.
 
 Propiedad de campos:
 
@@ -94,6 +95,7 @@ Propiedad de campos:
 - No introducir secretos, tokens ni URLs privadas.
 - No usar URLs de ramas móviles (`master`/`live`) para datos crudos; las fuentes se leen de `data/sources.lock.json` y se verifican contra su SHA-256.
 - No editar datos generados sin ejecutar el pipeline.
+- Si cambia la forma de un artefacto JSON, actualiza su esquema en `schemas/` y valida con `python scripts/validate_data.py --require-all`.
 - Toda corrección funcional debe incluir un test de regresión.
 - No bajar el baseline de `check_reference` sin documentar la excepción.
 
