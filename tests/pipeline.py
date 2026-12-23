@@ -1,6 +1,7 @@
 """Regresiones de campos del pipeline que deben sobrevivir al compactado."""
 import json
 import sys
+import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -13,6 +14,14 @@ import sources  # noqa: E402
 def main():
     assert build_all.canonical_json({"b": 1, "a": 2}) == build_all.canonical_json({"a": 2, "b": 1})
     assert build_all.normalize_text("a\r\nb\rc\n") == "a\nb\nc\n"
+    with tempfile.TemporaryDirectory() as tmp:
+        original = Path(tmp) / "original.html"
+        built = Path(tmp) / "built.html"
+        original.write_bytes(b"<p>hola</p>\r\n")
+        built.write_bytes(b"<p>hola</p>\n")
+        assert build_all.compare_page(original, built)
+        built.write_bytes(b"<p>otro</p>\n")
+        assert not build_all.compare_page(original, built)
     assert [step[0] for step in build_all.STEPS][-2:] == ["apply_race_masks.py", "validate_data.py"]
     lock = sources.load_lock()
     for name in build_all.RAW_FILES:
