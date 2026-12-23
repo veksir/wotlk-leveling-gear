@@ -17,7 +17,7 @@ Las issues son la fuente de verdad. `ROADMAP.md` es un snapshot para agentes sin
 
 Fecha del snapshot: 2026-12-22.
 
-- Suite: **24/24 pruebas correctas**.
+- Suite: **25/25 pruebas correctas**.
 - Referencia BiS T10: **495/518 aciertos, 436 exactos**.
 - HTML actual: **2,80 MB** con **1.231 iconos** embebidos.
 - Dataset: **24.265 objetos**, 31 especialidades, 51 mazmorras y 22 bandas.
