@@ -159,7 +159,7 @@ python tests/run_all.py
 python tests/check_reference.py
 ```
 
-`run_all.py` ejecuta las 22 pruebas de navegador/datos del proyecto. `check_reference.py` es una auditoría de aciertos contra las listas de referencia de Icy Veins; la base actual es **495/518** aciertos (436 exactos), y `--min=497` falla hoy, así que no forma parte de `run_all.py`. Consulta [CONTRIBUTING.es.md](CONTRIBUTING.es.md) para la descripción de cada prueba.
+`run_all.py` ejecuta las 22 pruebas de navegador/datos del proyecto. `check_reference.py` es una auditoría de aciertos contra las listas de referencia de Icy Veins; la base actual es **495/518** aciertos (436 exactos). El CI construye `tolltip.html` con `--icons assets/icons`, publica el artefacto `tolltip-html`, ejecuta `tests/run_all.py` y exige `check_reference.py --min=495`; consulta [CONTRIBUTING.es.md](CONTRIBUTING.es.md) para la descripción de cada prueba.
 
 </details>
 
