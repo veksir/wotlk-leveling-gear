@@ -8,7 +8,7 @@ Este archivo es un snapshot para trabajar sin acceso a GitHub. Si cambia una iss
 
 ## Estado de referencia
 
-- Suite: **22/22**.
+- Suite: **23/23**.
 - Referencia BiS T10: **495/518 aciertos, 436 exactos**.
 - HTML: **2,80 MB** con **1.231 iconos**.
 - Dataset: **24.265 objetos**, 31 especialidades, 51 mazmorras y 22 bandas.
@@ -39,7 +39,7 @@ Este archivo es un snapshot para trabajar sin acceso a GitHub. Si cambia una iss
 - [x] [#4](https://github.com/veksir/wotlk-leveling-gear/issues/4) Conservar `fac`/`wg` en `compact` o reordenar los `apply_*`.
 - [x] [#5](https://github.com/veksir/wotlk-leveling-gear/issues/5) Fijar fuentes upstream con lock y checksums.
 - [x] [#6](https://github.com/veksir/wotlk-leveling-gear/issues/6) Añadir schema JSON y validaciones mínimas.
-- [ ] [#7](https://github.com/veksir/wotlk-leveling-gear/issues/7) Baseline: build con iconos, `run_all` y `check_reference=495`.
+- [x] [#7](https://github.com/veksir/wotlk-leveling-gear/issues/7) Baseline: build con iconos, `run_all` y `check_reference=495`.
 
 ## v0.9.1 — Confiabilidad
 

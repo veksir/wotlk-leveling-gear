@@ -6,6 +6,49 @@ const ENG = DATA.engine;
 const GEAR_ITEMS = Object.assign({}, DATA.items, DATA.heirlooms);
 
 const ARMOR_KEYS = ["head", "shoulder", "chest", "wrist", "hands", "waist", "legs", "feet", "back"];
+const SHIELD_CLASSES = ["Warrior", "Paladin", "Shaman"];
+const DW_CLASSES = ["Rogue", "Warrior", "Death Knight", "Hunter"];
+
+function canDualWield(spec) {
+  return !!(spec && (spec.off === "dw" || DW_CLASSES.includes(spec.cls)));
+}
+
+function canUseInSlot(it, slot, spec, level) {
+  if (!it || !spec) return false;
+  const cls = spec.cls, s = it.s, sub = it.sub;
+  const target = slot === "ring1" || slot === "ring2" ? "ring" : slot === "trinket1" || slot === "trinket2" ? "trinket" : slot;
+  if (ARMOR_KEYS.includes(s)) {
+    if (s === "back") return target === "back";
+    if (!it.at) return target === s;
+    return target === s && (ENG.armorTiers[cls] || []).includes(it.at);
+  }
+  if (s === "neck" || s === "ring" || s === "trinket") return target === s;
+  if (s === "offhand" && it.at === "Shield") return target === "offhand" && SHIELD_CLASSES.includes(cls);
+  if (s === "held") return target === "offhand";
+  if (s === "relic") return target === "relic" && !!spec.relic && sub === spec.relic;
+  if (s === "ranged" || s === "thrown") {
+    if (target !== "ranged" || !spec.ranged) return false;
+    const ranged = spec.ranged;
+    if (ranged === "ranged") return s === "ranged" && ["Bow", "Gun", "Crossbow"].includes(sub);
+    if (ranged === "anyranged") return (s === "ranged" && ["Bow", "Gun", "Crossbow"].includes(sub)) || s === "thrown";
+    if (ranged === "wand") return s === "ranged" && sub === "Wand";
+    if (ranged === "thrown") return s === "thrown" || (s === "ranged" && sub === "Thrown");
+    return false;
+  }
+  if (!["twohand", "onehand", "mainhand", "offhand"].includes(s)) return false;
+  if (target !== "mainhand" && target !== "offhand") return false;
+  const hands = itemHands(it);
+  const known = (ENG.classWeapons[cls] || []).includes(sub) && ((ENG.weaponHands[cls] || {})[sub] || []).includes(hands);
+  if (!known) {
+    if (!["Miscellaneous", "Fishing Pole", "Exotic"].includes(sub)) return false;
+    return s === "offhand" ? target === "offhand" : target === "mainhand";
+  }
+  if (s === "mainhand") return target === "mainhand";
+  if (s === "offhand") return target === "offhand" && canDualWield(spec);
+  if (target === "mainhand") return true;
+  if (hands === 2) return cls === "Warrior" && titanGrip(spec, level) && ["Axe", "Mace", "Sword"].includes(sub);
+  return hands === 1 && canDualWield(spec);
+}
 
 function itemFactions(it) {
   if (it.fac) return new Set([it.fac]); // restricción de raza del objeto (Wowhead): manda sobre la fuente
@@ -157,36 +200,30 @@ function availableLevel(it, spec) {
 }
 
 function poolsFor(it, spec, level) {
-  const { cls, off, ranged, relic, mode } = spec;
+  const { off, ranged, relic, mode } = spec;
   const slot = it.s, sub = it.sub, at = it.at, hands = itemHands(it);
-  if (ARMOR_KEYS.includes(slot)) {
-    if (slot === "back") return ["back"];
-    return (ENG.armorTiers[cls] || []).includes(at) ? [slot] : [];
+  if (slot === "offhand" && at === "Shield") {
+    return off === "shield" && canUseInSlot(it, "offhand", spec, level) ? ["offhand"] : [];
   }
-  if (slot === "neck" || slot === "ring" || slot === "trinket") return [slot];
-  if (slot === "offhand" && at === "Shield" && off === "shield") return ["offhand"];
+  if (slot === "held") {
+    return off === "held" && canUseInSlot(it, "offhand", spec, level) ? ["offhand"] : [];
+  }
   if (["twohand", "onehand", "mainhand", "offhand"].includes(slot)) {
-    if (!ENG.classWeapons[cls].includes(sub)) return [];
-    if (!((ENG.weaponHands[cls] || {})[sub] || []).includes(hands)) return [];
-    if (mode === "tg") {
-      if (level >= 60) return hands === 2 ? ["mainhand", "offhand"] : [];
-      if (hands !== 1) return [];
-    } else {
-      if (mode === "2h" && hands !== 2) return [];
-      if (mode === "1h" && hands !== 1) return [];
-    }
-    return off === "dw" && hands === 1 ? ["mainhand", "offhand"] : ["mainhand"];
+    const out = [];
+    const handOk = mode === "tg" ? (level >= 60 ? hands === 1 || hands === 2 : hands === 1) : mode === "2h" ? hands === 2 : mode === "1h" ? hands === 1 : true;
+    if (handOk && canUseInSlot(it, "mainhand", spec, level)) out.push("mainhand");
+    if (off === "dw" && canUseInSlot(it, "offhand", spec, level)) out.push("offhand");
+    return out;
   }
-  if (slot === "held" && off === "held") return ["offhand"];
   if ((slot === "ranged" || slot === "thrown") && ranged) {
-    let ok = false;
-    if (ranged === "ranged") ok = slot === "ranged" && ["Bow", "Gun", "Crossbow"].includes(sub);
-    else if (ranged === "anyranged") ok = (slot === "ranged" && ["Bow", "Gun", "Crossbow"].includes(sub)) || slot === "thrown";
-    else if (ranged === "wand") ok = slot === "ranged" && sub === "Wand";
-    else if (ranged === "thrown") ok = slot === "thrown" || (slot === "ranged" && sub === "Thrown");
-    return ok ? ["ranged"] : [];
+    return canUseInSlot(it, "ranged", spec, level) ? ["ranged"] : [];
   }
-  if (slot === "relic" && relic && sub === relic) return ["relic"];
+  if (slot === "relic" && relic && sub === relic) {
+    return canUseInSlot(it, "relic", spec, level) ? ["relic"] : [];
+  }
+  if (slot === "neck" || slot === "ring" || slot === "trinket" || ARMOR_KEYS.includes(slot)) {
+    return canUseInSlot(it, slot, spec, level) ? [slot] : [];
+  }
   return [];
 }
 
@@ -530,4 +567,4 @@ const GEM_FAMILY = [[/Cardinal Ruby/i, ["red"]], [/Majestic Zircon/i, ["blue"]],
 
 const gemColors = (name) => { const f = GEM_FAMILY.find(([re]) => re.test(name || "")); return f ? f[1] : []; };
 
-export { ENG, GEAR_ITEMS, ARMOR_KEYS, itemFactions, armorUnlock, preferredArmor, armorFactor, weightsFor, gemContext, scoreParts, isRelevant, availableLevel, poolsFor, ARMOR_PENALTY_SCALE, softArmor, SUFFIX_SLOPE, SUFFIXES, withSuffix, FRESH_CURRENCIES, FROST_CUR, raidGated, freshAccessible, evalItem, BEAM_SLOTS, jointOptimize, evalListCache, evaluatedItems, computeGear, GEM_FAMILY, gemColors };
+export { ENG, GEAR_ITEMS, ARMOR_KEYS, SHIELD_CLASSES, DW_CLASSES, canUseInSlot, itemFactions, armorUnlock, preferredArmor, armorFactor, weightsFor, gemContext, scoreParts, isRelevant, availableLevel, poolsFor, ARMOR_PENALTY_SCALE, softArmor, SUFFIX_SLOPE, SUFFIXES, withSuffix, FRESH_CURRENCIES, FROST_CUR, raidGated, freshAccessible, evalItem, BEAM_SLOTS, jointOptimize, evalListCache, evaluatedItems, computeGear, GEM_FAMILY, gemColors };

@@ -1,42 +1,22 @@
 import { DATA } from "./data.js";
 import { state, gearItem, itemHands, levelItem, specSlots, poolOfSlot, gearKey, equippedMap, currentSpec, titanGrip, equippedMainTwoHand, runtime, clearLootUndo, renderLootUndo, persist, SLOT_LABEL, esc, t, qColor } from "./core.js";
-import { ENG, GEAR_ITEMS, ARMOR_KEYS, itemFactions, availableLevel, armorFactor, softArmor, scoreParts, weightsFor, withSuffix } from "./engine.js";
-const SHIELD_CLASSES = ["Warrior", "Paladin", "Shaman"];
-
-const DW_CLASSES = ["Rogue", "Warrior", "Death Knight", "Hunter", "Shaman"];
+import { ENG, GEAR_ITEMS, ARMOR_KEYS, SHIELD_CLASSES, DW_CLASSES, canUseInSlot, itemFactions, availableLevel, armorFactor, softArmor, scoreParts, weightsFor, withSuffix } from "./engine.js";
 
 const CLASS_RELIC = {}, CLASS_RANGED = {};
 Object.values(DATA.specs).forEach((sp) => { if (sp.relic) CLASS_RELIC[sp.cls] = sp.relic; if (sp.ranged) CLASS_RANGED[sp.cls] = sp.ranged; });
 
 function equipPools(it, spec, level) {
-  const cls = spec.cls, slot = it.s, sub = it.sub;
-  if (ARMOR_KEYS.includes(slot)) {
-    if (slot === "back") return ["back"];
-    if (!it.at) return [slot];
-    return (ENG.armorTiers[cls] || []).includes(it.at) ? [slot] : [];
+  const slot = it.s;
+  if (ARMOR_KEYS.includes(slot) || slot === "neck" || slot === "ring" || slot === "trinket") {
+    return canUseInSlot(it, slot, spec, level) ? [slot] : [];
   }
-  if (slot === "neck" || slot === "ring" || slot === "trinket") return [slot];
-  if (slot === "offhand" && it.at === "Shield") return SHIELD_CLASSES.includes(cls) ? ["offhand"] : [];
-  if (slot === "held") return ["offhand"];
+  if (slot === "offhand" && it.at === "Shield") return canUseInSlot(it, "offhand", spec, level) ? ["offhand"] : [];
+  if (slot === "held") return canUseInSlot(it, "offhand", spec, level) ? ["offhand"] : [];
   if (["twohand", "onehand", "mainhand", "offhand"].includes(slot)) {
-    const hands = itemHands(it);
-    const known = (ENG.classWeapons[cls] || []).includes(sub) && ((ENG.weaponHands[cls] || {})[sub] || []).includes(hands);
-    if (!known) {
-      if (["Miscellaneous", "Fishing Pole", "Exotic"].includes(sub)) return slot === "offhand" ? ["offhand"] : ["mainhand"];
-      return [];
-    }
-    if (hands === 2) return titanGrip(spec, level) && cls === "Warrior" ? ["mainhand", "offhand"] : ["mainhand"];
-    return hands === 1 && (spec.off === "dw" || DW_CLASSES.includes(cls)) ? ["mainhand", "offhand"] : ["mainhand"];
+    return ["mainhand", "offhand"].filter((sl) => canUseInSlot(it, sl, spec, level));
   }
-  if ((slot === "ranged" || slot === "thrown") && CLASS_RANGED[cls]) {
-    const r = CLASS_RANGED[cls];
-    const ok = r === "ranged" ? slot === "ranged" && ["Bow", "Gun", "Crossbow"].includes(sub)
-      : r === "anyranged" ? (slot === "ranged" && ["Bow", "Gun", "Crossbow"].includes(sub)) || slot === "thrown"
-      : r === "wand" ? slot === "ranged" && sub === "Wand"
-      : slot === "thrown" || (slot === "ranged" && sub === "Thrown");
-    return ok ? ["ranged"] : [];
-  }
-  if (slot === "relic" && CLASS_RELIC[cls] === sub) return ["relic"];
+  if (slot === "ranged" || slot === "thrown") return canUseInSlot(it, "ranged", spec, level) ? ["ranged"] : [];
+  if (slot === "relic") return canUseInSlot(it, "relic", spec, level) ? ["relic"] : [];
   return [];
 }
 

@@ -160,7 +160,7 @@ python tests/run_all.py
 python tests/check_reference.py
 ```
 
-`run_all.py` runs the 22 browser/data tests used by the project. `check_reference.py` is an accuracy audit against the Icy Veins reference lists; the current baseline is **495/518** hits (436 exact). CI builds `tolltip.html` with `--icons assets/icons`, publishes the `tolltip-html` artifact, runs `tests/run_all.py`, and enforces `check_reference.py --min=495`; see [CONTRIBUTING.md](CONTRIBUTING.md) for the individual test descriptions.
+`run_all.py` runs the 23 browser/data tests used by the project. `check_reference.py` is an accuracy audit against the Icy Veins reference lists; the current baseline is **495/518** hits (436 exact). CI builds `tolltip.html` with `--icons assets/icons`, publishes the `tolltip-html` artifact, runs `tests/run_all.py`, and enforces `check_reference.py --min=495`; see [CONTRIBUTING.md](CONTRIBUTING.md) for the individual test descriptions.
 
 </details>
 
