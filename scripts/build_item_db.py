@@ -2,6 +2,7 @@ import json
 import re
 from pathlib import Path
 from collections import defaultdict
+from validate_data import validate_document
 
 ROOT = Path(__file__).resolve().parent.parent
 RAW = ROOT / "data" / "raw_items.json"
@@ -378,6 +379,7 @@ def apply_atlasloot(items, zones):
                   for b, its in z["b"].items() if its}
         if bosses and z.get("n") and z.get("ty") in ("Dungeon", "Raid"):
             out[str(zid)] = {"id": zid, "n": z["n"], "ty": z["ty"], "lv": z.get("lv") or [0, 0], "b": bosses}
+    validate_document("loot", out)
     LOOT_OUT.write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     print("zonas con botín", len(out), "(raids:", sum(1 for z in out.values() if z["ty"] == "Raid"), ")")
 
@@ -477,6 +479,7 @@ def main():
     if unknown_vendor:
         print("vendors sin moneda", len(unknown_vendor), unknown_vendor[:10])
     OUT.parent.mkdir(parents=True, exist_ok=True)
+    validate_document("items", items)
     OUT.write_text(json.dumps(items, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     print("bytes", OUT.stat().st_size)
 

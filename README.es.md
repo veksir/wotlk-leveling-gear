@@ -111,9 +111,10 @@ python scripts/build_all.py
 1. `scripts/fetch_raw.py` descarga los datos crudos ignorados (`data/raw_*`): objetos, zonas, tablas de botín de AtlasLoot y la base del planificador de Wowhead.
 2. `scripts/build_loot.py` prepara el botín por jefe; `scripts/build_item_db.py` normaliza objetos, estadísticas, niveles requeridos, armadura/armas y fuentes; `scripts/build_recommendations.py` genera recomendaciones, gemas, guías BiS y mazmorras.
 3. `scripts/apply_emblem_vendors.py`, `scripts/apply_crafted.py`, `scripts/apply_wintergrasp.py`, `scripts/apply_sources_gp.py` y `scripts/apply_race_masks.py` completan fuentes, profesiones, PvP y facción.
-4. `scripts/build_page.py --out tolltip.html --icons assets/icons` ejecuta el build de Vite sobre `src/` y escribe la página autocontenida.
+4. `scripts/validate_data.py` valida `gear_data.json`, `items.json`, `loot.json` y `loot_wrath.json` contra los esquemas de `schemas/`; cada generador valida su salida antes de escribir.
+5. `scripts/build_page.py --out tolltip.html --icons assets/icons` ejecuta el build de Vite sobre `src/` y escribe la página autocontenida.
 
-Opciones: `python scripts/build_all.py --offline` omite las descargas (exige los `data/raw_*` locales) y `python scripts/build_all.py --check --offline` compara los artefactos normalizados con los versionados y deja el árbol como estaba. Antes de sobrescribir, el orquestador guarda una copia en `.build-backups/` y restaura los artefactos si falla un paso. Las fuentes crudas están fijadas en `data/sources.lock.json` (URL, commit y SHA-256); el build ejecuta `verify_sources.py --check` y falla si algún `data/raw_*` no coincide. `python scripts/verify_sources.py --remote` verifica las URLs fijadas. `data/heirloom_stats.json` es una entrada versionada; solo se regenera con `scripts/fetch_heirloom_stats.py` cuando se actualizan las reliquias.
+Opciones: `python scripts/build_all.py --offline` omite las descargas (exige los `data/raw_*` locales) y `python scripts/build_all.py --check --offline` compara los artefactos normalizados con los versionados y deja el árbol como estaba. Antes de sobrescribir, el orquestador guarda una copia en `.build-backups/` y restaura los artefactos si falla un paso. Las fuentes crudas están fijadas en `data/sources.lock.json` (URL, commit y SHA-256); el build ejecuta `verify_sources.py --check` y falla si algún `data/raw_*` no coincide. `python scripts/verify_sources.py --remote` verifica las URLs fijadas. Los esquemas JSON viven en `schemas/`; `python scripts/validate_data.py --require-all` valida los artefactos actuales (incluidos los intermedios locales) y muestra la ruta y el campo exactos de cada error. El CI ejecuta `python scripts/validate_data.py data/gear_data.json`. `data/heirloom_stats.json` es una entrada versionada; solo se regenera con `scripts/fetch_heirloom_stats.py` cuando se actualizan las reliquias.
 
 El ranking es una heurística práctica, no un simulador de combate. Ordena por una puntuación ponderada de estadísticas, usa prioridades por especialidad a nivel 80 y pesos por rol durante la subida, penaliza los tipos de armadura que no son ideales para la clase y compara dos manos contra una mano + secundaria.
 
@@ -158,7 +159,7 @@ python tests/run_all.py
 python tests/check_reference.py
 ```
 
-`run_all.py` ejecuta las 21 pruebas de navegador/datos del proyecto. `check_reference.py` es una auditoría de aciertos contra las listas de referencia de Icy Veins; la base actual es **495/518** aciertos (436 exactos), y `--min=497` falla hoy, así que no forma parte de `run_all.py`. Consulta [CONTRIBUTING.es.md](CONTRIBUTING.es.md) para la descripción de cada prueba.
+`run_all.py` ejecuta las 22 pruebas de navegador/datos del proyecto. `check_reference.py` es una auditoría de aciertos contra las listas de referencia de Icy Veins; la base actual es **495/518** aciertos (436 exactos), y `--min=497` falla hoy, así que no forma parte de `run_all.py`. Consulta [CONTRIBUTING.es.md](CONTRIBUTING.es.md) para la descripción de cada prueba.
 
 </details>
 
@@ -175,6 +176,7 @@ python tests/check_reference.py
 ├── data/                  # gear_data.json generado (los datos crudos se ignoran)
 ├── docs/                  # capturas para el README
 ├── legacy/                # implementación anterior, solo reliquias
+├── schemas/               # esquemas JSON de gear_data e intermedios
 ├── scripts/               # pipeline de datos, ranking y generador de página
 ├── src/                   # fuente Vite: index.html, styles/, js/
 ├── tests/                 # pruebas de humo y regresión con Playwright

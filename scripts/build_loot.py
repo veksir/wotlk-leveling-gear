@@ -2,6 +2,7 @@
 import json
 import re
 from pathlib import Path
+from validate_data import validate_document
 
 ROOT = Path(__file__).resolve().parent.parent
 SRC = ROOT / "data" / "raw_atlasloot_wrath.lua"
@@ -76,6 +77,7 @@ def main():
         if z["type"] == "Raid" and not z["lv"]:
             z["lv"] = [80, 80]
         out.append(z)
+    validate_document("loot_wrath", out)
     OUT.write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     print("zonas", len(out), "jefes", sum(len(z["bosses"]) for z in out), "objetos", sum(len(i) for z in out for i in z["bosses"].values()))
 

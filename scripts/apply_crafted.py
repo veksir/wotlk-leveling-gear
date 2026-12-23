@@ -11,6 +11,7 @@ import sys
 from pathlib import Path
 
 from sources import fetch_text
+from validate_data import validate_document
 
 DATA = Path(__file__).resolve().parent.parent / "data" / "gear_data.json"
 SKILLS = {164, 165, 171, 197, 202, 333, 755, 773}  # herrería, peletería, alquimia, sastrería, ingeniería, encantamiento, joyería, inscripción
@@ -46,6 +47,7 @@ def main():
         it.pop("raid", None)
         n += 1
         bop += c["bop"]
+    validate_document("gear_data", data)
     DATA.write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     print("objetos fabricados marcados:", n, "· solo para quien tiene la profesión (BoP):", bop)
 
