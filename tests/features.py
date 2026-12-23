@@ -85,12 +85,43 @@ def main():
         }""")
         assert not armor, "armadura de tipo incorrecto: " + str(armor)
 
-        # Anillos de equipamiento único: nunca dos «Ashen Band» a la vez (comparten restricción en el juego)
-        ashen = page.evaluate("""() => Object.keys(DATA.specs).filter((k) => {
-          const g = computeGear(DATA.specs[k], { level: 80, faction: "horde", scope: "raid", phase: 4, pvp: false });
-          return ["ring1", "ring2"].filter((s) => g.slots[s] && g.slots[s].list[0] && /^Ashen Band of /.test(g.slots[s].list[0].it.n)).length > 1;
-        })""")
-        assert not ashen, "dos Ashen Band a la vez en: " + str(ashen)
+        # Familias únicas: una Ashen Band equipada bloquea las demás; Tu ruta mide contra el hueco real,
+        # las listas de anillos y alternativas BiS no repiten familia y siempre queda un anillo no único.
+        unique = page.evaluate("""() => {
+          const Ashen = (e) => /^Ashen Band of /.test(e.it.n), bad = {row: [], nonunique: [], gain: [], helper: [], own: [], lists: [], bis: [], setup: []};
+          for (const key of Object.keys(DATA.specs)) {
+            const i = key.indexOf("|"), sp = DATA.specs[key];
+            state.cls = key.slice(0, i); state.spec = key.slice(i + 1); state.level = 80; state.faction = "horde";
+            Object.keys(state.gear).forEach((k) => delete state.gear[k]);
+            const g = computeGear(sp, {level: 80, faction: "horde", scope: "raid", phase: 4, pvp: false});
+            const l1 = g.slots.ring1 && g.slots.ring1.list || [], l2 = g.slots.ring2 && g.slots.ring2.list || [];
+            if (l1.some(Ashen) && l2.some(Ashen)) bad.lists.push(key);
+            for (const l of [l1, l2]) if (l.filter(Ashen).length > 1) bad.lists.push(key + " dup");
+            const ashen = l1.concat(l2).find(Ashen);
+            if (!ashen) { bad.setup.push(key); continue; }
+            state.gear[gearKey()] = {ring1: ashen.id, ring2: "45471"};
+            const d = bisData(BIS_PHASES[4]), row = d.rows.find((r) => r.slot === "ring1");
+            if (!row) { bad.setup.push(key + " row"); continue; }
+            const w = weightsFor(sp, false, 80), cur = rowCurrent(row, sp, w), ups = rowUpgrades(row, d, sp, w, cur);
+            if (ups.some(Ashen)) bad.row.push(key);
+            const nu = ups.find((u) => !Ashen(u));
+            if (!nu) { bad.nonunique.push(key); continue; }
+            const weak = cur.bySlot.ring2 ? bisScore(sp, w, cur.bySlot.ring2) : 0;
+            const want = weak > 0 ? (nu.sc - weak) / weak : Infinity;
+            if (!(want === Infinity ? nu.gain === Infinity : Math.abs(nu.gain - want) < 1e-9)) bad.gain.push([key, nu.it.n, nu.gain, want]);
+            const other = g.pools.ring.find((e) => Ashen(e) && e.id !== ashen.id);
+            if (other) {
+              if (!conflictsWithEquipped(other.it, "ring2", cur)) bad.helper.push(key);
+              if (conflictsWithEquipped(other.it, "ring1", cur)) bad.own.push(key);
+            }
+            for (const r of d.rows) { const fams = new Set(); for (const e of r.list) { const f = uniqueFamily(e.it); if (f && fams.has(f)) bad.bis.push(key + ":" + r.slot); fams.add(f); } }
+          }
+          return bad;
+        }""")
+        assert not unique["setup"] and not unique["row"] and not unique["lists"] and not unique["bis"], "familias únicas en equipo/BiS: " + str(unique)
+        assert not unique["nonunique"], "sin anillo no único recomendado: " + str(unique["nonunique"])
+        assert not unique["gain"], "ganancia de anillo contra hueco equivocado: " + str(unique["gain"])
+        assert not unique["helper"] and not unique["own"], "conflictsWithEquipped incorrecto: " + str(unique)
 
         equipped = page.evaluate("""() => {
           const paladin = DATA.specs["Paladin|Holy"];

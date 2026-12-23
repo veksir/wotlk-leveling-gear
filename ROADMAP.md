@@ -45,7 +45,7 @@ Este archivo es un snapshot para trabajar sin acceso a GitHub. Si cambia una iss
 
 - [x] [#8](https://github.com/veksir/wotlk-leveling-gear/issues/8) Validación central de armas y slots.
 - [x] [#9](https://github.com/veksir/wotlk-leveling-gear/issues/9) Validar equipo importado por texto, hash y WowSims.
-- [ ] [#10](https://github.com/veksir/wotlk-leveling-gear/issues/10) Validar candidatos del editor y `setEquipped`.
+- [x] [#10](https://github.com/veksir/wotlk-leveling-gear/issues/10) Validar candidatos del editor y `setEquipped`.
 - [ ] [#11](https://github.com/veksir/wotlk-leveling-gear/issues/11) Respetar familias únicas en Tu ruta y alternativas.
 - [ ] [#12](https://github.com/veksir/wotlk-leveling-gear/issues/12) Mostrar bloqueo por profesión en el buscador.
 - [ ] [#13](https://github.com/veksir/wotlk-leveling-gear/issues/13) Mostrar pesos efectivos según el nivel.

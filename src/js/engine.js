@@ -1,5 +1,5 @@
 import { DATA } from "./data.js";
-import { state, gearItem, itemHands, levelItem, specSlots, poolOfSlot, titanGrip, pctDiff, zoneOf, L, ITEM_URL, t, profLocked } from "./core.js";
+import { state, gearItem, itemHands, levelItem, specSlots, poolOfSlot, titanGrip, pctDiff, zoneOf, L, ITEM_URL, t, profLocked, equippedMap } from "./core.js";
 import { averageItemLevel, isHeroicOnlyDrop, heroicRequirement } from "./heroic.js";
 const ENG = DATA.engine;
 
@@ -8,6 +8,28 @@ const GEAR_ITEMS = Object.assign({}, DATA.items, DATA.heirlooms);
 const ARMOR_KEYS = ["head", "shoulder", "chest", "wrist", "hands", "waist", "legs", "feet", "back"];
 const SHIELD_CLASSES = ["Warrior", "Paladin", "Shaman"];
 const DW_CLASSES = ["Rogue", "Warrior", "Death Knight", "Hunter"];
+
+const UNIQUE_FAMILIES = [[/^Ashen Band of /, "ashen"]];
+
+function uniqueFamily(it) {
+  const n = it && it.n;
+  if (!n) return null;
+  const f = UNIQUE_FAMILIES.find(([re]) => re.test(n));
+  return f ? f[1] : null;
+}
+
+function conflictsWithEquipped(it, slot, cur) {
+  if (!it) return false;
+  const fam = uniqueFamily(it), map = Object.assign({}, equippedMap());
+  if (cur && cur.bySlot) Object.keys(cur.bySlot).forEach((sl) => { if (cur.bySlot[sl]) map[sl] = cur.bySlot[sl]; });
+  for (const sl in map) {
+    if (sl === slot) continue;
+    const v = map[sl], eit = v && v.it ? v.it : (v && v.n ? v : (typeof v === "string" || typeof v === "number" ? gearItem(v) : null));
+    if (!eit) continue;
+    if (eit.n === it.n || (fam && uniqueFamily(eit) === fam)) return true;
+  }
+  return false;
+}
 
 function canDualWield(spec) {
   return !!(spec && (spec.off === "dw" || DW_CLASSES.includes(spec.cls)));
@@ -307,7 +329,6 @@ function jointOptimize(spec, w, caps, sb, slots, pools, opts) {
     capKeys.forEach((k) => { fixedStats[k] = (fixedStats[k] || 0) + ((e.it.st || {})[k] || 0); });
     if (setIds && setIds.has(e.id)) fixedSet++;
   });
-  const fam = (e) => (/^Ashen Band of /.test(e.it.n) ? "ashen" : null);
   // candidatos: los mejores por puntuación base, los que más aportan a un tope y las mejores piezas del set
   const cands = {};
   opt.forEach((s) => {
@@ -339,7 +360,7 @@ function jointOptimize(spec, w, caps, sb, slots, pools, opts) {
       cands[s].forEach((e) => {
         if (s === "ring2") {
           const r1 = st.sel.ring1;
-          if (r1 && (r1 === e || r1.it.n === e.it.n || (fam(r1) && fam(r1) === fam(e)))) return;
+          if (r1 && (r1 === e || r1.it.n === e.it.n || (uniqueFamily(r1.it) && uniqueFamily(r1.it) === uniqueFamily(e.it)))) return;
         }
         const stats = Object.assign({}, st.stats);
         capKeys.forEach((k) => { stats[k] = (stats[k] || 0) + ((e.it.st || {})[k] || 0); });
@@ -353,10 +374,27 @@ function jointOptimize(spec, w, caps, sb, slots, pools, opts) {
   if (!beam.length) return slots;
   let best = beam[0], bestV = -Infinity;
   beam.forEach((st) => { const v = evaluate(st, true); if (v > bestV) { bestV = v; best = st; } });
-  const out = Object.assign({}, slots);
+  const out = Object.assign({}, slots), pairFams = {}, clash = (a, b) => !!a && !!b && !!uniqueFamily(a.it) && uniqueFamily(a.it) === uniqueFamily(b.it);
   opt.forEach((s) => {
     const chosen = best.sel[s];
-    out[s] = { list: [chosen].concat(slots[s].list.filter((e) => e !== chosen)), info: slots[s].info };
+    if (!chosen) { out[s] = slots[s]; return; }
+    let list = [chosen].concat(slots[s].list.filter((e) => e !== chosen));
+    if (s.startsWith("ring") || s.startsWith("trinket")) {
+      const group = s.replace(/\d$/, ""), otherKey = s.endsWith("1") ? s.slice(0, -1) + "2" : s.slice(0, -1) + "1";
+      const other = best.sel[otherKey] || (slots[otherKey] && slots[otherKey].list[0]);
+      const fams = pairFams[group] || (pairFams[group] = new Set());
+      [group + "1", group + "2"].forEach((k) => { const c = best.sel[k]; if (c && uniqueFamily(c.it)) fams.add(uniqueFamily(c.it)); });
+      list = list.filter((e, i) => {
+        if (i === 0) return true;
+        if (clash(other, e)) return false;
+        const f = uniqueFamily(e.it);
+        if (!f) return true;
+        if (fams.has(f)) return false;
+        fams.add(f);
+        return true;
+      });
+    }
+    out[s] = { list, info: slots[s].info };
   });
   return out;
 }
@@ -457,7 +495,7 @@ function computeGear(spec, o) {
     });
   }
   const buildSlots = () => {
-    const out = {};
+    const out = {}, pairFams = {};
     const mainBest = (pools.mainhand || [])[0];
     const twoHandMain = !!mainBest && itemHands(mainBest.it) === 2;
     const tg = titanGrip(spec, o.level);
@@ -469,11 +507,23 @@ function computeGear(spec, o) {
       let list = pool;
       if (slot.startsWith("ring") || slot.startsWith("trinket")) {
         // Equipamiento único: los anillos «Ashen Band» de Ashen Verdict comparten restricción (solo se lleva uno).
-        const fam = (e) => (/^Ashen Band of /.test(e.it.n) ? "ashen" : null);
+        const clash = (a, b) => !!a && !!b && !!uniqueFamily(a.it) && uniqueFamily(a.it) === uniqueFamily(b.it);
         const first = pool[0];
-        const second = first ? pool.find((e) => e !== first && !(fam(first) && fam(e) === fam(first))) : null;
+        const second = first ? pool.find((e) => e !== first && !clash(first, e)) : null;
         const rest = pool.filter((e) => e !== first && e !== second);
-        list = (slot.endsWith("1") ? [first] : [second]).concat(rest).filter(Boolean);
+        const top = slot.endsWith("1") ? first : second, other = slot.endsWith("1") ? second : first;
+        const group = slot.replace(/\d$/, "");
+        const fams = pairFams[group] || (pairFams[group] = new Set());
+        if (top && uniqueFamily(top.it)) fams.add(uniqueFamily(top.it));
+        const tail = rest.filter((e) => {
+          if (clash(other, e)) return false;
+          const f = uniqueFamily(e.it);
+          if (!f) return true;
+          if (fams.has(f)) return false;
+          fams.add(f);
+          return true;
+        });
+        list = [top].concat(tail).filter(Boolean);
       }
       out[slot] = { list, info: info[src] || null };
     });
@@ -567,4 +617,4 @@ const GEM_FAMILY = [[/Cardinal Ruby/i, ["red"]], [/Majestic Zircon/i, ["blue"]],
 
 const gemColors = (name) => { const f = GEM_FAMILY.find(([re]) => re.test(name || "")); return f ? f[1] : []; };
 
-export { ENG, GEAR_ITEMS, ARMOR_KEYS, SHIELD_CLASSES, DW_CLASSES, canUseInSlot, itemFactions, armorUnlock, preferredArmor, armorFactor, weightsFor, gemContext, scoreParts, isRelevant, availableLevel, poolsFor, ARMOR_PENALTY_SCALE, softArmor, SUFFIX_SLOPE, SUFFIXES, withSuffix, FRESH_CURRENCIES, FROST_CUR, raidGated, freshAccessible, evalItem, BEAM_SLOTS, jointOptimize, evalListCache, evaluatedItems, computeGear, GEM_FAMILY, gemColors };
+export { ENG, GEAR_ITEMS, ARMOR_KEYS, SHIELD_CLASSES, DW_CLASSES, uniqueFamily, conflictsWithEquipped, canUseInSlot, itemFactions, armorUnlock, preferredArmor, armorFactor, weightsFor, gemContext, scoreParts, isRelevant, availableLevel, poolsFor, ARMOR_PENALTY_SCALE, softArmor, SUFFIX_SLOPE, SUFFIXES, withSuffix, FRESH_CURRENCIES, FROST_CUR, raidGated, freshAccessible, evalItem, BEAM_SLOTS, jointOptimize, evalListCache, evaluatedItems, computeGear, GEM_FAMILY, gemColors };
