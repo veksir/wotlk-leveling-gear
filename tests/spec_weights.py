@@ -38,6 +38,35 @@ def main():
         # Por debajo de 80 manda el peso del rol; a 80, el de la especialidad (el valor concreto se calibra con las guías).
         assert levels["low"] == levels["role"] and levels["cap"] == levels["spec"] and levels["cap"] != levels["low"], levels
 
+        # La UI de pesos muestra los pesos efectivos del nivel actual y respeta overrides/reset.
+        ui = page.evaluate("""() => {
+          const key = "Warrior|Fury", sp = DATA.specs[key];
+          state.cls = sp.cls; state.spec = sp.name; state.faction = "horde"; state.level = 40; state.wOverride = {};
+          render();
+          const read = () => {
+            const w = weightsFor(sp, false, state.level), vals = {};
+            document.querySelectorAll("#wGrid input").forEach((i) => { vals[i.dataset.k] = Number(i.value); });
+            return {vals, w};
+          };
+          const low = read();
+          const crit = document.querySelector('#wGrid input[data-k="crit"]');
+          crit.value = "1.5"; crit.dispatchEvent(new Event("change", {bubbles: true}));
+          const lowOv = read();
+          state.level = 80; render();
+          const highOv = read();
+          document.getElementById("wReset").click();
+          const high = read();
+          state.level = 40; render();
+          const lowAgain = read();
+          return {low, lowOv, highOv, high, lowAgain, w40: weightsFor(sp, false, 40), w80: weightsFor(sp, false, 80)};
+        }""")
+        for got_key in ("low", "lowOv", "highOv", "high", "lowAgain"):
+            got = ui[got_key]["vals"]
+            w = ui[got_key]["w"]
+            assert got and all(abs(v - w[k]) < 1e-9 for k, v in got.items()), (got_key, got, w)
+        assert abs(ui["lowOv"]["vals"]["crit"] - 1.5) < 1e-9 and abs(ui["highOv"]["vals"]["crit"] - 1.5) < 1e-9, (ui["lowOv"], ui["highOv"])
+        assert abs(ui["high"]["vals"]["crit"] - ui["w80"]["crit"]) < 1e-9 and abs(ui["lowAgain"]["vals"]["crit"] - ui["w40"]["crit"]) < 1e-9, (ui["high"], ui["lowAgain"])
+
         # Todas las especialidades producen un set completo a nivel 80 con bandas.
         incomplete = page.evaluate("""() => Object.entries(DATA.specs).filter(([k, spec]) => {
           const g = computeGear(spec, {level: 80, faction: "horde", scope: "raid", phase: 0, pvp: false});
