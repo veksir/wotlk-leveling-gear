@@ -1,6 +1,37 @@
 import { DATA } from "./data.js";
 
 const runtime = { lastGear: null, lastEquip: null, render: null };
+let gearEntryValidator = null;
+const setGearEntryValidator = (fn) => { gearEntryValidator = fn; };
+
+function pruneGearState() {
+  if (!gearEntryValidator) return 0;
+  let removed = 0;
+  const clean = {};
+  Object.entries(state.gear || {}).forEach(([key, entries]) => {
+    const spec = DATA.specs[key];
+    if (!spec || !entries || typeof entries !== "object" || Array.isArray(entries)) { removed++; return; }
+    const g = {};
+    Object.entries(entries).forEach(([slot, id]) => {
+      if (gearEntryValidator(slot, String(id), spec, state.level)) g[slot] = String(id);
+      else removed++;
+    });
+    clean[key] = g;
+  });
+  const cleanGems = {};
+  Object.entries(state.gems || {}).forEach(([key, gs]) => {
+    const spec = DATA.specs[key];
+    if (!spec || !gs || typeof gs !== "object" || Array.isArray(gs)) { removed++; return; }
+    const g = clean[key] || {}, cg = {};
+    Object.entries(gs).forEach(([slot, info]) => {
+      if (g[slot] && info && String(info.id) === String(g[slot])) cg[slot] = info;
+      else removed++;
+    });
+    if (Object.keys(cg).length) cleanGems[key] = cg;
+  });
+  if (removed) { state.gear = clean; state.gems = cleanGems; }
+  return removed;
+}
 const STORE = { cls: "wotlk-gear-class", spec: "wotlk-gear-spec", level: "wotlk-gear-level", faction: "wotlk-gear-faction", lang: "wotlk-gear-lang", scope: "wotlk-gear-scope", phase: "wotlk-gear-phase", pvp: "wotlk-gear-pvp", alts: "wotlk-gear-alts", dungeon: "wotlk-gear-dungeon", gear: "wotlk-gear-equipped", onlyUp: "wotlk-gear-onlyup", showOffspec: "wotlk-gear-show-offspec", showHeirlooms: "wotlk-gear-show-heirlooms", fresh: "wotlk-gear-fresh", lootSlot: "wotlk-gear-loot-slot", lootSort: "wotlk-gear-loot-sort", bisPhase: "wotlk-gear-bis-phase", weights: "wotlk-gear-weights", gems: "wotlk-gear-gems", gemInfo: "wotlk-gear-gem-info", bisGuide: "wotlk-gear-bis-guide", embTypes: "wotlk-gear-emblem-types", embOnlyPhase: "wotlk-gear-emblem-phase", embAllSpecs: "wotlk-gear-emblem-allspecs", pvpTypes: "wotlk-gear-pvp-types", pvpAllSpecs: "wotlk-gear-pvp-allspecs", profs: "wotlk-gear-professions" };
 
 
@@ -496,6 +527,8 @@ function renderSeg(el, options, current, onPick) {
 
 
 function persist() {
+  const removed = pruneGearState();
+  if (removed && runtime.gearPruned) runtime.gearPruned(removed);
   save(STORE.cls, state.cls);
   save(STORE.spec, state.spec);
   save(STORE.level, String(state.level));
@@ -545,4 +578,4 @@ function scheduleRefresh() {
   }, 600);
 }
 
-export { runtime, STORE, I18N, SLOT_LABEL, STAT_LABEL, STATS_EN, FACTION_HEIRLOOM, $, classesEl, specsEl, factionsEl, slotsEl, levelInput, levelRange, levelNumber, bracketLabel, classNote, statList, statsHint, dungeonList, heirloomPanel, heirloomList, slotCount, load, save, esc, state, STAT_ORDER, QUALITY_COLOR, allSpecsFor, specFor, clampLevel, t, applyLanguage, armorText, bracketName, bracketAdvice, bracketFor, qColor, ICON_LOCAL, iconSrc, iconHtml, itemLink, statLine, ITEM_URL, L, gearItem, itemHands, levelItem, zoneOf, specSlots, PROFS, profName, profLocked, poolOfSlot, gearKey, equippedMap, currentSpec, titanGrip, equippedMainTwoHand, clearLootUndo, renderLootUndo, pctDiff, renderSeg, persist, eqNorm, refreshTimer, scheduleRefresh };
+export { runtime, STORE, I18N, SLOT_LABEL, STAT_LABEL, STATS_EN, FACTION_HEIRLOOM, $, classesEl, specsEl, factionsEl, slotsEl, levelInput, levelRange, levelNumber, bracketLabel, classNote, statList, statsHint, dungeonList, heirloomPanel, heirloomList, slotCount, load, save, esc, state, STAT_ORDER, QUALITY_COLOR, allSpecsFor, specFor, clampLevel, t, applyLanguage, armorText, bracketName, bracketAdvice, bracketFor, qColor, ICON_LOCAL, iconSrc, iconHtml, itemLink, statLine, ITEM_URL, L, gearItem, itemHands, levelItem, zoneOf, specSlots, PROFS, profName, profLocked, poolOfSlot, gearKey, equippedMap, currentSpec, titanGrip, equippedMainTwoHand, clearLootUndo, renderLootUndo, pctDiff, renderSeg, persist, eqNorm, refreshTimer, scheduleRefresh, setGearEntryValidator, pruneGearState };

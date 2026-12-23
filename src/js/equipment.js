@@ -20,6 +20,21 @@ function equipPools(it, spec, level) {
   return [];
 }
 
+function validateGearEntry(slot, id, spec, level, faction = state.faction) {
+  const lv = Number(level);
+  if (!spec || !(lv >= 1 && lv <= 80)) return false;
+  const source = id != null && gearItem(String(id));
+  if (!source) return false;
+  if (!specSlots(spec).includes(slot)) return false;
+  if (source.cl && !source.cl.includes(spec.cls)) return false;
+  const fs = itemFactions(source);
+  if (!(fs.has("both") || fs.has(faction || "both"))) return false;
+  const it = levelItem(source, lv);
+  if (!canUseInSlot(it, slot, spec, lv)) return false;
+  const al = availableLevel(it, spec);
+  return al !== null && lv >= al;
+}
+
 function evalEquip(it, spec, w, o) {
   if (it.re) it = withSuffix(it, w);
   if (it.cl && !it.cl.includes(spec.cls)) return null;
@@ -90,4 +105,4 @@ function targetEquipSlot(spec, pk) {
   return pk[0] || "";
 }
 
-export { SHIELD_CLASSES, DW_CLASSES, CLASS_RELIC, CLASS_RANGED, equipPools, evalEquip, candCache, candidates, equippedEntry, lootFilterForSlot, slotScore, targetEquipSlot };
+export { SHIELD_CLASSES, DW_CLASSES, CLASS_RELIC, CLASS_RANGED, equipPools, validateGearEntry, evalEquip, candCache, candidates, equippedEntry, lootFilterForSlot, slotScore, targetEquipSlot };
