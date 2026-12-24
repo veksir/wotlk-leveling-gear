@@ -128,7 +128,7 @@ python tests/run_all.py
 - `tests/reference_ids.py`: validates that every ID reference exists, has the right name, and belongs to a compatible slot.
 - `tests/spec_weights.py`: all 31 level-80 specializations and the UI effective weights by level, with overrides and reset.
 - `tests/fresh80.py`: Fresh 80 coverage for all 31 specializations and both factions, plus the checkbox, route, persistence, and disabling in PvP/With raids.
-- `tests/bis.py`, `tests/extras.py`, and `tests/ux.py`: feature, ranking, and usability regressions; `ux.py` also checks `localStorage` sanitization against malformed shapes, wrong types, and malicious values without XSS.
+- `tests/bis.py`, `tests/extras.py`, and `tests/ux.py`: feature, ranking, and usability regressions; `ux.py` also checks `localStorage` sanitization against malformed shapes, wrong types, and malicious values without XSS, plus offline local tooltips in ES/EN.
 - `tests/import_bis.py` and `tests/icons.py`: per-phase guide importer and optional embedded icon build.
 - `tests/schemas.py`: validates the schemas and checks that errors report the path and field.
 - `tests/run_all.py` runs the full suite.
@@ -154,7 +154,7 @@ Do **not** edit `tolltip.html` by hand. It is generated. After changing the sour
 - Add new UI text to the `I18N` object in `src/js/core.js` for **both** Spanish and English.
 - Keep slot, stat, source, and bracket labels consistent between languages.
 - Check the page at desktop and mobile widths.
-- Preserve the item tooltip behavior (`rel="lvl=N noopener"` for heirlooms, `rel="noopener"` for regular items).
+- Preserve the item tooltip behavior (`rel="lvl=N noopener"` for heirlooms, `rel="noopener"` for regular items, and `data-item` for local tooltips).
 
 ## Commit style
 

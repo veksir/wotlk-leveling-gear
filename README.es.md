@@ -34,7 +34,7 @@ Incluye las 10 clases de WotLK, 31 especialidades, niveles 1–80, Horda/Alianza
 - **BiS por fase**: Recién 80, Heroicas, T7, T8, T9 y T10, con BiS, BiS² y alternativas.
 - **Modelo de equipo**: gemas, meta-gemas, encantamientos, bonus de set, procs de abalorios, topes de golpe/pericia y reliquias de clase.
 - **Buscador de botín**: elige una mazmorra o banda y compara cada drop con tu pieza equipada.
-- **Una sola página**: sin backend, sin servidor y con las fuentes incrustadas. Tooltips e iconos vienen de EVOWOW; los iconos se pueden incrustar para uso sin conexión.
+- **Una sola página**: sin backend, sin servidor, sin scripts externos y con las fuentes incrustadas. Los tooltips son locales; los iconos se pueden incrustar para uso sin conexión.
 
 <a id="inicio-rapido"></a>
 ## Inicio rápido
@@ -43,7 +43,7 @@ Incluye las 10 clases de WotLK, 31 especialidades, niveles 1–80, Horda/Alianza
 2. Abre `tolltip.html` en el navegador.
 3. Elige clase, especialidad, nivel, facción y modo de contenido. A nivel 80, introduce tu equipo actual para usar la ruta y las pestañas BiS.
 
-La página funciona sin servidor local. Los tooltips e iconos vienen de EVOWOW; los iconos se pueden incrustar para uso sin conexión con `--icons`.
+La página funciona sin servidor local ni scripts externos. Los tooltips son locales; los iconos se pueden incrustar para uso sin conexión con `--icons`.
 
 <a id="funciones"></a>
 ## Funciones
@@ -83,16 +83,16 @@ La página funciona sin servidor local. Los tooltips e iconos vienen de EVOWOW; 
 
 - **Buscador de botín**: elige una mazmorra o banda y compara cada drop con tu pieza equipada; el botín fuera de especialidad queda oculto por defecto.
 - **Filtro de facción y bilingüe**: Horda/Alianza, interfaz español/inglés, iconos, calidad, nivel de objeto, estadísticas y fuente.
-- **Tooltips de EVOWOW** para todos los objetos, con diseño adaptable y selección guardada en `localStorage`.
+- **Tooltips locales** para todos los objetos en español e inglés, con diseño adaptable y selección guardada en `localStorage`.
 - **Navegación y diseño**: pestañas de texto para ruta, ranking, Emblemas, PvP, gemas, equipo recomendado y botín; barra de secciones fija, filtros plegables en móvil que recuerdan tu elección, foco de teclado visible, texto mínimo de 11 px, objetivos táctiles más grandes e impresión limpia.
-- **Diseño visual (v2)**: paleta neutra con colores de significado (oro = etapa actual, verde = slot al máximo, ámbar = hay mejora, colores de calidad solo en nombres de objeto), tipografía Alegreya, sin mayúsculas forzadas y solo tres radios de borde. El paso 3 de «Tu ruta» es un tablero de slots con icono (el del objeto de EVOWOW sobre una silueta de respaldo cuando no hay conexión), estado y porcentaje de mejora, con un panel de detalle del slot, el plan de farmeo en lista con iconos de origen y el buscador con icono. Las gemas se muestran con iconos y un aviso claro del estado de la meta-gema; las gemas recomendadas por color quedan plegadas.
+- **Diseño visual (v2)**: paleta neutra con colores de significado (oro = etapa actual, verde = slot al máximo, ámbar = hay mejora, colores de calidad solo en nombres de objeto), tipografía Alegreya, sin mayúsculas forzadas y solo tres radios de borde. El paso 3 de «Tu ruta» es un tablero de slots con icono (el del objeto local sobre una silueta de respaldo cuando no hay conexión), estado y porcentaje de mejora, con un panel de detalle del slot, el plan de farmeo en lista con iconos de origen y el buscador con icono. Las gemas se muestran con iconos y un aviso claro del estado de la meta-gema; las gemas recomendadas por color quedan plegadas.
 - **Sin backend**: una sola página generada, sin servidor y con las fuentes incrustadas.
 
 <details>
 <summary><strong>Funciones avanzadas y opcionales</strong></summary>
 
 - **Guías BiS por fase**: solo la guía de T10 viene con el repositorio. Para añadir otra fase, pega su lista en un archivo de texto (`Cabeza: Objeto A; Objeto B`, un slot por línea), ejecuta `python scripts/import_bis_list.py "Paladin|Protection" PR lista.txt` y después `python scripts/build_all.py`. La lista se guarda en `data/reference_bis_phases.json`; haz commit de ese archivo si quieres que la guía se publique.
-- **Iconos sin conexión**: `python scripts/fetch_icons.py` descarga los iconos que usa BiS por fase a `assets/icons/`; `python scripts/build_all.py` los incrusta automáticamente. La página crece varios MB; sin iconos, se cargan desde EVOWOW.
+- **Iconos sin conexión**: `python scripts/fetch_icons.py` descarga los iconos que usa BiS por fase a `assets/icons/`; `python scripts/build_all.py` los incrusta automáticamente. La página crece varios MB; sin iconos, se muestra un marcador local.
 - **HTML comprimido**: `python scripts/build_all.py` escribe un `tolltip.html` comprimido. `python scripts/build_page.py --plain` lo escribe sin comprimir.
 
 </details>
@@ -197,7 +197,7 @@ python tests/check_reference.py
 
 - **Objetos**: [wow-classic-items](https://github.com/nexus-devs/wow-classic-items), desde `data/json/data.json` y `data/json/zones.json`.
 - **Tablas de botín**: [AtlasLootClassic](https://github.com/Hoizame/AtlasLootClassic).
-- **Tooltips e iconos**: [EVOWOW](https://wotlk.evowow.com/).
+- **Enlaces a objetos e iconos**: [EVOWOW](https://wotlk.evowow.com/).
 - **Estadísticas de reliquias**: tablas por nivel de [WoWWiki archive](https://wowwiki-archive.fandom.com/) y la [API de tooltips de Wowhead WotLK](https://www.wowhead.com/wotlk).
 - **Pesos de nivel 80**: [Icy Veins WotLK Classic](https://www.icy-veins.com/wotlk-classic/), calibrados con valores EP de [WowSims](https://wowsims.github.io/wotlk/) cuando hay datos. Ver `data/spec_weights.json` y `data/reference_spec_stats.json`.
 - **Gemas, sets, abalorios y meta-gemas de referencia**: guardados en `data/reference_gems.json`, `data/reference_sets.json`, `data/reference_trinkets.json` y `data/reference_meta_gems.json`, con sus fuentes en cada archivo.

@@ -47,6 +47,7 @@ def main():
         errors = []
         page.on("pageerror", lambda e: errors.append(str(e)))
         page.goto(URL, wait_until="load")
+        page.wait_for_function("typeof DATA !== 'undefined' && typeof gemContext === 'function'", timeout=20000)
         r = page.evaluate(JS)
         assert r["chaoticNoActivate"]["meta"] == 0, r["chaoticNoActivate"]
         assert r["chaoticActivate"]["meta"] > 0 and r["chaoticActivate"]["metaPlan"] == "colors", r["chaoticActivate"]

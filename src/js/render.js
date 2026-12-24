@@ -318,6 +318,7 @@ function render() {
   void slotsEl.offsetWidth;
   slotsEl.classList.add("reveal");
   scheduleRefresh();
+  document.dispatchEvent(new Event("wotlk:render"));
 }
 
 /* ---------- BiS por fase (estilo BiS-Tooltip) ---------- */

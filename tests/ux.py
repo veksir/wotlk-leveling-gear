@@ -16,7 +16,8 @@ def main():
     assert not tiny, f"hay tamaños de letra menores de 11px: {tiny}"
     for tag in ('name="description"', 'name="theme-color"', 'rel="icon"', 'name="color-scheme"'):
         assert tag in index, tag
-    assert "power.js" in index and "defer" in index[index.index("power.js"):index.index("power.js") + 120]
+    assert "power.js" not in index and "evowow.com/static/widgets" not in index
+    assert not re.search(r'<script[^>]+src="https?://', index)
 
     with sync_playwright() as p:
         browser = p.chromium.launch()
@@ -137,6 +138,41 @@ def main():
         page.wait_for_timeout(150)
         assert page.evaluate("window.__xss || 0") == 0
         assert page.locator("#wGrid img").count() == 0
+
+        # Sin red externa: la página carga, los iconos son locales y el tooltip respeta ES/EN
+        external = []
+        def offline(route):
+            url = route.request.url
+            if url.startswith("http://127.0.0.1:") or url.startswith("data:") or url.startswith("blob:"):
+                route.continue_()
+            else:
+                external.append(url)
+                route.abort()
+        off = browser.new_page(viewport={"width": 1360, "height": 900})
+        off.route("**/*", offline)
+        off.on("pageerror", lambda e: errors.append(str(e)))
+        off.goto(URL, wait_until="load")
+        off.wait_for_function("typeof state !== 'undefined' && document.querySelectorAll('#slots a.item-name').length > 0", timeout=20000)
+        off.wait_for_timeout(300)
+        link = off.locator("#slots a.item-name").first
+        link.scroll_into_view_if_needed()
+        off.wait_for_timeout(100)
+        link.hover()
+        off.wait_for_selector("#itemTip", state="visible", timeout=3000)
+        tip_es = off.locator("#itemTip").inner_text()
+        assert "Nivel de objeto" in tip_es and "Estadísticas" in tip_es and "Fuente" in tip_es, tip_es
+        assert "undefined" not in tip_es and "NaN" not in tip_es, tip_es
+        off.locator('.lang-switch button[data-lang="en"]').click()
+        off.wait_for_timeout(200)
+        link = off.locator("#slots a.item-name").first
+        link.hover()
+        off.wait_for_selector("#itemTip", state="visible", timeout=3000)
+        tip_en = off.locator("#itemTip").inner_text()
+        assert "Item level" in tip_en and "Stats" in tip_en and "Source" in tip_en, tip_en
+        link.focus()
+        off.wait_for_selector("#itemTip", state="visible", timeout=3000)
+        assert not external, external
+        off.close()
         browser.close()
     assert not errors, errors
     print("ux OK")

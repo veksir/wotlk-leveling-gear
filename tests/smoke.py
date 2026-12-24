@@ -13,7 +13,7 @@ def main():
         page = browser.new_page(viewport={"width": 1360, "height": 1000})
         page.add_init_script("localStorage.setItem('wotlk-gear-adv-open', '1')")  # «Más opciones» arranca cerrado
         page.on("pageerror", lambda e: errors.append(str(e)))
-        # Los fallos de red (fuentes, iconos y tooltips de EVOWOW) no son errores de la página.
+        # Los fallos de red externos no son errores de la página.
         page.on("console", lambda m: errors.append(m.text) if m.type == "error" and "Failed to load resource" not in m.text else None)
         page.goto(URL, wait_until="load")
         page.wait_for_timeout(1800)

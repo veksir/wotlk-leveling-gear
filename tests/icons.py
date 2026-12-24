@@ -60,8 +60,8 @@ def main():
             pg.on("pageerror", lambda e: errs.append(str(e)))
             pg.goto(built.as_uri(), wait_until="load")
             pg.wait_for_function("typeof iconSrc === 'function'", timeout=30000)
-            res = pg.evaluate("(n) => ({ local: iconSrc(n[0]).startsWith('data:image/jpeg;base64,'), remote: iconSrc('no_existe').startsWith('https://wotlk.evowow.com/') })", names)
-            assert res["local"] and res["remote"], res
+            res = pg.evaluate("(n) => ({ local: iconSrc(n[0]).startsWith('data:image/jpeg;base64,'), fallback: iconSrc('no_existe') })", names)
+            assert res["local"] and res["fallback"].startswith("data:image/svg+xml") and "evowow.com" not in res["fallback"], res
             b.close()
             assert not errs, errs
     print("icons OK")
