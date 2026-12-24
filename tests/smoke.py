@@ -89,8 +89,10 @@ def main():
         assert dw["frost"] == [1, 1], dw
         assert dw["fury"] == [2, 2] and dw["names"][0] != dw["names"][1], dw
         assert dw["low"] == [1, 1], dw
-        page.evaluate("""() => { state.cls = "Warrior"; state.spec = "Fury"; state.level = 80; state.gear = {}; render(); }""")
+        page.evaluate("""() => { state.cls = "Warrior"; state.spec = "Fury"; state.level = 80; state.scope = "noraid"; state.gear = {}; render(); }""")
         page.wait_for_timeout(200)
+        fury_notes = page.locator("#slots .alt-note").all_inner_texts()
+        assert not any("ignora este slot" in n.lower() or "ignore this slot" in n.lower() for n in fury_notes), fury_notes
         page.evaluate("""() => setEquipped("mainhand", "49623")""")
         page.wait_for_timeout(200)
         assert not page.locator("#eq-offhand").is_disabled(), "Titan's Grip no debe bloquear la mano secundaria"
@@ -102,6 +104,10 @@ def main():
         page.evaluate("""() => setEquipped("mainhand", "9413")""")
         page.wait_for_timeout(200)
         assert page.locator("#eq-offhand").is_disabled(), "sin Titan's Grip la mano secundaria debe bloquearse"
+        page.evaluate("""() => { state.cls = "Mage"; state.spec = "Frost"; state.level = 40; state.scope = "noraid"; state.gear = {}; render(); }""")
+        page.wait_for_timeout(200)
+        mage_notes = page.locator("#slots .alt-note").all_inner_texts()
+        assert any("ignora este slot" in n.lower() or "ignore this slot" in n.lower() for n in mage_notes), mage_notes
         page.evaluate("""() => { state.gear = {}; }""")
         assert not any(x["pvp"] for x in page.evaluate(gear, {"spec": "Warrior|Arms", "opts": {**base, "scope": "raid"}})), "PvP excluido por defecto"
         pvp_only = page.evaluate(gear, {"spec": "Warrior|Arms", "opts": {**base, "scope": "raid", "pvp": True}})
