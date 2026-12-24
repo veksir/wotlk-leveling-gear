@@ -51,6 +51,7 @@ def main():
         browser = p.chromium.launch()
         page = browser.new_page()
         page.goto((ROOT / "tolltip.html").as_uri(), wait_until="load")
+        page.wait_for_function("typeof DATA !== 'undefined' && typeof computeGear === 'function'", timeout=20000)
         for spec, ref in refs.items():
             if args and spec not in args:
                 continue
