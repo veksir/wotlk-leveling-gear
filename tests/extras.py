@@ -13,7 +13,7 @@ errors = []
 
 
 def main():
-    assert FILE.stat().st_size < 3_500_000, "tolltip.html debería ir comprimido y con iconos incrustados (< 3,5 MB)"
+    assert FILE.stat().st_size < 6_000_000, "tolltip.html debería ir comprimido y con todos los iconos incrustados (< 6 MB)"
     with sync_playwright() as p:
         browser = p.chromium.launch()
         page = browser.new_page(viewport={"width": 1360, "height": 1000})
@@ -21,6 +21,8 @@ def main():
         page.on("pageerror", lambda e: errors.append(str(e)))
         page.on("console", lambda m: errors.append(m.text) if m.type == "error" and "Failed to load resource" not in m.text else None)
         page.goto(URL, wait_until="load")
+        page.wait_for_function("typeof ICON_DATA === 'object' && Object.keys(ICON_DATA).length >= 2500", timeout=30000)
+        assert page.evaluate("Object.keys(ICON_DATA).length >= 2500"), "faltan iconos incrustados (ICON_DATA)"
         page.wait_for_timeout(1500)
         page.evaluate("document.getElementById('rankDetails').open = true")
         page.get_by_role("button", name="Paladin", exact=True).click()

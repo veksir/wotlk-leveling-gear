@@ -98,7 +98,7 @@ python tests/run_all.py
 - `src/styles/app.css`: todos los estilos de la página.
 - `src/styles/fonts.css`: declaraciones `@font-face` locales de las fuentes incluidas.
 - `assets/fonts/`: archivos WOFF2 de Cinzel y Source Sans 3 con sus licencias OFL.
-- `assets/icons/`: iconos de objeto opcionales que `scripts/build_all.py` incrusta automáticamente.
+- `assets/icons/`: todos los iconos JPEG de objetos y reliquias de subida (2.564 archivos) que `scripts/build_all.py` incrusta automáticamente.
 - `src/js/`: módulos ES del cliente (`core`, `data`, `engine`, `heroic`, `equipment`, `format`, `loot`, `bis`, `render`, `main`). `data.js` importa `data/gear_data.json`; `main.js` conecta los eventos y expone los globals de las pruebas.
 - `schemas/`: esquemas JSON (`gear_data`, `items`, `loot` y `loot_wrath`) que documentan la forma de los artefactos.
 - `scripts/build_all.py`: orquestador único; ordena descargas, datos, `apply_*`, validación de esquemas y página, con `--offline`, `--check` y backup/restauración.
@@ -110,7 +110,7 @@ python tests/run_all.py
 - `scripts/build_recommendations.py`: reglas por clase/especialidad, filtro de facción, elegibilidad de armadura/armas, puntuación y ranking. Las prioridades de nivel 80 están en `data/spec_weights.json`; también procesa gemas y meta-gemas de referencia, listas BiS y alternativas de encantamiento.
 - `scripts/apply_emblem_vendors.py`, `apply_crafted.py`, `apply_wintergrasp.py`, `apply_sources_gp.py` y `apply_race_masks.py`: completan fuentes, profesiones, PvP, vendedores y facción; se ejecutan en ese orden desde `build_all.py` y validan `gear_data.json` antes de escribirlo.
 - `scripts/import_bis_list.py`: importa una lista BiS por fase (`Cabeza: Objeto A; Objeto B`) a `data/reference_bis_phases.json`.
-- `scripts/fetch_icons.py`: descarga los iconos de fase opcionales a `assets/icons/`.
+- `scripts/fetch_icons.py`: descarga los iconos de objeto que falten desde EVOWOW; `fetch_icons_github.py` usa texturas fijadas de Blizzard con respaldo en EVOWOW.
 - `scripts/fetch_heirloom_stats.py`: estadísticas de reliquias nivel a nivel desde WoWWiki archive y Wowhead; solo se ejecuta al actualizar `data/heirloom_stats.json`.
 - `scripts/build_page.py`: ejecuta el build single-file de Vite, comprime el módulo con gzip dentro de un bootstrap pequeño y escribe `tolltip.html`; `--plain` omite la compresión y `--icons assets/icons` incrusta los iconos descargados.
 - `tests/smoke.py`: prueba de humo en navegador.
@@ -129,7 +129,7 @@ python tests/run_all.py
 - `tests/spec_weights.py`: las 31 especialidades a nivel 80 y los pesos efectivos de la UI por nivel, con overrides y restablecimiento.
 - `tests/fresh80.py`: cobertura de Recién 80 en las 31 especialidades y ambas facciones, además del checkbox, la ruta, la persistencia y su desactivación en PvP/«Con bandas».
 - `tests/bis.py`, `tests/extras.py` y `tests/ux.py`: regresiones de funcionalidades, ranking y usabilidad; `ux.py` también comprueba la limpieza de `localStorage` ante formas, tipos y valores maliciosos sin XSS, y los tooltips locales sin conexión en ES/EN.
-- `tests/import_bis.py` y `tests/icons.py`: importador de guías por fase y build opcional con iconos incrustados.
+- `tests/import_bis.py` y `tests/icons.py`: importador de guías por fase; `icons.py` comprueba cobertura completa de iconos, magic bytes JPEG, `ICON_DATA` incrustado, iconos offline de la UI, descargador y build con iconos.
 - `tests/schemas.py`: valida los esquemas y comprueba que los errores indiquen ruta y campo.
 - `tests/run_all.py` ejecuta la suite completa.
 

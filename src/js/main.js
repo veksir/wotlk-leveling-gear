@@ -276,4 +276,4 @@ renderFactions();
 renderOptions();
 runtime.render();
 
-Object.assign(window, { DATA }, core, engine, heroic, equipment, format, loot, bis, renderer, tooltip, { exportEquipText, parseEquipText, eqShareUrl, applyEquipHash, eqNorm, eqIndex, eqMsg });
+Object.assign(window, { DATA, ICON_DATA: ICON_LOCAL }, core, engine, heroic, equipment, format, loot, bis, renderer, tooltip, { exportEquipText, parseEquipText, eqShareUrl, applyEquipHash, eqNorm, eqIndex, eqMsg });

@@ -1,13 +1,13 @@
-"""Descarga los iconos de los objetos que muestra la página «BiS por fase» para poder incrustarlos y verlos sin internet.
+"""Descarga los iconos de todos los objetos y reliquias de subida del dataset para incrustarlos y verlos sin internet.
 
 Uso:
-    python scripts/build_page.py                 # la página debe estar construida (se usa para saber qué iconos hacen falta)
-    python scripts/fetch_icons.py                # descarga a assets/icons/  (omite los que ya existen)
+    python scripts/fetch_icons.py                # descarga a assets/icons/ (omite los que ya existen)
     python scripts/build_page.py --icons assets/icons
 
 Opciones: --base URL (origen de los iconos), --out DIR, --limit N, --list-only (solo muestra cuántos hacen falta).
-Requiere acceso a internet (EVOWOW) y Playwright (ya usado por las pruebas)."""
+Requiere acceso a internet (EVOWOW) para descargar los que falten."""
 import argparse
+import json
 import sys
 import time
 import urllib.error
@@ -18,19 +18,11 @@ ROOT = Path(__file__).resolve().parent.parent
 BASE = "https://wotlk.evowow.com/static/images/wow/icons/medium/"
 
 
-def needed_icons(page_path):
-    from playwright.sync_api import sync_playwright
-    with sync_playwright() as p:
-        browser = p.chromium.launch()
-        page = browser.new_page()
-        page.goto(Path(page_path).resolve().as_uri(), wait_until="load")
-        page.wait_for_function("typeof bisData === 'function' && document.querySelectorAll('#slots .slot').length > 0", timeout=30000)
-        icons = page.evaluate("""() => { const set = new Set();
-          for (const key of Object.keys(DATA.specs)) { const [c, s] = key.split('|'); state.cls = c; state.spec = s;
-            for (const ph of BIS_TABS) bisData(ph).rows.forEach((r) => r.list.forEach((e) => { if (e.it.i) set.add(e.it.i); })); }
-          return [...set].sort(); }""")
-        browser.close()
-    return icons
+def needed_icons():
+    data = json.loads((ROOT / "data" / "gear_data.json").read_text(encoding="utf-8"))
+    names = {v["i"].lower() for v in data.get("items", {}).values() if v.get("i")}
+    names.update(v["i"].lower() for v in data.get("heirlooms", {}).values() if v.get("i"))
+    return sorted(names)
 
 
 def main(argv=None):
@@ -41,7 +33,7 @@ def main(argv=None):
     ap.add_argument("--limit", type=int, default=0)
     ap.add_argument("--list-only", action="store_true")
     a = ap.parse_args(argv)
-    icons = needed_icons(a.page)
+    icons = needed_icons()
     todo = [i for i in icons if not (a.out / f"{i}.jpg").exists()]
     print(f"{len(icons)} iconos necesarios, {len(todo)} por descargar")
     if a.list_only:
@@ -49,16 +41,24 @@ def main(argv=None):
     a.out.mkdir(parents=True, exist_ok=True)
     ok = fail = 0
     for name in (todo[: a.limit] if a.limit else todo):
-        try:
-            with urllib.request.urlopen(urllib.request.Request(a.base + name + ".jpg", headers={"User-Agent": "wotlk-leveling-gear"}), timeout=20) as r:
-                body = r.read()
-            if len(body) < 100:
-                raise ValueError("respuesta demasiado corta")
-            (a.out / f"{name}.jpg").write_bytes(body)
-            ok += 1
-        except (urllib.error.URLError, ValueError, OSError) as e:
+        candidates = [name] + ([name[len("classic_"):]] if name.startswith("classic_") else [])
+        saved = False
+        last_error = None
+        for candidate in candidates:
+            try:
+                with urllib.request.urlopen(urllib.request.Request(a.base + candidate + ".jpg", headers={"User-Agent": "wotlk-leveling-gear"}), timeout=20) as r:
+                    body = r.read()
+                if len(body) < 100 or body[:3] != bytes((0xFF, 0xD8, 0xFF)):
+                    raise ValueError("respuesta no es un JPEG válido")
+                (a.out / f"{name}.jpg").write_bytes(body)
+                ok += 1
+                saved = True
+                break
+            except (urllib.error.URLError, ValueError, OSError) as e:
+                last_error = e
+        if not saved:
             fail += 1
-            print("  fallo", name, e)
+            print("  fallo", name, last_error)
         time.sleep(0.02)
     print(f"descargados {ok}, fallidos {fail} -> {a.out}")
     if fail:
