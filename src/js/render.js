@@ -1,5 +1,5 @@
 import { DATA } from "./data.js";
-import { state, $, t, L, esc, SLOT_LABEL, STATS_EN, STAT_ORDER, FACTION_HEIRLOOM, classesEl, specsEl, factionsEl, slotsEl, levelInput, levelRange, levelNumber, bracketLabel, classNote, statList, statsHint, dungeonList, heirloomPanel, heirloomList, slotCount, allSpecsFor, specFor, clampLevel, armorText, bracketName, bracketAdvice, bracketFor, qColor, iconHtml, itemLink, statLine, ITEM_URL, specSlots, equippedMap, gearKey, runtime, persist, renderSeg, scheduleRefresh, clearLootUndo, load, save, STORE, applyLanguage, PROFS, profName } from "./core.js";
+import { state, $, t, L, esc, SLOT_LABEL, STATS_EN, STAT_ORDER, FACTION_HEIRLOOM, classesEl, specsEl, factionsEl, slotsEl, levelInput, levelRange, levelNumber, bracketLabel, classNote, statList, statsHint, dungeonList, heirloomPanel, heirloomList, slotCount, allSpecsFor, specFor, clampLevel, armorText, bracketName, bracketAdvice, bracketFor, qColor, iconHtml, itemLink, statLine, ITEM_URL, specSlots, equippedMap, gearKey, runtime, persist, renderSeg, scheduleRefresh, clearLootUndo, load, save, STORE, applyLanguage, PROFS, profName, titanGrip } from "./core.js";
 import { computeGear, weightsFor } from "./engine.js";
 import { averageItemLevel, fmtIlvl } from "./heroic.js";
 import { partLabel, rivalNote, whyHtml, badgeHtml, obtainInfo, dungeonByName, bisLabel, rankPill, srcText } from "./format.js";
@@ -126,9 +126,11 @@ function renderSlot(spec, gear, slot) {
   const list = sl.list.slice(0, 1 + state.alts);
   const e = list[0];
   const label = (SLOT_LABEL[state.lang] || SLOT_LABEL.es)[slot] || slot;
+  const twoHandOffhand = slot === "offhand" && gear.slots.mainhand && gear.slots.mainhand.list[0] && gear.slots.mainhand.list[0].it.s === "twohand" && !titanGrip(spec, state.level);
   if (!e) {
     return '<article class="slot empty"><div class="slot-top"><span class="slot-name">' + label +
-      '</span><span class="slot-ilvl">—</span></div><div class="slot-body"><div class="item-icon placeholder">?</div><div><span class="item-name" style="color:var(--muted)">' + t("emptyItem") + '</span><div class="item-meta">' + t("emptyMeta") + '</div></div></div></article>';
+      '</span><span class="slot-ilvl">—</span></div><div class="slot-body"><div class="item-icon placeholder">?</div><div><span class="item-name" style="color:var(--muted)">' + t("emptyItem") + '</span><div class="item-meta">' + t("emptyMeta") + '</div></div></div>' +
+      (twoHandOffhand ? '<div class="alt-note">' + t("offhandNote") + '</div>' : '') + '</article>';
   }
   const item = e.it;
   const alts = list.slice(1);
@@ -136,7 +138,7 @@ function renderSlot(spec, gear, slot) {
     ? '<ul class="alt-list" aria-label="' + t("moreAlts") + '">' + alts.map((a) => "<li>" + rankPill("ALT" + (alts.indexOf(a) + 1), t("bisAltTitle")) + itemLink(a.id, false, "alt-link") + "<span>iLvl " + a.it.ilvl + "</span><span>" + srcText(a.it) + "</span></li>").join("") + "</ul>"
     : '<div class="alts">' + t("noAlts") + "</div>";
   let note = "";
-  if (slot === "offhand" && gear.slots.mainhand && gear.slots.mainhand.list[0] && gear.slots.mainhand.list[0].it.s === "twohand") note = '<div class="alt-note">' + t("offhandNote") + "</div>";
+  if (twoHandOffhand) note = '<div class="alt-note">' + t("offhandNote") + "</div>";
   const warn = e.offspec ? L("Sin objetos útiles para tu especialidad en este slot a este nivel: es la mejor opción disponible.", "No items useful for your spec in this slot at this level: this is the best available option.") : rivalNote(e, sl.info);
   if (slot === "mainhand" && gear.loadout) {
     const lo = gear.loadout;
