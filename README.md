@@ -34,7 +34,7 @@ Supports all 10 WotLK classes, 31 specializations, levels 1–80, Horde/Alliance
 - **BiS by phase**: Fresh 80, Heroics, T7, T8, T9, and T10, with BiS, BiS², and ALT picks.
 - **Gear model**: gems, meta gems, enchants, set bonuses, trinket procs, hit/expertise caps, and class relics.
 - **Loot browser**: pick a dungeon or raid and compare every drop with your equipped piece.
-- **One generated page**: no backend, no server, and fonts embedded. Tooltips and icons come from EVOWOW; icons can be embedded for offline use.
+- **One generated page**: no backend, no server, no external scripts, and fonts embedded. Tooltips are local; icons can be embedded for offline use.
 
 ## Quick start
 
@@ -42,7 +42,7 @@ Supports all 10 WotLK classes, 31 specializations, levels 1–80, Horde/Alliance
 2. Open `tolltip.html` in a browser.
 3. Choose class, specialization, level, faction, and content mode. At level 80, enter your current gear to use the route and BiS tabs.
 
-The page works without a local server. Tooltips and icons come from EVOWOW; icons can be embedded for offline use with `--icons`.
+The page works without a local server or external scripts. Tooltips are local; icons can be embedded for offline use with `--icons`.
 
 <a id="features"></a>
 ## Features
@@ -82,16 +82,16 @@ The page works without a local server. Tooltips and icons come from EVOWOW; icon
 
 - **Loot browser**: pick a dungeon or raid and compare every drop with your equipped piece; off-spec loot is hidden by default.
 - **Faction-aware and bilingual**: Horde/Alliance filters, Spanish/English UI, item icons, quality, item level, stats, and source.
-- **EVOWOW tooltips** for every item, with responsive layout and persisted selection in `localStorage`.
+- **Local item tooltips** for every item in Spanish and English, with responsive layout and persisted selection in `localStorage`.
 - **Navigation and design**: text tabs for route, ranking, Emblems, PvP, gems, recommended gear, and loot; sticky section bar, collapsible mobile filters that remember your choice, visible keyboard focus, 11 px minimum text, larger touch targets, and clean printing.
-- **Visual design (v2)**: neutral palette with meaningful colors (gold = current stage, green = slot at max, amber = upgrade available, quality colors only on item names), Alegreya typography, no forced caps, and only three border radii. Step 3 of "Your route" is a slot board with icon (the EVOWOW item icon over a fallback silhouette when offline), state, and upgrade percentage, plus a slot detail drawer, the farming plan as an icon list, and the finder with an icon. Gems show icons and a clear meta gem status banner; recommended gems by color are folded away.
+- **Visual design (v2)**: neutral palette with meaningful colors (gold = current stage, green = slot at max, amber = upgrade available, quality colors only on item names), Alegreya typography, no forced caps, and only three border radii. Step 3 of "Your route" is a slot board with icon (the local item icon over a fallback silhouette when offline), state, and upgrade percentage, plus a slot detail drawer, the farming plan as an icon list, and the finder with an icon. Gems show icons and a clear meta gem status banner; recommended gems by color are folded away.
 - **No backend**: one generated page, no server, and fonts embedded.
 
 <details>
 <summary><strong>Advanced and optional</strong></summary>
 
 - **BiS guides per phase**: only the T10 guide ships with the repo. To add another phase, paste its list into a text file (`Head: Item A; Item B`, one slot per line), run `python scripts/import_bis_list.py "Paladin|Protection" PR list.txt`, and then `python scripts/build_all.py`. The list is stored in `data/reference_bis_phases.json`; commit it if you want that guide to ship.
-- **Offline icons**: `python scripts/fetch_icons.py` downloads the icons used by BiS by phase into `assets/icons/`; `python scripts/build_all.py` embeds them automatically. The page grows by several MB; without icons, they load from EVOWOW.
+- **Offline icons**: `python scripts/fetch_icons.py` downloads the icons used by BiS by phase into `assets/icons/`; `python scripts/build_all.py` embeds them automatically. The page grows by several MB; without icons, a local placeholder is shown.
 - **Compressed HTML**: `python scripts/build_all.py` writes a compressed `tolltip.html`. `python scripts/build_page.py --plain` writes it uncompressed.
 
 </details>
@@ -198,7 +198,7 @@ python tests/check_reference.py
 
 - **Items**: [wow-classic-items](https://github.com/nexus-devs/wow-classic-items), from `data/json/data.json` and `data/json/zones.json`.
 - **Loot tables**: [AtlasLootClassic](https://github.com/Hoizame/AtlasLootClassic).
-- **Tooltips and icons**: [EVOWOW](https://wotlk.evowow.com/).
+- **Item links and icons**: [EVOWOW](https://wotlk.evowow.com/).
 - **Heirloom stats**: [WoWWiki archive](https://wowwiki-archive.fandom.com/) level tables and the [Wowhead WotLK tooltip API](https://www.wowhead.com/wotlk).
 - **Level 80 weights**: [Icy Veins WotLK Classic](https://www.icy-veins.com/wotlk-classic/), calibrated with [WowSims](https://wowsims.github.io/wotlk/) EP values when available. See `data/spec_weights.json` and `data/reference_spec_stats.json`.
 - **Reference gems, sets, trinkets, and meta gems**: stored in `data/reference_gems.json`, `data/reference_sets.json`, `data/reference_trinkets.json`, and `data/reference_meta_gems.json`, with sources in each file.

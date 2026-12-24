@@ -7,6 +7,7 @@ import * as format from "./format.js";
 import * as loot from "./loot.js";
 import * as bis from "./bis.js";
 import * as renderer from "./render.js";
+import * as tooltip from "./tooltip.js";
 const { runtime, STORE, I18N, SLOT_LABEL, STAT_LABEL, STATS_EN, FACTION_HEIRLOOM, $, classesEl, specsEl, factionsEl, slotsEl, levelInput, levelRange, levelNumber, bracketLabel, classNote, statList, statsHint, dungeonList, heirloomPanel, heirloomList, slotCount, load, save, esc, state, STAT_ORDER, QUALITY_COLOR, allSpecsFor, specFor, clampLevel, t, applyLanguage, armorText, bracketName, bracketAdvice, bracketFor, qColor, ICON_LOCAL, iconSrc, iconHtml, itemLink, statLine, ITEM_URL, L, gearItem, itemHands, levelItem, zoneOf, specSlots, PROFS, profName, profLocked, poolOfSlot, gearKey, equippedMap, currentSpec, titanGrip, equippedMainTwoHand, clearLootUndo, renderLootUndo, pctDiff, renderSeg, persist, eqNorm, refreshTimer, scheduleRefresh, setGearEntryValidator, pruneGearState } = core;
 const { ENG, GEAR_ITEMS, ARMOR_KEYS, canUseInSlot, itemFactions, armorUnlock, preferredArmor, armorFactor, weightsFor, gemContext, scoreParts, isRelevant, availableLevel, poolsFor, ARMOR_PENALTY_SCALE, softArmor, SUFFIX_SLOPE, SUFFIXES, withSuffix, FRESH_CURRENCIES, FROST_CUR, raidGated, freshAccessible, evalItem, BEAM_SLOTS, jointOptimize, evalListCache, evaluatedItems, computeGear, GEM_FAMILY, gemColors } = engine;
 const { HEROIC_REQ, HEROIC_REQ_DEFAULT, heroicReqCache, heroicRequirement, isHeroicOnlyDrop, equippedItemLevel, averageItemLevel, heroicAccess, fmtIlvl } = heroic;
@@ -260,6 +261,8 @@ document.querySelectorAll(".lang-switch button").forEach((btn) => {
   });
 });
 
+tooltip.bindItemTooltips();
+
 const stale = pruneGearState();
 if (stale) {
   persist();
@@ -273,4 +276,4 @@ renderFactions();
 renderOptions();
 runtime.render();
 
-Object.assign(window, { DATA }, core, engine, heroic, equipment, format, loot, bis, renderer, { exportEquipText, parseEquipText, eqShareUrl, applyEquipHash, eqNorm, eqIndex, eqMsg });
+Object.assign(window, { DATA }, core, engine, heroic, equipment, format, loot, bis, renderer, tooltip, { exportEquipText, parseEquipText, eqShareUrl, applyEquipHash, eqNorm, eqIndex, eqMsg });

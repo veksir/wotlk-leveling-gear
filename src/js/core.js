@@ -48,7 +48,7 @@ const I18N = {
     dungeonsTitle: "Mazmorras del tramo", heirloomTitle: "Reliquias de subida (heirlooms)",
     calcTitle: "Cómo se calcula",
     calcText: "Se puntúa cada objeto según la estadística principal de tu especialidad y se elige el de mayor valor disponible a tu nivel. Se priorizan misiones, mazmorras, vendedores y drops; el equipo PvP y las fuentes no registradas solo se usan si no hay una alternativa de subida. Se excluyen los objetos de banda detectados por la fuente; algunas cadenas de misión de banda pueden aparecer como Misión.",
-    footer: "Las ventanas de objeto se cargan desde EVOWOW. Pasa el cursor sobre un objeto para ver su ficha completa.",
+    footer: "Las fichas de objeto son locales. Pasa el cursor o enfoca un objeto para ver sus estadísticas y su fuente.",
     horde: "Horda", alliance: "Alianza",
     levelMax: "Nivel máximo", nextBiS: "Revisa el BiS de nivel 80",
     sheetIntro: "El mejor objeto usable en cada slot para nivel ",
@@ -72,7 +72,7 @@ const I18N = {
     dungeonsTitle: "Dungeons in this range", heirloomTitle: "Leveling heirlooms",
     calcTitle: "How it is calculated",
     calcText: "Each item is scored using your spec's primary stats and the highest-value item available at your level is chosen. Quests, dungeons, vendors, and drops are prioritized; PvP gear and unregistered sources are only used when no leveling alternative exists. Raid items detected by source are excluded; some raid quest chains may still appear as Quest.",
-    footer: "Item tooltips load from EVOWOW. Hover over an item to see its full card.",
+    footer: "Item cards are local. Hover or focus an item to see its stats and source.",
     horde: "Horde", alliance: "Alliance",
     levelMax: "Max level", nextBiS: "Check level 80 BiS",
     sheetIntro: "The best usable item in every slot for level ",
@@ -450,7 +450,8 @@ function qColor(q) { return QUALITY_COLOR[q] || "#9fb9c8"; }
 
 const ICON_LOCAL = typeof ICON_DATA !== "undefined" ? ICON_DATA : {};
 
-const iconSrc = (name) => (ICON_LOCAL[name] ? "data:image/jpeg;base64," + ICON_LOCAL[name] : "https://wotlk.evowow.com/static/images/wow/icons/medium/" + name + ".jpg");
+const ICON_PLACEHOLDER = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Crect width='36' height='36' fill='%230f1218'/%3E%3Cpath d='M10 10h16v16H10z' fill='none' stroke='%236e91a3' stroke-width='2'/%3E%3C/svg%3E";
+const iconSrc = (name) => (ICON_LOCAL[name] ? "data:image/jpeg;base64," + ICON_LOCAL[name] : ICON_PLACEHOLDER);
 
 function iconHtml(item) {
   if (!item || !item.i) return '<div class="item-icon placeholder">?</div>';
@@ -462,7 +463,8 @@ function itemLink(id, scaled, className) {
   const item = DATA.items[id] || DATA.heirlooms[id];
   if (!item) return "";
   const rel = scaled ? ' rel="lvl=' + state.level + ' noopener"' : ' rel="noopener"';
-  return '<a class="' + (className || "") + '" style="color:' + qColor(item.q) + '" href="https://wotlk.evowow.com/?item=' + id + '" target="_blank"' + rel + '>' + esc(item.n) + "</a>";
+  const tip = ' data-item="' + esc(id) + '"' + (scaled ? ' data-tip-level="' + state.level + '"' : "");
+  return '<a class="' + (className || "") + '" style="color:' + qColor(item.q) + '" href="https://wotlk.evowow.com/?item=' + id + '" target="_blank"' + rel + tip + '>' + esc(item.n) + "</a>";
 }
 
 
