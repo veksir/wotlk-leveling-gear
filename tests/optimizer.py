@@ -43,6 +43,7 @@ def main():
         errors = []
         page.on("pageerror", lambda e: errors.append(str(e)))
         page.goto(URL, wait_until="load")
+        page.wait_for_function("typeof DATA !== 'undefined' && typeof computeGear === 'function'", timeout=20000)
         r = page.evaluate(JS)
         assert r["same"], "el optimizador no es determinista"
         assert not r["ashen"], "dos Ashen Band a la vez: " + str(r["ashen"])

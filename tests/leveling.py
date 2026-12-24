@@ -38,6 +38,7 @@ def main():
         errors = []
         page.on("pageerror", lambda e: errors.append(str(e)))
         page.goto(URL, wait_until="load")
+        page.wait_for_function("typeof DATA !== 'undefined' && typeof computeGear === 'function'", timeout=20000)
         r = page.evaluate(JS, {"levels": LEVELS, "first": FIRST})
         assert not r["empty"], f"{len(r['empty'])} slots vacíos al subir de nivel, p. ej.: " + "; ".join(r["empty"][:6])
         assert r["rnd"], "no se recomienda ningún objeto con encantamiento aleatorio a nivel 8 (Mage Frost)"
