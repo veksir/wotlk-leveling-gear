@@ -126,9 +126,9 @@ python tests/run_all.py
 - `tests/features.py`: gemas/sockets, bonus de set T10, abalorios/reliquias curados y familias únicas (Ashen Band) en Tu ruta, listas y alternativas BiS, y bloqueo por profesión en el buscador.
 - `tests/reference_sets.py`: valida las piezas de los sets T10 usadas por el bonus de set.
 - `tests/reference_ids.py`: comprueba que cada ID de referencia existe, tiene el nombre correcto y pertenece a una ranura compatible.
-- `tests/spec_weights.py`: las 31 especialidades a nivel 80 y los pesos efectivos de la UI por nivel.
+- `tests/spec_weights.py`: las 31 especialidades a nivel 80 y los pesos efectivos de la UI por nivel, con overrides y restablecimiento.
 - `tests/fresh80.py`: cobertura de Recién 80 en las 31 especialidades y ambas facciones, además del checkbox, la ruta, la persistencia y su desactivación en PvP/«Con bandas».
-- `tests/bis.py`, `tests/extras.py` y `tests/ux.py`: regresiones de funcionalidades, ranking y usabilidad.
+- `tests/bis.py`, `tests/extras.py` y `tests/ux.py`: regresiones de funcionalidades, ranking y usabilidad; `ux.py` también comprueba la limpieza de `localStorage` ante formas, tipos y valores maliciosos sin XSS.
 - `tests/import_bis.py` y `tests/icons.py`: importador de guías por fase y build opcional con iconos incrustados.
 - `tests/schemas.py`: valida los esquemas y comprueba que los errores indiquen ruta y campo.
 - `tests/run_all.py` ejecuta la suite completa.

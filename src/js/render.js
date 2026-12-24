@@ -337,13 +337,16 @@ function renderWeights(spec) {
   const grid = $("wGrid");
   if (grid.dataset.sig === sig) return;
   grid.dataset.sig = sig;
-  grid.innerHTML = keys.map((k) => "<label for=\"w_" + k + "\">" + esc(partLabel(k)) + '</label><input id="w_' + k + '" data-k="' + k + '" type="number" min="0" max="10" step="0.05" value="' + (ov[k] != null ? ov[k] : base[k]) + '">').join("");
-  grid.querySelectorAll("input").forEach((inp) => inp.addEventListener("change", () => {
-    const k = inp.dataset.k, v = parseFloat(inp.value), cur = (state.wOverride[key] = state.wOverride[key] || {});
-    if (!isFinite(v) || v < 0 || Math.abs(v - (base[k] || 0)) < 1e-9) delete cur[k]; else cur[k] = v;
-    if (!Object.keys(cur).length) delete state.wOverride[key];
-    bisCache.clear(); candCache.key = ""; persist(); render();
-  }));
+  grid.innerHTML = keys.map((k) => "<label for=\"w_" + k + "\">" + esc(partLabel(k)) + '</label><input id="w_' + k + '" data-k="' + k + '" type="number" min="0" max="10" step="0.05">').join("");
+  grid.querySelectorAll("input").forEach((inp) => {
+    inp.value = String(ov[inp.dataset.k] != null ? ov[inp.dataset.k] : base[inp.dataset.k]);
+    inp.addEventListener("change", () => {
+      const k = inp.dataset.k, v = parseFloat(inp.value), cur = (state.wOverride[key] = state.wOverride[key] || {});
+      if (!isFinite(v) || v < 0 || Math.abs(v - (base[k] || 0)) < 1e-9) delete cur[k]; else cur[k] = v;
+      if (!Object.keys(cur).length) delete state.wOverride[key];
+      bisCache.clear(); candCache.key = ""; persist(); render();
+    });
+  });
 }
 $("bisGuide").addEventListener("change", (e) => { state.bisGuide = e.target.checked; bisCache.clear(); persist(); render(); });
 $("wReset").addEventListener("click", () => {
