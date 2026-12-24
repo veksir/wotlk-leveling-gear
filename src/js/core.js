@@ -291,6 +291,50 @@ function esc(value) {
 }
 
 
+const isPlainObject = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
+const safeKey = (k) => k !== "__proto__" && k !== "constructor" && k !== "prototype";
+const validItemId = (id) => (typeof id === "string" && /^\d+$/.test(id) && Number(id) > 0 && Number(id) <= 1e9) || (typeof id === "number" && Number.isSafeInteger(id) && id > 0 && id <= 1e9);
+const cleanEntries = (raw, fn) => {
+  if (!isPlainObject(raw)) return {};
+  const out = {};
+  Object.keys(raw).forEach((k) => {
+    if (!safeKey(k)) return;
+    const v = fn(raw[k], k);
+    if (v !== undefined) out[k] = v;
+  });
+  return out;
+};
+const loadJSON = (key, clean) => { try { return clean(JSON.parse(load(key, "{}"))); } catch (err) { return {}; } };
+const STAT_ORDER = [
+  "str", "agi", "int", "sta", "sp", "ap", "hit", "crit", "haste", "exp",
+  "arp", "def", "dodge", "parry", "block", "mp5", "spi", "heal", "blockval", "res", "spen"
+];
+const WEIGHT_KEYS = new Set(STAT_ORDER);
+const cleanWeights = (raw) => cleanEntries(raw, (stats, specKey) => {
+  if (!DATA.specs[specKey] || !isPlainObject(stats)) return undefined;
+  const clean = cleanEntries(stats, (v, k) => (WEIGHT_KEYS.has(k) && typeof v === "number" && Number.isFinite(v) && v >= 0 && v <= 10 ? v : undefined));
+  return Object.keys(clean).length ? clean : undefined;
+});
+const cleanGear = (raw) => cleanEntries(raw, (slots, specKey) => {
+  if (!DATA.specs[specKey] || !isPlainObject(slots)) return undefined;
+  const clean = cleanEntries(slots, (id, slot) => (DATA.slotOrder.includes(slot) && validItemId(id) ? String(id) : undefined));
+  return Object.keys(clean).length ? clean : undefined;
+});
+const cleanGems = (raw) => cleanEntries(raw, (slots, specKey) => {
+  if (!DATA.specs[specKey] || !isPlainObject(slots)) return undefined;
+  const clean = cleanEntries(slots, (rec, slot) => {
+    if (!DATA.slotOrder.includes(slot) || !isPlainObject(rec) || !validItemId(rec.id) || !Array.isArray(rec.g)) return undefined;
+    if (rec.g.length > 16 || rec.g.some((n) => typeof n !== "number" || !Number.isFinite(n) || n < 0 || n > 1e9)) return undefined;
+    return { id: String(rec.id), g: rec.g.slice() };
+  });
+  return Object.keys(clean).length ? clean : undefined;
+});
+const GEM_COLORS = new Set(["red", "yellow", "blue", "purple", "orange", "green", "prismatic"]);
+const cleanGemInfo = (raw) => cleanEntries(raw, (info, id) => {
+  if (!/^\d+$/.test(id) || Number(id) <= 0 || !isPlainObject(info) || typeof info.c !== "string" || !GEM_COLORS.has(info.c)) return undefined;
+  return { c: info.c };
+});
+
 let state = {
   cls: load(STORE.cls, "Warrior"),
   spec: load(STORE.spec, "Arms"),
@@ -316,10 +360,10 @@ let state = {
   pvpTypes: (() => { try { const a = JSON.parse(load(STORE.pvpTypes, "[]")); return Array.isArray(a) ? a : []; } catch (e) { return []; } })(),
   embAllSpecs: load(STORE.embAllSpecs, "0") === "1",
   embTypes: (() => { try { const a = JSON.parse(load(STORE.embTypes, "[]")); return Array.isArray(a) ? a : []; } catch (e) { return []; } })(),
-  wOverride: (() => { try { return JSON.parse(load(STORE.weights, "{}")) || {}; } catch (e) { return {}; } })(),
-  gems: (() => { try { return JSON.parse(load(STORE.gems, "{}")) || {}; } catch (e) { return {}; } })(),
-  gemInfo: (() => { try { return JSON.parse(load(STORE.gemInfo, "{}")) || {}; } catch (e) { return {}; } })(),
-  gear: (() => { try { return JSON.parse(load(STORE.gear, "{}")) || {}; } catch (e) { return {}; } })()
+  wOverride: loadJSON(STORE.weights, cleanWeights),
+  gems: loadJSON(STORE.gems, cleanGems),
+  gemInfo: loadJSON(STORE.gemInfo, cleanGemInfo),
+  gear: loadJSON(STORE.gear, cleanGear)
 };
 if (state.scope !== "raid") state.scope = "noraid";
 if (state.level !== 80 || state.pvp || state.scope === "raid") state.fresh = false;
@@ -334,12 +378,6 @@ if (!DATA.specs[state.cls + "|" + state.spec]) {
   state.spec = "Arms";
 }
 if (!DATA.classMeta[state.cls]) state.cls = "Warrior";
-
-
-const STAT_ORDER = [
-  "str", "agi", "int", "sta", "sp", "ap", "hit", "crit", "haste", "exp",
-  "arp", "def", "dodge", "parry", "block", "mp5", "spi", "heal", "blockval", "res", "spen"
-];
 
 
 const QUALITY_COLOR = { 2: "#1eff00", 3: "#2f9bff", 4: "#b45cff", 7: "#32d6ff" };
@@ -553,10 +591,10 @@ function persist() {
   save(STORE.pvpAllSpecs, state.pvpAllSpecs ? "1" : "0");
   save(STORE.pvpTypes, JSON.stringify(state.pvpTypes || []));
   save(STORE.embAllSpecs, state.embAllSpecs ? "1" : "0");
-  save(STORE.weights, JSON.stringify(state.wOverride || {}));
-  save(STORE.gems, JSON.stringify(state.gems || {}));
-  save(STORE.gemInfo, JSON.stringify(state.gemInfo || {}));
-  save(STORE.gear, JSON.stringify(state.gear));
+  save(STORE.weights, JSON.stringify(cleanWeights(state.wOverride || {})));
+  save(STORE.gems, JSON.stringify(cleanGems(state.gems || {})));
+  save(STORE.gemInfo, JSON.stringify(cleanGemInfo(state.gemInfo || {})));
+  save(STORE.gear, JSON.stringify(cleanGear(state.gear)));
 }
 
 

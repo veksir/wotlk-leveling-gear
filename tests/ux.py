@@ -66,6 +66,77 @@ def main():
         mob.locator("#deckToggle").click()
         assert mob.locator("#deckMain").is_visible()
         assert not page.locator("#deckToggle").is_visible()
+
+        # localStorage con formas/tipos incorrectos se limpia al cargar
+        page.evaluate("""() => {
+          localStorage.setItem("wotlk-gear-equipped", JSON.stringify(["head"]));
+          localStorage.setItem("wotlk-gear-gems", JSON.stringify("oops"));
+          localStorage.setItem("wotlk-gear-gem-info", JSON.stringify([1, 2]));
+          localStorage.setItem("wotlk-gear-weights", JSON.stringify("oops"));
+        }""")
+        page.reload(wait_until="load")
+        page.wait_for_function("typeof state !== 'undefined' && typeof state.gear === 'object'", timeout=20000)
+        page.wait_for_timeout(300)
+        shapes = page.evaluate("() => ({gear: state.gear, gems: state.gems, gemInfo: state.gemInfo, wOverride: state.wOverride})")
+        assert all(v == {} for v in shapes.values()), shapes
+
+        # Valores anidados maliciosos o fuera de rango se descartan (defensa en profundidad)
+        page.evaluate("""() => {
+          localStorage.setItem("wotlk-gear-class", "Paladin");
+          localStorage.setItem("wotlk-gear-spec", "Protection");
+          localStorage.setItem("wotlk-gear-level", "80");
+          localStorage.setItem("wotlk-gear-faction", "horde");
+          localStorage.setItem("wotlk-gear-lang", "es");
+          localStorage.setItem("wotlk-gear-equipped", JSON.stringify({
+            "Paladin|Protection": {chest: "49816", head: ["49816"], legs: {id: "49816"}},
+            "Ahriman": ["head"],
+            "Mage|Fire": {head: '"><img src=x onerror=window.__xss=1>'}
+          }));
+          localStorage.setItem("wotlk-gear-gems", JSON.stringify({
+            "Paladin|Protection": {chest: {id: "49816", g: [0, 42133]}, head: {id: "49816", g: ["bad"]}},
+            "Bad": "x"
+          }));
+          localStorage.setItem("wotlk-gear-gem-info", JSON.stringify({
+            "90000": {c: "prismatic"},
+            "90001": {c: '"><img src=x onerror=window.__xss=2>'},
+            "90002": "red",
+            "90003": {c: "prismatic", extra: 1}
+          }));
+          localStorage.setItem("wotlk-gear-weights", JSON.stringify({
+            "Paladin|Protection": {crit: 1.25, hit: 99, str: -1, agi: "1", sta: {x: 1}},
+            "Mage|Fire": [1, 2],
+            "Bad": "x"
+          }));
+          window.__xss = 0;
+        }""")
+        page.reload(wait_until="load")
+        page.wait_for_function("typeof state !== 'undefined' && document.querySelectorAll('#wGrid input').length > 0", timeout=20000)
+        page.wait_for_timeout(300)
+        cleaned = page.evaluate("""() => ({
+          gear: equippedMap(),
+          gems: state.gems["Paladin|Protection"],
+          gemInfo: state.gemInfo,
+          wOverride: state.wOverride,
+          xss: window.__xss || 0,
+          html: document.getElementById("wGrid").innerHTML,
+          crit: (document.querySelector('#wGrid input[data-k="crit"]') || {}).value
+        })""")
+        assert cleaned["gear"] == {"chest": "49816"}, cleaned["gear"]
+        assert cleaned["gems"] == {"chest": {"id": "49816", "g": [0, 42133]}}, cleaned["gems"]
+        assert cleaned["gemInfo"] == {"90000": {"c": "prismatic"}, "90003": {"c": "prismatic"}}, cleaned["gemInfo"]
+        assert cleaned["wOverride"] == {"Paladin|Protection": {"crit": 1.25}}, cleaned["wOverride"]
+        assert cleaned["xss"] == 0 and "<img" not in cleaned["html"], cleaned
+        assert cleaned["crit"] == "1.25", cleaned["crit"]
+
+        # Un override manipulado en memoria no se interpola como HTML al redibujar
+        page.evaluate("""() => {
+          window.__xss = 0;
+          state.wOverride["Paladin|Protection"].crit = '"><img src=x onerror=window.__xss=3>';
+          render();
+        }""")
+        page.wait_for_timeout(150)
+        assert page.evaluate("window.__xss || 0") == 0
+        assert page.locator("#wGrid img").count() == 0
         browser.close()
     assert not errors, errors
     print("ux OK")
