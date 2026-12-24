@@ -477,7 +477,7 @@ def main():
     unknown_vendor = [v["n"] for v in items.values() if (v.get("src") or {}).get("t") == "Vendor" and v["ilvl"] >= 200
                       and not (v["src"].get("cur") or v["src"].get("cost"))]
     if unknown_vendor:
-        print("vendors sin moneda", len(unknown_vendor), unknown_vendor[:10])
+        print("vendors sin moneda antes de apply_vendor_costs", len(unknown_vendor), unknown_vendor[:10])
     OUT.parent.mkdir(parents=True, exist_ok=True)
     validate_document("items", items)
     OUT.write_text(json.dumps(items, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")

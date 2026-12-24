@@ -15,11 +15,11 @@ Las issues son la fuente de verdad. `ROADMAP.md` es un snapshot para agentes sin
 
 ## Estado de referencia
 
-Fecha del snapshot: 2026-12-22.
+Fecha del snapshot: 2026-12-24.
 
-- Suite: **25/25 pruebas correctas**.
+- Suite: **26/26 pruebas correctas**.
 - Referencia BiS T10: **495/518 aciertos, 436 exactos**.
-- HTML actual: **2,80 MB** con **1.231 iconos** embebidos.
+- HTML actual: **4,02 MiB** con **2.564 iconos** embebidos.
 - Dataset: **24.265 objetos**, 31 especialidades, 51 mazmorras y 22 bandas.
 - Primer bloque de trabajo: **#1–#7** (`v0.9.0 — Fundación`).
 
@@ -74,8 +74,9 @@ No edites `tolltip.html` a mano. Es un artefacto generado.
 8. `python scripts/apply_wintergrasp.py data/raw_atlasloot_pvp_wrath.lua`.
 9. `python scripts/apply_sources_gp.py data/raw_wowhead_gearplannerdb.txt`.
 10. `python scripts/apply_race_masks.py data/raw_wowhead_gearplannerdb.txt`.
-11. `python scripts/validate_data.py`.
-12. `python scripts/build_page.py --out tolltip.html --icons assets/icons`.
+11. `python scripts/apply_vendor_costs.py`.
+12. `python scripts/validate_data.py`.
+13. `python scripts/build_page.py --out tolltip.html --icons assets/icons`.
 
 No omitas los `apply_*`: son los que conservan `fac` y `wg` en el dataset. Cada generador llama a `validate_document()` antes de escribir y `build_all.py` ejecuta `validate_data.py` antes de la página; los esquemas están en `schemas/` (`gear_data`, `items`, `loot`, `loot_wrath`). `data/heirloom_stats.json` es una entrada versionada; solo se regenera con `fetch_heirloom_stats.py` cuando cambian las reliquias.
 
@@ -83,7 +84,7 @@ Propiedad de campos:
 
 - `fac`: `scripts/apply_race_masks.py`.
 - `wg`: `scripts/apply_wintergrasp.py`.
-- `src`: `scripts/build_item_db.py`; lo refinan `apply_sources_gp.py`, `apply_crafted.py`, `apply_emblem_vendors.py` y `apply_wintergrasp.py`.
+- `src`: `scripts/build_item_db.py`; lo refinan `apply_sources_gp.py`, `apply_crafted.py`, `apply_emblem_vendors.py`, `apply_wintergrasp.py` y `apply_vendor_costs.py` (moneda, importe y fichas desde `data/vendor_costs.json`).
 - `loot`: `scripts/build_item_db.py` a partir de `build_loot.py`; se incrusta en `gear_data.json` desde `build_recommendations.py`.
 
 ## Invariantes

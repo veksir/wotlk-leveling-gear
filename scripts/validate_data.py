@@ -198,6 +198,34 @@ def get_checker(artifact):
     return _CHECKERS[artifact]
 
 
+TOKEN_CURS = {"t7-token", "t8-token", "t9-token", "t10-token"}
+
+
+def gear_vendor_errors(data):
+    items = data.get("items") if isinstance(data, dict) else None
+    if not isinstance(items, dict):
+        return []
+    errors = []
+    for iid, item in items.items():
+        if not isinstance(item, dict):
+            continue
+        src = item.get("src")
+        if not isinstance(src, dict) or src.get("t") != "Vendor" or int(item.get("ilvl") or 0) < 200:
+            continue
+        if not src.get("cur") or "cost" not in src:
+            errors.append(ValidationError(
+                ("items", str(iid), "src"),
+                f"vendedor {item.get('n', '?')} iLvl {item.get('ilvl')} sin moneda/importe; "
+                "regenera con scripts/apply_vendor_costs.py desde data/vendor_costs.json",
+            ))
+        elif src.get("cur") in TOKEN_CURS and not src.get("tok"):
+            errors.append(ValidationError(
+                ("items", str(iid), "src", "tok"),
+                f"la moneda {src.get('cur')} requiere las fichas concretas en tok (data/vendor_costs.json)",
+            ))
+    return errors
+
+
 def validate_document(artifact, data):
     try:
         errors = list(get_checker(artifact).check(get_checker(artifact).root, data))
@@ -208,11 +236,20 @@ def validate_document(artifact, data):
     return True
 
 
+def validate_vendor_costs(data):
+    errors = gear_vendor_errors(data)
+    if errors:
+        raise SchemaValidationError("gear_data", errors)
+    return True
+
+
 def validate_file(path, artifact=None):
     path = Path(path)
     artifact = artifact or path.stem
     data = json.loads(path.read_text(encoding="utf-8"))
     validate_document(artifact, data)
+    if artifact == "gear_data":
+        validate_vendor_costs(data)
     return True
 
 

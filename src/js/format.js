@@ -63,19 +63,36 @@ const CURRENCY_LABEL = {
   triumph: ["Emblema de Triunfo", "Emblem of Triumph"],
   frost: ["Emblema de Escarcha", "Emblem of Frost"],
   "frost-token": ["Escarcha + marca de raid", "Frost + raid mark"],
+  "t7-token": ["Ficha de T7", "Tier 7 token"],
+  "t8-token": ["Ficha de T8", "Tier 8 token"],
+  "t9-token": ["Ficha de T9", "Tier 9 token"],
+  "t10-token": ["Fichas de T10", "Tier 10 tokens"],
   gold: ["Oro", "Gold"],
   reputation: ["Reputación", "Reputation"],
   honor: ["Honor", "Honor"],
-  arena: ["Arena", "Arena"]
+  arena: ["Puntos de arena", "Arena points"]
 };
+
+const TOKEN_CURS = new Set(["t7-token", "t8-token", "t9-token", "t10-token"]);
+const TOKEN_LABEL = { 47242: ["Trofeo del Cruzado", "Trophy of the Crusade"] };
 
 function currencyLabel(cur) {
   const v = CURRENCY_LABEL[cur];
   return v ? v[state.lang === "en" ? 1 : 0] : cur;
 }
 
+function numLabel(n) {
+  return Number(n || 0).toLocaleString(state.lang === "en" ? "en-US" : "es-ES");
+}
+
 function goldLabel(copper) {
   return Math.round((copper || 0) / 10000).toLocaleString(state.lang === "en" ? "en-US" : "es-ES") + " g";
+}
+
+function tokenLabel(id) {
+  const v = TOKEN_LABEL[id];
+  if (v) return v[state.lang === "en" ? 1 : 0];
+  return (DATA.items[id] && DATA.items[id].n) || L("objeto ", "item ") + id;
 }
 
 function obtainInfo(it) {
@@ -86,13 +103,13 @@ function obtainInfo(it) {
     return { cls: s.rq ? "rquest" : "quest", kind: s.rq ? L("Misión de banda", "Raid quest") : L("Misión", "Quest"), detail: m.n || L("Desconocida", "Unknown") };
   }
   if (s.t === "Vendor") {
-    const parts = [s.n || L("Desconocido", "Unknown")];
-    if (s.cur === "gold") parts.push(s.cost ? goldLabel(s.cost) : L("Oro", "Gold"));
-    else if (s.cur === "reputation") {
-      parts.push(L("Reputación", "Reputation"));
-      if (s.cost) parts.push(goldLabel(s.cost));
-    } else if (s.cur) parts.push(currencyLabel(s.cur));
+    const parts = [s.n || L("Desconocido", "Unknown")], cur = s.cur || "";
+    if (cur === "gold") parts.push(L("Oro", "Gold") + (s.cost ? " · " + goldLabel(s.cost) : ""));
+    else if (cur === "reputation") {
+      parts.push(L("Reputación", "Reputation") + (s.cost ? " · " + goldLabel(s.cost) : ""));
+    } else if (cur) parts.push(currencyLabel(cur) + (s.cost ? " ×" + numLabel(s.cost) : ""));
     else if (s.cost) parts.push(goldLabel(s.cost));
+    if (s.tok && !TOKEN_CURS.has(cur)) s.tok.forEach(([id, qty]) => parts.push(tokenLabel(id) + " ×" + numLabel(qty)));
     return { cls: "vendor", kind: L("Vendedor", "Vendor"), detail: parts.join(" · ") };
   }
   if (s.t === "Drop") {

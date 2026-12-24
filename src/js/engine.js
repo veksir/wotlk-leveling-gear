@@ -268,13 +268,14 @@ function withSuffix(it, w) {
 const FRESH_CURRENCIES = new Set(["heroism", "valor", "conquest", "triumph", "gold", "reputation"]);
 
 const FROST_CUR = new Set(["frost", "frost-token"]);
-// Contenido que depende de que abra una banda: drops de banda, fichas de fuente desconocida de banda y vendedores de Frost.
+const RAID_TOKEN_CURS = new Set(["t7-token", "t8-token", "t9-token", "t10-token"]);
+// Contenido que depende de que abra una banda: drops de banda, fichas de fuente desconocida de banda, vendedores de Frost y fichas de raid.
 /* Profesiones: id de habilidad -> [es, en]. Las piezas fabricadas «BoP» (sin precio de subasta) solo las usa quien
    las fabrica: se ocultan salvo que el usuario marque esa profesión en «Mis profesiones». Las BoE se pueden comprar. */
 
 function raidGated(it) {
   const s = it.src || {};
-  return !!it.raid || s.t === "RaidProb" || (s.t === "Vendor" && FROST_CUR.has(s.cur));
+  return !!it.raid || s.t === "RaidProb" || (s.t === "Vendor" && (FROST_CUR.has(s.cur) || RAID_TOKEN_CURS.has(s.cur)));
 }
 
 function freshAccessible(it) {

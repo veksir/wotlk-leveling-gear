@@ -13,7 +13,7 @@ import sources  # noqa: E402
 def main():
     assert build_all.canonical_json({"b": 1, "a": 2}) == build_all.canonical_json({"a": 2, "b": 1})
     assert build_all.normalize_text("a\r\nb\rc\n") == "a\nb\nc\n"
-    assert [step[0] for step in build_all.STEPS][-2:] == ["apply_race_masks.py", "validate_data.py"]
+    assert [step[0] for step in build_all.STEPS][-3:] == ["apply_race_masks.py", "apply_vendor_costs.py", "validate_data.py"]
     lock = sources.load_lock()
     for name in build_all.RAW_FILES:
         entry = lock["sources"][name.name]
