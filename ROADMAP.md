@@ -1,6 +1,6 @@
 # Roadmap
 
-Última actualización: 2026-12-22.
+Última actualización: 2026-12-24.
 
 Fuente de verdad: https://github.com/veksir/wotlk-leveling-gear/issues/50
 
@@ -8,9 +8,9 @@ Este archivo es un snapshot para trabajar sin acceso a GitHub. Si cambia una iss
 
 ## Estado de referencia
 
-- Suite: **25/25**.
+- Suite: **26/26**.
 - Referencia BiS T10: **495/518 aciertos, 436 exactos**.
-- HTML: **2,80 MB** con **1.231 iconos**.
+- HTML: **4,02 MiB** con **2.564 iconos**.
 - Dataset: **24.265 objetos**, 31 especialidades, 51 mazmorras y 22 bandas.
 
 ## Milestones
@@ -55,7 +55,7 @@ Este archivo es un snapshot para trabajar sin acceso a GitHub. Si cambia una iss
 
 ## v0.10.0 — Datos y offline
 
-- [ ] [#17](https://github.com/veksir/wotlk-leveling-gear/issues/17) Completar iconos y test de cobertura real.
+- [x] [#17](https://github.com/veksir/wotlk-leveling-gear/issues/17) Completar iconos y test de cobertura real.
 - [ ] [#18](https://github.com/veksir/wotlk-leveling-gear/issues/18) Completar moneda e importe de vendedores.
 - [ ] [#19](https://github.com/veksir/wotlk-leveling-gear/issues/19) Normalizar jefes, dificultades y facción del loot.
 - [ ] [#20](https://github.com/veksir/wotlk-leveling-gear/issues/20) Resolver duplicados de nombre e importador BiS.

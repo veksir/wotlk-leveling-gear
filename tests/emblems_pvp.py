@@ -44,6 +44,22 @@ with sync_playwright() as p:
     page.evaluate(SET, ["Paladin", "Protection"])
     assert emblem("Espalda"), "Espalda debe tener opciones de emblemas"
     assert page.locator("#emblemFilter button[data-emb]").count() >= 4
+    src_info = page.evaluate("""() => {
+      const d = (id) => obtainInfo(DATA.items[id]).detail;
+      return { emblem: d('47698'), frost: d('50860'), rep: d('44073'), gold: d('44935'), ring: d('45688'), token: d('39493'), trophy: d('47768') };
+    }""")
+    assert "Emblema de Triunfo ×45" in src_info["emblem"], src_info
+    assert "Emblema de Escarcha ×60" in src_info["frost"], src_info
+    assert "Reputación" in src_info["rep"] and "Tanak" in src_info["rep"] and " g" in src_info["rep"], src_info
+    assert "Oro" in src_info["gold"] and "Harold Winston" in src_info["gold"] and " g" in src_info["gold"], src_info
+    assert "Oro" in src_info["ring"] and "Band of the Kirin Tor" in src_info["ring"], src_info
+    assert "Ficha de T7 ×1" in src_info["token"] and "Emblema de Heroísmo" not in src_info["token"], src_info
+    assert "Emblema de Triunfo ×45" in src_info["trophy"] and "Trofeo del Cruzado ×1" in src_info["trophy"], src_info
+    page.evaluate("() => { state.lang = 'en'; persist(); }")
+    en_info = page.evaluate("() => ({ emblem: obtainInfo(DATA.items['47698']).detail, rep: obtainInfo(DATA.items['44073']).detail, token: obtainInfo(DATA.items['39493']).detail, trophy: obtainInfo(DATA.items['47768']).detail })")
+    assert "Emblem of Triumph ×45" in en_info["emblem"] and "Reputation" in en_info["rep"], en_info
+    assert "Tier 7 token ×1" in en_info["token"] and "Trophy of the Crusade ×1" in en_info["trophy"], en_info
+    page.evaluate("() => { state.lang = 'es'; persist(); }")
 
     # comparación con el equipo puesto y orden descendente
     page.evaluate("""() => { const id = Object.keys(GEAR_ITEMS).filter(i => GEAR_ITEMS[i].n === 'Shoulderplates of Frozen Blood')
@@ -62,7 +78,7 @@ with sync_playwright() as p:
     assert rows and all("Emblema de Triunfo" in r["text"] for r in rows), rows
     page.locator('#emblemFilter button[data-emb="conquest"]').click()
     page.wait_for_timeout(150)
-    texts = " ".join(r["text"] for r in emblem("Hombros"))
+    texts = " ".join(r["text"] for r in emblem("Manos"))
     assert "Emblema de Triunfo" in texts and "Emblema de Conquista" in texts and "Emblema de Valor" not in texts and "Emblema de Heroísmo" not in texts
     page.locator('#emblemFilter button[data-emb="*"]').click()
 

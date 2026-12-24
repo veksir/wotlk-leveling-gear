@@ -108,7 +108,7 @@ python tests/run_all.py
 - `scripts/build_loot.py`: turns AtlasLoot tables into per-boss and per-difficulty loot.
 - `scripts/build_item_db.py`: item parsing, stats, required levels, armor/weapon metadata, and sources.
 - `scripts/build_recommendations.py`: class/spec rules, faction filtering, armor/weapon eligibility, scoring, and ranking. Level-80 priorities live in `data/spec_weights.json`; it also parses the reference gems, meta gems, BiS lists, and enchant alternatives.
-- `scripts/apply_emblem_vendors.py`, `apply_crafted.py`, `apply_wintergrasp.py`, `apply_sources_gp.py`, and `apply_race_masks.py`: complete sources, professions, PvP, vendors, and faction data; `build_all.py` runs them in that order and they validate `gear_data.json` before writing.
+- `scripts/apply_emblem_vendors.py`, `apply_crafted.py`, `apply_wintergrasp.py`, `apply_sources_gp.py`, `apply_race_masks.py`, and `apply_vendor_costs.py`: complete sources, professions, PvP, vendors, faction, and real vendor currencies/prices from `data/vendor_costs.json`; `build_all.py` runs them in that order and they validate `gear_data.json` before writing.
 - `scripts/import_bis_list.py`: imports a per-phase BiS list (`Head: Item A; Item B`) into `data/reference_bis_phases.json`.
 - `scripts/fetch_icons.py`: downloads missing item icons into `assets/icons/` from EVOWOW; `fetch_icons_github.py` uses pinned Blizzard textures with an EVOWOW fallback.
 - `scripts/fetch_heirloom_stats.py`: level-by-level heirloom stats from the WoWWiki archive and Wowhead; run only when updating `data/heirloom_stats.json`.
@@ -131,6 +131,7 @@ python tests/run_all.py
 - `tests/bis.py`, `tests/extras.py`, and `tests/ux.py`: feature, ranking, and usability regressions; `ux.py` also checks `localStorage` sanitization against malformed shapes, wrong types, and malicious values without XSS, plus offline local tooltips in ES/EN.
 - `tests/import_bis.py` and `tests/icons.py`: per-phase guide importer; `icons.py` checks full icon coverage, JPEG magic bytes, embedded `ICON_DATA`, offline UI icons, fetcher and embedded build.
 - `tests/schemas.py`: validates the schemas and checks that errors report the path and field.
+- `tests/vendor_costs.py`: checks all 1,310 iLvl 200+ vendors have currency/amount or token details, covers emblem, reputation, gold, and PvP prices, and verifies actionable audit failures.
 - `tests/run_all.py` runs the full suite.
 
 Do **not** edit `tolltip.html` by hand. It is generated. After changing the source modules, styles, or data, run the build again.
@@ -144,7 +145,7 @@ Do **not** edit `tolltip.html` by hand. It is generated. After changing the sour
 - Commit the generated `data/gear_data.json` when recommendations change.
 - Commit `data/heirloom_stats.json` when heirloom stats change and `data/spec_weights.json` when priorities change. Every spec entry keeps its source (Icy Veins and, when applicable, WowSims) and priority; `data/reference_spec_stats.json` holds the raw calibration values.
 - Keep item sources and faction availability accurate. If a source is unknown, label it as “Other source” rather than guessing.
-- For badge, reputation, and PvP vendors, set `source.cur` and `source.cost` in `scripts/build_item_db.py`; `build_item_db.py` warns about level-80 vendors without a known currency, and `tests/fresh80.py` rejects Frost, raid tokens, raid gear, and PvP gear.
+- For emblem, token, reputation, gold, and PvP vendors, keep `data/vendor_costs.json` as the versioned source of truth for `source.cur`, `source.cost`, and optional `source.tok` (`[[itemId, qty], ...]`). Run `python scripts/apply_vendor_costs.py` (or `build_all.py`); it fails listing missing or invalid item IDs, and `tests/fresh80.py` rejects Frost, raid tokens, raid gear, and PvP gear. `tests/vendor_costs.py` guards complete coverage.
 - When updating `tests/reference_bis_ids.json`, make sure every referenced item exists in the dataset and belongs to the slot where the guide lists it. Run `python tests/reference_ids.py`.
 - Guide-recommended gems, T10 set bonuses, trinkets, and class relics live in `data/reference_gems.json`, `data/reference_sets.json`, and `data/reference_trinkets.json`. Meta gems and their activation cost live in `data/reference_meta_gems.json`. Keep their `source`/`contrast_source` fields and update the generated `data/gear_data.json`.
 - Do not add raid loot to the main leveling ranking unless the project scope changes.

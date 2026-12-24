@@ -60,6 +60,7 @@ STEPS = [
     ("apply_wintergrasp.py", [DATA / "raw_atlasloot_pvp_wrath.lua"]),
     ("apply_sources_gp.py", [DATA / "raw_wowhead_gearplannerdb.txt"]),
     ("apply_race_masks.py", [DATA / "raw_wowhead_gearplannerdb.txt"]),
+    ("apply_vendor_costs.py", []),
     ("validate_data.py", []),
 ]
 

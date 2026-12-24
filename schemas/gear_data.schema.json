@@ -285,7 +285,42 @@
           "minimum": 0
         },
         "cur": {
-          "type": "string"
+          "type": "string",
+          "enum": [
+            "gold",
+            "reputation",
+            "heroism",
+            "valor",
+            "conquest",
+            "triumph",
+            "frost",
+            "frost-token",
+            "honor",
+            "arena",
+            "t7-token",
+            "t8-token",
+            "t9-token",
+            "t10-token"
+          ]
+        },
+        "tok": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 2,
+            "prefixItems": [
+              {
+                "type": "integer",
+                "minimum": 1
+              },
+              {
+                "type": "integer",
+                "minimum": 1
+              }
+            ]
+          }
         },
         "sk": {
           "type": "integer"

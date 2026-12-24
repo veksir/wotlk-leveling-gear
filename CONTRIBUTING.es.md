@@ -54,7 +54,7 @@ Genera los datos y la página con el orquestador:
 python scripts/build_all.py
 ```
 
-`build_all.py` es la fuente de verdad del pipeline: descarga los datos crudos, verifica `data/sources.lock.json` con `verify_sources.py --check`, ejecuta `build_loot.py`, `build_item_db.py`, `build_recommendations.py`, los cinco `apply_*` en orden, `validate_data.py` y `build_page.py --out tolltip.html --icons assets/icons`. Usa `--offline` si ya tienes los `data/raw_*` (no descarga nada) y `--check --offline` para comparar los artefactos normalizados con los versionados sin dejar cambios. Antes de sobrescribir guarda una copia en `.build-backups/` y restaura los artefactos si falla un paso. `data/heirloom_stats.json` es una entrada versionada; solo se regenera con `python scripts/fetch_heirloom_stats.py` cuando cambian las reliquias.
+`build_all.py` es la fuente de verdad del pipeline: descarga los datos crudos, verifica `data/sources.lock.json` con `verify_sources.py --check`, ejecuta `build_loot.py`, `build_item_db.py`, `build_recommendations.py`, los seis `apply_*` en orden, `validate_data.py` y `build_page.py --out tolltip.html --icons assets/icons`. Usa `--offline` si ya tienes los `data/raw_*` (no descarga nada) y `--check --offline` para comparar los artefactos normalizados con los versionados sin dejar cambios. Antes de sobrescribir guarda una copia en `.build-backups/` y restaura los artefactos si falla un paso. `data/heirloom_stats.json` es una entrada versionada; solo se regenera con `python scripts/fetch_heirloom_stats.py` cuando cambian las reliquias.
 
 Valida los esquemas de datos (los errores indican ruta y campo exactos):
 
@@ -108,7 +108,7 @@ python tests/run_all.py
 - `scripts/build_loot.py`: convierte las tablas de AtlasLoot en botín por jefe y dificultad.
 - `scripts/build_item_db.py`: parseo de objetos, estadísticas, niveles requeridos, armadura/armas y fuentes.
 - `scripts/build_recommendations.py`: reglas por clase/especialidad, filtro de facción, elegibilidad de armadura/armas, puntuación y ranking. Las prioridades de nivel 80 están en `data/spec_weights.json`; también procesa gemas y meta-gemas de referencia, listas BiS y alternativas de encantamiento.
-- `scripts/apply_emblem_vendors.py`, `apply_crafted.py`, `apply_wintergrasp.py`, `apply_sources_gp.py` y `apply_race_masks.py`: completan fuentes, profesiones, PvP, vendedores y facción; se ejecutan en ese orden desde `build_all.py` y validan `gear_data.json` antes de escribirlo.
+- `scripts/apply_emblem_vendors.py`, `apply_crafted.py`, `apply_wintergrasp.py`, `apply_sources_gp.py`, `apply_race_masks.py` y `apply_vendor_costs.py`: completan fuentes, profesiones, PvP, vendedores, facción y las monedas/importes reales desde `data/vendor_costs.json`; se ejecutan en ese orden desde `build_all.py` y validan `gear_data.json` antes de escribirlo.
 - `scripts/import_bis_list.py`: importa una lista BiS por fase (`Cabeza: Objeto A; Objeto B`) a `data/reference_bis_phases.json`.
 - `scripts/fetch_icons.py`: descarga los iconos de objeto que falten desde EVOWOW; `fetch_icons_github.py` usa texturas fijadas de Blizzard con respaldo en EVOWOW.
 - `scripts/fetch_heirloom_stats.py`: estadísticas de reliquias nivel a nivel desde WoWWiki archive y Wowhead; solo se ejecuta al actualizar `data/heirloom_stats.json`.
@@ -144,7 +144,7 @@ python tests/run_all.py
 - Incluye `data/gear_data.json` cuando cambien las recomendaciones.
 - Incluye `data/heirloom_stats.json` cuando cambien las reliquias y `data/spec_weights.json` cuando cambien las prioridades. Cada especialidad conserva su fuente (Icy Veins y, si aplica, WowSims) y su prioridad; `data/reference_spec_stats.json` guarda los valores de calibración en bruto.
 - Mantén las fuentes y la disponibilidad por facción con la mayor precisión posible. Si una fuente es desconocida, usa “Otra fuente” en vez de adivinar.
-- Para vendedores de emblemas, reputación y PvP, define `source.cur` y `source.cost` en `scripts/build_item_db.py`; `build_item_db.py` avisa de vendedores de nivel 80 sin moneda conocida, y `tests/fresh80.py` rechaza Frost, fichas de raid, equipo de banda y PvP.
+- Para vendedores de emblemas, fichas, reputación, oro y PvP, mantén `data/vendor_costs.json` como fuente versionada de `source.cur`, `source.cost` y el opcional `source.tok` (`[[id, cantidad], ...]`). Ejecuta `python scripts/apply_vendor_costs.py` (o `build_all.py`); falla listando los IDs que falten o sean inválidos, y `tests/fresh80.py` rechaza Frost, fichas de raid, equipo de banda y PvP. `tests/vendor_costs.py` garantiza la cobertura completa.
 - Al actualizar `tests/reference_bis_ids.json`, comprueba que todos los objetos existan en el dataset y pertenezcan al slot que indica la guía. Ejecuta `python tests/reference_ids.py`.
 - Las gemas, bonus de set T10, abalorios y reliquias de clase recomendados por las guías están en `data/reference_gems.json`, `data/reference_sets.json` y `data/reference_trinkets.json`. Las meta-gemas y su coste de activación están en `data/reference_meta_gems.json`. Conserva sus campos `source`/`contrast_source` y actualiza `data/gear_data.json`.
 - No añadas botín de banda al ranking principal de subida salvo que cambie el alcance del proyecto.

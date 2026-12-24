@@ -22,7 +22,7 @@ COVERAGE = """() => {
         if (!e) { empty.push(k + ' ' + fac + ' ' + s); continue; }
         const src = e.it.src || {};
         cats[src.cur || src.t || '?'] = (cats[src.cur || src.t || '?'] || 0) + 1;
-        if (e.it.raid || e.it.pvp || src.rq || src.cur === 'frost' || src.cur === 'frost-token' || src.t === 'RaidProb')
+        if (e.it.raid || e.it.pvp || src.rq || ["frost", "frost-token", "t7-token", "t8-token", "t9-token", "t10-token"].includes(src.cur) || src.t === 'RaidProb')
           bad.push([k, fac, s, e.it.n, e.it.ilvl, src.t, src.cur || '', !!e.it.raid, !!e.it.pvp, !!src.rq]);
       }
     }
