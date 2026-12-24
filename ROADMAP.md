@@ -51,7 +51,7 @@ Este archivo es un snapshot para trabajar sin acceso a GitHub. Si cambia una iss
 - [x] [#13](https://github.com/veksir/wotlk-leveling-gear/issues/13) Mostrar pesos efectivos según el nivel.
 - [x] [#14](https://github.com/veksir/wotlk-leveling-gear/issues/14) Escapar `wOverride` y validar `localStorage`.
 - [x] [#15](https://github.com/veksir/wotlk-leveling-gear/issues/15) EVOWOW: SRI/CSP o tooltips locales.
-- [ ] [#16](https://github.com/veksir/wotlk-leveling-gear/issues/16) Corregir nota de offhand con Titan's Grip.
+- [x] [#16](https://github.com/veksir/wotlk-leveling-gear/issues/16) Corregir nota de offhand con Titan's Grip.
 
 ## v0.10.0 — Datos y offline
 

@@ -98,7 +98,7 @@ python tests/run_all.py
 - `src/styles/app.css`: all page styles.
 - `src/styles/fonts.css`: local `@font-face` declarations for the bundled fonts.
 - `assets/fonts/`: Cinzel and Source Sans 3 WOFF2 files and their OFL licenses.
-- `assets/icons/`: optional generated item icons embedded automatically by `scripts/build_all.py`.
+- `assets/icons/`: all item and heirloom JPEG icons (2,564 files) embedded automatically by `scripts/build_all.py`.
 - `src/js/`: client-side ES modules (`core`, `data`, `engine`, `heroic`, `equipment`, `format`, `loot`, `bis`, `render`, `main`). `data.js` imports `data/gear_data.json`; `main.js` wires events and exposes the test globals.
 - `schemas/`: JSON schemas (`gear_data`, `items`, `loot`, and `loot_wrath`) documenting artifact shapes.
 - `scripts/build_all.py`: single orchestrator; orders downloads, data steps, `apply_*`, schema validation, and the page, with `--offline`, `--check`, and backup/restore.
@@ -110,7 +110,7 @@ python tests/run_all.py
 - `scripts/build_recommendations.py`: class/spec rules, faction filtering, armor/weapon eligibility, scoring, and ranking. Level-80 priorities live in `data/spec_weights.json`; it also parses the reference gems, meta gems, BiS lists, and enchant alternatives.
 - `scripts/apply_emblem_vendors.py`, `apply_crafted.py`, `apply_wintergrasp.py`, `apply_sources_gp.py`, and `apply_race_masks.py`: complete sources, professions, PvP, vendors, and faction data; `build_all.py` runs them in that order and they validate `gear_data.json` before writing.
 - `scripts/import_bis_list.py`: imports a per-phase BiS list (`Head: Item A; Item B`) into `data/reference_bis_phases.json`.
-- `scripts/fetch_icons.py`: downloads the optional phase icons into `assets/icons/`.
+- `scripts/fetch_icons.py`: downloads missing item icons into `assets/icons/` from EVOWOW; `fetch_icons_github.py` uses pinned Blizzard textures with an EVOWOW fallback.
 - `scripts/fetch_heirloom_stats.py`: level-by-level heirloom stats from the WoWWiki archive and Wowhead; run only when updating `data/heirloom_stats.json`.
 - `scripts/build_page.py`: runs the Vite single-file build, gzip-compresses the module script into a small bootstrap, and writes `tolltip.html`; `--plain` skips compression and `--icons assets/icons` embeds the downloaded icons.
 - `tests/smoke.py`: browser smoke test.
@@ -129,7 +129,7 @@ python tests/run_all.py
 - `tests/spec_weights.py`: all 31 level-80 specializations and the UI effective weights by level, with overrides and reset.
 - `tests/fresh80.py`: Fresh 80 coverage for all 31 specializations and both factions, plus the checkbox, route, persistence, and disabling in PvP/With raids.
 - `tests/bis.py`, `tests/extras.py`, and `tests/ux.py`: feature, ranking, and usability regressions; `ux.py` also checks `localStorage` sanitization against malformed shapes, wrong types, and malicious values without XSS, plus offline local tooltips in ES/EN.
-- `tests/import_bis.py` and `tests/icons.py`: per-phase guide importer and optional embedded icon build.
+- `tests/import_bis.py` and `tests/icons.py`: per-phase guide importer; `icons.py` checks full icon coverage, JPEG magic bytes, embedded `ICON_DATA`, offline UI icons, fetcher and embedded build.
 - `tests/schemas.py`: validates the schemas and checks that errors report the path and field.
 - `tests/run_all.py` runs the full suite.
 
