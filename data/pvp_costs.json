@@ -1,5 +1,5 @@
 {
- "source": "Tablas aportadas por el usuario para su servidor privado 3.3.5a (último parche). Rating = valoración de arena exigida.",
+ "source": "Tablas aportadas por el usuario para su servidor privado 3.3.5a (último parche); precios de honor de Furious y Relentless contrastados con EVOWOW. Rating = valoración de arena exigida.",
  "seasons": {
   "wrathful": {
    "set": {
@@ -141,6 +141,77 @@
    },
    "offset": {
     "waist": {
+     "honor": 34100,
+     "arena": 0,
+     "rating": 0
+    },
+    "feet": {
+     "honor": 34100,
+     "arena": 0,
+     "rating": 0
+    },
+    "neck": {
+     "honor": 26100,
+     "arena": 0,
+     "rating": 0
+    },
+    "back": {
+     "honor": 26100,
+     "arena": 0,
+     "rating": 0
+    },
+    "finger": {
+     "honor": 26100,
+     "arena": 0,
+     "rating": 0
+    },
+    "wrist": {
+     "honor": 21700,
+     "arena": 0,
+     "rating": 0
+    }
+   },
+   "relic": {
+    "arena": 500,
+    "honor": 0,
+    "rating": 0
+   }
+  },
+  "furious": {
+   "set": {
+    "head": {
+     "honor": 54500,
+     "arena": 0,
+     "rating": 0
+    },
+    "chest": {
+     "honor": 54500,
+     "arena": 0,
+     "rating": 0
+    },
+    "legs": {
+     "honor": 34700,
+     "arena": 0,
+     "rating": 0
+    },
+    "shoulders": {
+     "honor": 34700,
+     "arena": 0,
+     "rating": 0
+    },
+    "hands": {
+     "honor": 43300,
+     "arena": 0,
+     "rating": 0
+    }
+   },
+   "relic": {
+    "honor": 12000,
+    "arena": 0,
+    "rating": 0
+   },
+   "offset": {
+    "waist": {
      "honor": 49600,
      "arena": 0,
      "rating": 0
@@ -167,77 +238,6 @@
     },
     "wrist": {
      "honor": 31600,
-     "arena": 0,
-     "rating": 0
-    }
-   },
-   "relic": {
-    "arena": 500,
-    "honor": 0,
-    "rating": 0
-   }
-  },
-  "furious": {
-   "set": {
-    "head": {
-     "honor": 45650,
-     "arena": 0,
-     "rating": 0
-    },
-    "chest": {
-     "honor": 45650,
-     "arena": 0,
-     "rating": 0
-    },
-    "legs": {
-     "honor": 45650,
-     "arena": 0,
-     "rating": 0
-    },
-    "shoulders": {
-     "honor": 28800,
-     "arena": 0,
-     "rating": 0
-    },
-    "hands": {
-     "honor": 28800,
-     "arena": 0,
-     "rating": 0
-    }
-   },
-   "relic": {
-    "honor": 12000,
-    "arena": 0,
-    "rating": 0
-   },
-   "offset": {
-    "waist": {
-     "honor": 62000,
-     "arena": 0,
-     "rating": 0
-    },
-    "feet": {
-     "honor": 62000,
-     "arena": 0,
-     "rating": 0
-    },
-    "neck": {
-     "honor": 47400,
-     "arena": 0,
-     "rating": 0
-    },
-    "back": {
-     "honor": 47400,
-     "arena": 0,
-     "rating": 0
-    },
-    "finger": {
-     "honor": 47400,
-     "arena": 0,
-     "rating": 0
-    },
-    "wrist": {
-     "honor": 39400,
      "arena": 0,
      "rating": 0
     }
@@ -291,7 +291,7 @@
   }
  },
  "notes": {
-  "furiousOffset": "Cintura/pies, cuello/espalda/anillo y muñecas de Furious: tomados de un comentario de jugadores en Wowhead (item 40881) y comprobados contra las tablas del usuario (Relentless = 80 % y Wrathful = 110 % de estos valores). Sin rating desde el parche 3.2. No es una fuente oficial: verificar en el juego."
+  "furiousOffset": "Cintura/pies, cuello/espalda/anillo y muñecas de Furious y Relentless: verificados en EVOWOW (3.3.5a). Se usa el precio del Apprentice Armor Quartermaster, el más bajo disponible; el Veteran Armor Quartermaster vende las mismas piezas por 62.000/47.400/39.400. El conjunto Furious 232 se verificó pieza a pieza (honor y Emblema de Triunfo)."
  },
  "wintergrasp": {
   "currency": "Wintergrasp Mark of Honor",

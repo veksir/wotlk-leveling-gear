@@ -97,7 +97,7 @@ with sync_playwright() as p:
     helm = " ".join(r["text"] for r in pvp("Cabeza") if "Wrathful" in r["name"])
     assert "2.370 puntos de arena" in helm and "rating 1950" in helm, helm
     girdle = " ".join(r["text"] for r in pvp("Cintura") if "Furious" in r["name"])
-    assert "62.000 honor" in girdle, girdle
+    assert "49.600 honor" in girdle, girdle
     page.locator('#pvpFilter button[data-pvp="honor"]').click()
     page.wait_for_timeout(150)
     for slot in ("Cabeza", "Cintura", "Cuello", "Abalorios"):
@@ -125,6 +125,16 @@ with sync_playwright() as p:
     page.locator('#pvpFilter button[data-pvp="*"]').click()
     medallions = " ".join(r["name"] for r in pvp("Abalorios"))
     assert "Medallion of the Alliance" in medallions and "of the Horde" not in medallions, medallions
+
+    # --- PvP honor: precios reales de Furious 232 (EVOWOW) ---
+    page.evaluate(SET, ["Death Knight", "Unholy"])
+    dk_shoulders = {r["name"]: r["text"] for r in pvp("Hombros")}
+    row = dk_shoulders["Furious Gladiator's Plate Shoulders"]
+    assert "34.700 honor" in row and "50 Emblema de Triunfo" in row and "28.800" not in row, row
+    costs = page.evaluate("""() => [['40827', 'head'], ['40787', 'chest'], ['40848', 'legs'], ['40868', 'shoulder'], ['40809', 'hands']]
+      .map(([id, slot]) => { const c = pvpCostOf(DATA.items[id]); return [id, slot, c.cost && c.cost.honor, c.emblem && c.emblem.n]; })""")
+    assert costs == [["40827", "head", 54500, 75], ["40787", "chest", 54500, 75], ["40848", "legs", 34700, 75],
+                     ["40868", "shoulder", 34700, 50], ["40809", "hands", 43300, 50]], costs
 
     # --- gemas: una gema solo azul no sale en ranuras roja ni amarilla ---
     page.evaluate(SET, ["Paladin", "Protection"])
