@@ -8,7 +8,7 @@ Este archivo es un snapshot para trabajar sin acceso a GitHub. Si cambia una iss
 
 ## Estado de referencia
 
-- Suite: **27/27**.
+- Suite: **28/28**.
 - Referencia BiS T10: **495/518 aciertos, 436 exactos**.
 - HTML: **4,02 MiB** con **2.564 iconos**.
 - Dataset: **24.265 objetos**, 31 especialidades, 51 mazmorras y 22 bandas.
@@ -59,7 +59,7 @@ Este archivo es un snapshot para trabajar sin acceso a GitHub. Si cambia una iss
 - [x] [#18](https://github.com/veksir/wotlk-leveling-gear/issues/18) Completar moneda e importe de vendedores.
 - [x] [#19](https://github.com/veksir/wotlk-leveling-gear/issues/19) Normalizar jefes, dificultades y facción del loot.
 - [x] [#20](https://github.com/veksir/wotlk-leveling-gear/issues/20) Resolver duplicados de nombre e importador BiS.
-- [ ] [#21](https://github.com/veksir/wotlk-leveling-gear/issues/21) Corregir placeholders, fases y reliquias.
+- [x] [#21](https://github.com/veksir/wotlk-leveling-gear/issues/21) Corregir placeholders, fases y reliquias.
 - [ ] [#22](https://github.com/veksir/wotlk-leveling-gear/issues/22) Unit tests de parsers, fetch y `apply_*`.
 - [ ] [#23](https://github.com/veksir/wotlk-leveling-gear/issues/23) Test de reproducibilidad end-to-end.
 - [x] [#73](https://github.com/veksir/wotlk-leveling-gear/issues/73) Corregir precios de honor PvP de Furious y Relentless (bug).

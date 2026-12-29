@@ -46,6 +46,9 @@ def main():
     bad = copy.deepcopy({"1": ITEM})
     bad["1"]["st"] = {"str": "10"}
     expect_error("items", bad, "$['1']['st']['str']", "integer")
+    bad = copy.deepcopy({"1": ITEM})
+    bad["1"]["ph"] = 6
+    expect_error("items", bad, "$['1']['ph']", "máximo 5")
 
     bad = copy.deepcopy(LOOT)
     del bad["1"]["b"]
@@ -69,6 +72,9 @@ def main():
     iid = next(iter(bad["items"]))
     del bad["items"][iid]["n"]
     expect_error("gear_data", bad, f"$['items']['{iid}']", "'n'")
+    bad = copy.deepcopy(data)
+    bad["items"][iid]["ph"] = 6
+    expect_error("gear_data", bad, f"$['items']['{iid}']['ph']", "máximo 5")
 
     for name in ("items", "loot", "loot_wrath"):
         path = ROOT / "data" / f"{name}.json"

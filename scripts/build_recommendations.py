@@ -192,6 +192,15 @@ HEIRLOOM_SLOTS = {
 }
 HEIRLOOM_ARMOR = {"Cloth", "Leather", "Mail", "Plate"}
 
+
+def heirloom_stats_valid(rows):
+    return isinstance(rows, list) and bool(rows) and any(
+        isinstance(row, list) and len(row) == 2 and isinstance(row[1], dict)
+        and (row[1].get("st") or row[1].get("ar") or row[1].get("dps"))
+        for row in rows
+    )
+
+
 SET_SLOT_ALIASES = {
     "head": "head", "helm": "head", "helmet": "head", "cabeza": "head",
     "shoulder": "shoulder", "shoulders": "shoulder", "pauldrons": "shoulder", "hombro": "shoulder", "hombros": "shoulder",
@@ -446,8 +455,14 @@ def main():
         }
         if subclass in HEIRLOOM_ARMOR:
             entry["at"] = subclass
-        if iid in heirloom_stats:
-            entry["hl"] = heirloom_stats[iid]
+        stats = heirloom_stats.get(iid)
+        if stats is not None and not heirloom_stats_valid(stats):
+            raise ValueError(f"data/heirloom_stats.json: reliquia {iid} con estadísticas vacías o inválidas; "
+                             "regenera con scripts/fetch_heirloom_stats.py")
+        if stats is not None:
+            entry["hl"] = stats
+        else:
+            entry["x"] = 1
         heirlooms[iid] = entry
 
     class_min = {name: legacy["classMeta"][name]["min"] for name in legacy["classOrder"]}
