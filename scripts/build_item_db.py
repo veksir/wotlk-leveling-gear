@@ -338,11 +338,17 @@ def source_info(source, zones, ilvl=0, quality=0):
 LOOT_PATH = Path(__file__).resolve().parent.parent / "data" / "loot_wrath.json"
 LOOT_OUT = Path(__file__).resolve().parent.parent / "data" / "loot.json"
 DIFF_ORDER = ["N", "H", "10", "25", "10H", "25H"]
+ZONE_DROP = "Zone Drop"
+
+
+def loot_entry(entry):
+    d = sorted(set(entry.get("d", [])), key=DIFF_ORDER.index)
+    return {"d": d, **({"f": entry["f"]} if entry.get("f") else {})}
 
 
 def apply_atlasloot(items, zones):
-    """Une el botín de AtlasLoot (WotLK, por jefe y dificultad) con las fuentes del dataset.
-    Escribe data/loot.json: zona -> jefe -> objeto -> dificultades, que usa el panel de botín."""
+    """Une el botín de AtlasLoot (WotLK, por jefe, dificultad y facción) con las fuentes del dataset.
+    Escribe data/loot.json: zona -> jefe -> objeto -> {d: dificultades, f?: facción}."""
     loot = {}
     # 1) Fuentes de jefe que ya trae el dataset principal
     for iid, it in items.items():
@@ -350,8 +356,8 @@ def apply_atlasloot(items, zones):
         if s.get("t") == "Drop" and s.get("zid"):
             z = loot.setdefault(s["zid"], {"id": s["zid"], "n": s.get("z"), "ty": s.get("zc"),
                                            "lv": (zones.get(s["zid"]) or {}).get("level"), "b": {}})
-            z["b"].setdefault(s.get("n") or "", {}).setdefault(iid, {"d": []})
-    # 2) AtlasLoot: completa Ulduar, ToC, ICC... y marca normal/heroica y 10/25
+            z["b"].setdefault(s.get("n") or ZONE_DROP, {}).setdefault(iid, {"d": []})
+    # 2) AtlasLoot: completa Ulduar, ToC, ICC... y marca normal/heroica, 10/25 y facción
     if LOOT_PATH.exists():
         for zone in json.loads(LOOT_PATH.read_text(encoding="utf-8")):
             z = loot.setdefault(zone["id"], {"id": zone["id"], "n": zone["n"], "ty": zone["type"], "lv": zone["lv"], "b": {}})
@@ -361,7 +367,10 @@ def apply_atlasloot(items, zones):
                     it = items.get(iid)
                     if not it:
                         continue
-                    z["b"].setdefault(boss, {})[iid] = e
+                    slot = z["b"].setdefault(boss, {}).setdefault(iid, {"d": []})
+                    slot["d"] = sorted(set(slot.get("d", [])) | set(e.get("d", [])), key=DIFF_ORDER.index)
+                    if e.get("f"):
+                        slot["f"] = e["f"]
                     src = it.get("src") or {}
                     if src.get("t") in ("Otra", "RaidProb"):  # sin fuente hasta ahora
                         it["src"] = {"t": "Drop", "z": zone["n"], "zc": zone["type"], "zid": zone["id"], "n": boss}
@@ -375,8 +384,7 @@ def apply_atlasloot(items, zones):
                             del it["src"]["df"]
     out = {}
     for zid, z in loot.items():
-        bosses = {b: {i: sorted(e.get("d", []), key=DIFF_ORDER.index) + ([e["f"]] if e.get("f") else []) for i, e in its.items()}
-                  for b, its in z["b"].items() if its}
+        bosses = {b: {i: loot_entry(e) for i, e in its.items()} for b, its in z["b"].items() if its}
         if bosses and z.get("n") and z.get("ty") in ("Dungeon", "Raid"):
             out[str(zid)] = {"id": zid, "n": z["n"], "ty": z["ty"], "lv": z.get("lv") or [0, 0], "b": bosses}
     validate_document("loot", out)

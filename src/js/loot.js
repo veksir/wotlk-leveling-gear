@@ -154,6 +154,8 @@ function lootSlotLabel(it, pk) {
   return lootSlotText(it.s);
 }
 
+const ZONE_DROP = "Zone Drop";
+
 const collapsedBosses = new Set();
 
 let lootHoverCard = null, lootHoverTimer = 0;
@@ -276,8 +278,8 @@ function renderLoot(spec) {
   for (const boss in zoneLoot) for (const id in zoneLoot[boss]) {
     const it = DATA.items[id];
     if (!it) continue;
-    const tags = zoneLoot[boss][id];
-    const fac = tags.find((x) => x === "horde" || x === "alliance");
+    const drop = zoneLoot[boss][id] || {}, tags = drop.d || [];
+    const fac = drop.f;
     if (fac && fac !== state.faction) continue;
     if (state.phase && it.ph > state.phase) continue;
     if (heroicLocked && tags.includes("H") && !tags.includes("N")) { heroicHidden++; continue; }
@@ -303,7 +305,7 @@ function renderLoot(spec) {
     const target = targetEquipSlot(spec, r.pk);
     (bosses[boss] = bosses[boss] || []).push({
       id, it, pk: r.pk, parts: r.parts, score: r.score, delta: bestD, usable, al: r.al, target,
-      df: tags.filter((x) => x !== fac).join("/"), dc: s.n === boss ? s.dc : null, vs, offspec,
+      df: tags.join("/"), dc: s.n === boss ? s.dc : null, vs, offspec,
       isSet: setIds.has(String(id))
     });
   }
@@ -316,7 +318,10 @@ function renderLoot(spec) {
     return b.delta - a.delta || b.it.ilvl - a.it.ilvl;
   };
   const sortedRows = (n) => bosses[n].slice().sort(rowCmp);
-  const alpha = (a, b) => (a === "" ? 1 : b === "" ? -1 : a.localeCompare(b));
+  const alpha = (a, b) => {
+    if (a === ZONE_DROP || b === ZONE_DROP) return a === b ? 0 : a === ZONE_DROP ? 1 : -1;
+    return a.localeCompare(b);
+  };
   const names = Object.keys(bosses);
   if (state.lootSort === "upgrade") names.sort((a, b) => sortedRows(b)[0].delta - sortedRows(a)[0].delta || alpha(a, b));
   else if (state.lootSort === "ilvl") names.sort((a, b) => sortedRows(b)[0].it.ilvl - sortedRows(a)[0].it.ilvl || alpha(a, b));
@@ -346,7 +351,8 @@ function renderLoot(spec) {
         '<span class="m"><span class="loot-slot">' + esc(lootSlotLabel(r.it, r.pk)) + "</span> · iLvl " + r.it.ilvl + (r.df ? " · " + diffLabel(r.df) : "") + (r.dc ? " · " + r.dc + "%" : "") + vs + '</span></span><span class="loot-actions">' + equip + "</span></div>" +
         lootWhyHtml(r, capWarning(r, r.target, eqTotals, eq), r.isSet) + "</div>";
     }).join("");
-    return '<details class="boss"' + (collapsedBosses.has(n) ? "" : " open") + ' data-boss="' + esc(n) + '"><summary><h3>' + esc(n || t("zoneDrops")) + "</h3></summary>" + rows + "</details>";
+    const label = n === ZONE_DROP ? t("zoneDrops") : n;
+    return '<details class="boss"' + (collapsedBosses.has(n) ? "" : " open") + ' data-boss="' + esc(n) + '"><summary><h3>' + esc(label) + "</h3></summary>" + rows + "</details>";
   }).join("");
   bindLootEvents();
   renderLootUndo();
