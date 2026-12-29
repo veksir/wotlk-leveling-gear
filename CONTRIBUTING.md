@@ -110,7 +110,7 @@ python tests/run_all.py
 - `scripts/build_item_db.py`: item parsing, stats, required levels, armor/weapon metadata, and sources.
 - `scripts/build_recommendations.py`: class/spec rules, faction filtering, armor/weapon eligibility, scoring, and ranking. Level-80 priorities live in `data/spec_weights.json`; it also parses the reference gems, meta gems, BiS lists, and enchant alternatives.
 - `scripts/apply_emblem_vendors.py`, `apply_crafted.py`, `apply_wintergrasp.py`, `apply_sources_gp.py`, `apply_race_masks.py`, and `apply_vendor_costs.py`: complete sources, professions, PvP, vendors, faction, and real vendor currencies/prices from `data/vendor_costs.json`; `build_all.py` runs them in that order and they validate `gear_data.json` before writing.
-- `scripts/import_bis_list.py`: imports a per-phase BiS list (`Head: Item A; Item B`) into `data/reference_bis_phases.json`.
+- `scripts/import_bis_list.py`: imports a per-phase BiS list (`Head: Item A; Item B`) into `data/reference_bis_phases.json`; duplicate names list candidates and require an explicit ID (`Name (ID)`, `[ID]`, `#ID` or bare `ID`), while name/ID mismatches are reported as collisions.
 - `scripts/fetch_icons.py`: downloads missing item icons into `assets/icons/` from EVOWOW; `fetch_icons_github.py` uses pinned Blizzard textures with an EVOWOW fallback.
 - `scripts/fetch_heirloom_stats.py`: level-by-level heirloom stats from the WoWWiki archive and Wowhead; run only when updating `data/heirloom_stats.json`.
 - `scripts/build_page.py`: runs the Vite single-file build, gzip-compresses the module script into a small bootstrap, and writes `tolltip.html`; `--plain` skips compression and `--icons assets/icons` embeds the downloaded icons.
@@ -130,7 +130,7 @@ python tests/run_all.py
 - `tests/spec_weights.py`: all 31 level-80 specializations and the UI effective weights by level, with overrides and reset.
 - `tests/fresh80.py`: Fresh 80 coverage for all 31 specializations and both factions, plus the checkbox, route, persistence, and disabling in PvP/With raids.
 - `tests/bis.py`, `tests/extras.py`, and `tests/ux.py`: feature, ranking, and usability regressions; `ux.py` also checks `localStorage` sanitization against malformed shapes, wrong types, and malicious values without XSS, plus offline local tooltips in ES/EN.
-- `tests/import_bis.py` and `tests/icons.py`: per-phase guide importer; `icons.py` checks full icon coverage, JPEG magic bytes, embedded `ICON_DATA`, offline UI icons, fetcher and embedded build.
+- `tests/import_bis.py` and `tests/icons.py`: per-phase guide importer covers all 72 reference ID mismatches, duplicate-name reports, explicit-ID disambiguation, collisions and the browser guide flow; `icons.py` checks full icon coverage, JPEG magic bytes, embedded `ICON_DATA`, offline UI icons, fetcher and embedded build.
 - `tests/schemas.py`: validates the schemas and checks that errors report the path and field.
 - `tests/loot.py`: audits normalized loot (Zone Drop, separate difficulties/faction, 73 zones, ToC horde/alliance) and checks the Lua parser mappings for `T10_1`/`T10_2` and ToC faction lists.
 - `tests/vendor_costs.py`: checks all 1,310 iLvl 200+ vendors have currency/amount or token details, covers emblem, reputation, gold, and PvP prices, and verifies actionable audit failures.
