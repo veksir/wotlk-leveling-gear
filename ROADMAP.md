@@ -58,7 +58,7 @@ Este archivo es un snapshot para trabajar sin acceso a GitHub. Si cambia una iss
 - [x] [#17](https://github.com/veksir/wotlk-leveling-gear/issues/17) Completar iconos y test de cobertura real.
 - [x] [#18](https://github.com/veksir/wotlk-leveling-gear/issues/18) Completar moneda e importe de vendedores.
 - [x] [#19](https://github.com/veksir/wotlk-leveling-gear/issues/19) Normalizar jefes, dificultades y facción del loot.
-- [ ] [#20](https://github.com/veksir/wotlk-leveling-gear/issues/20) Resolver duplicados de nombre e importador BiS.
+- [x] [#20](https://github.com/veksir/wotlk-leveling-gear/issues/20) Resolver duplicados de nombre e importador BiS.
 - [ ] [#21](https://github.com/veksir/wotlk-leveling-gear/issues/21) Corregir placeholders, fases y reliquias.
 - [ ] [#22](https://github.com/veksir/wotlk-leveling-gear/issues/22) Unit tests de parsers, fetch y `apply_*`.
 - [ ] [#23](https://github.com/veksir/wotlk-leveling-gear/issues/23) Test de reproducibilidad end-to-end.

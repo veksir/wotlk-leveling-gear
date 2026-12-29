@@ -90,7 +90,7 @@ The page works without a local server or external scripts. Tooltips are local; a
 <details>
 <summary><strong>Advanced and optional</strong></summary>
 
-- **BiS guides per phase**: only the T10 guide ships with the repo. To add another phase, paste its list into a text file (`Head: Item A; Item B`, one slot per line), run `python scripts/import_bis_list.py "Paladin|Protection" PR list.txt`, and then `python scripts/build_all.py`. The list is stored in `data/reference_bis_phases.json`; commit it if you want that guide to ship.
+- **BiS guides per phase**: only the T10 guide ships with the repo. To add another phase, paste its list into a text file (`Head: Item A; Item B`, one slot per line), run `python scripts/import_bis_list.py "Paladin|Protection" PR list.txt`, and then `python scripts/build_all.py`. The list is stored in `data/reference_bis_phases.json`; commit it if you want that guide to ship. If a name is duplicated in the dataset (same name, different ID/iLvl), the importer reports the candidates and asks for an explicit ID instead of guessing: use `Nombre (51130)`, `Nombre [51130]`, `Nombre #51130` or just `51130`. An explicit ID whose name does not match is reported as a collision.
 - **Offline icons**: `assets/icons/` ships all 2,564 item and heirloom icons used by the dataset. `python scripts/fetch_icons.py` (EVOWOW) or `python scripts/fetch_icons_github.py` (pinned Blizzard textures) regenerates missing files; `python scripts/build_all.py` embeds them automatically. Without an icon file, a local SVG placeholder is shown.
 - **Compressed HTML**: `python scripts/build_all.py` writes a compressed `tolltip.html`. `python scripts/build_page.py --plain` writes it uncompressed.
 
@@ -146,7 +146,7 @@ The full order is: `fetch_raw.py` (skipped with `--offline`), `build_loot.py`, `
 Optional guides and icons:
 
 ```bash
-python scripts/import_bis_list.py "Paladin|Protection" PR list.txt
+python scripts/import_bis_list.py "Paladin|Protection" PR list.txt   # names or «Name (ID)» for duplicates
 python scripts/build_all.py
 
 python scripts/fetch_icons.py
