@@ -14,7 +14,8 @@ function heroicRequirement(zoneId) {
   if (DATA.dungeons.some((d) => d.id === zoneId)) {
     const loot = (DATA.loot || {})[zoneId] || {};
     outer: for (const boss in loot) for (const id in loot[boss]) {
-      if (loot[boss][id].includes("H")) { req = HEROIC_REQ[zoneId] || HEROIC_REQ_DEFAULT; break outer; }
+      const drop = loot[boss][id];
+      if (drop && drop.d && drop.d.includes("H")) { req = HEROIC_REQ[zoneId] || HEROIC_REQ_DEFAULT; break outer; }
     }
   }
   return (heroicReqCache[zoneId] = req);

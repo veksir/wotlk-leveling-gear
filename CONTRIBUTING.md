@@ -81,6 +81,7 @@ python tests/reference_sets.py
 python tests/reference_ids.py
 python tests/pipeline.py
 python tests/schemas.py
+python tests/loot.py
 python tests/weapons.py
 python tests/import_validation.py
 python tests/editor_validation.py
@@ -131,6 +132,7 @@ python tests/run_all.py
 - `tests/bis.py`, `tests/extras.py`, and `tests/ux.py`: feature, ranking, and usability regressions; `ux.py` also checks `localStorage` sanitization against malformed shapes, wrong types, and malicious values without XSS, plus offline local tooltips in ES/EN.
 - `tests/import_bis.py` and `tests/icons.py`: per-phase guide importer; `icons.py` checks full icon coverage, JPEG magic bytes, embedded `ICON_DATA`, offline UI icons, fetcher and embedded build.
 - `tests/schemas.py`: validates the schemas and checks that errors report the path and field.
+- `tests/loot.py`: audits normalized loot (Zone Drop, separate difficulties/faction, 73 zones, ToC horde/alliance) and checks the Lua parser mappings for `T10_1`/`T10_2` and ToC faction lists.
 - `tests/vendor_costs.py`: checks all 1,310 iLvl 200+ vendors have currency/amount or token details, covers emblem, reputation, gold, and PvP prices, and verifies actionable audit failures.
 - `tests/run_all.py` runs the full suite.
 

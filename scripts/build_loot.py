@@ -1,4 +1,4 @@
-"""Convierte data-wrath.lua de AtlasLootClassic en data/loot_wrath.json (jefe -> objetos por dificultad)."""
+"""Convierte data-wrath.lua de AtlasLootClassic en data/loot_wrath.json (jefe -> objeto -> dificultad y facción)."""
 import json
 import re
 from pathlib import Path
@@ -23,9 +23,9 @@ DIFF_CODES = {"NORMAL": "N", "HEROIC": "H", "RAID10": "10", "RAID25": "25", "RAI
               "T10_1": "25", "T10_2": "25H"}  # ALPHA/BETA (runas de Titán) y VENDOR se ignoran
 
 
-def main():
+def parse_lua(text):
     zones, cur, boss, diff, in_items, fac = {}, None, None, None, False, None
-    for line in SRC.read_text(encoding="utf-8").splitlines():
+    for line in text.splitlines():
         if line.strip().startswith("--"):
             continue
         m = re.match(r'^data\["(\w+)"\]\s*=\s*\{', line)
@@ -77,6 +77,11 @@ def main():
         if z["type"] == "Raid" and not z["lv"]:
             z["lv"] = [80, 80]
         out.append(z)
+    return out
+
+
+def main():
+    out = parse_lua(SRC.read_text(encoding="utf-8"))
     validate_document("loot_wrath", out)
     OUT.write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     print("zonas", len(out), "jefes", sum(len(z["bosses"]) for z in out), "objetos", sum(len(i) for z in out for i in z["bosses"].values()))

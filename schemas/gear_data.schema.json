@@ -1124,7 +1124,11 @@
       }
     },
     "bossMap": {
+      "description": "Jefes de la zona; la clave 'Zone Drop' agrupa el botín sin jefe asignado.",
       "type": "object",
+      "propertyNames": {
+        "minLength": 1
+      },
       "additionalProperties": {
         "$ref": "#/$defs/drops"
       }
@@ -1135,24 +1139,40 @@
         "pattern": "^[0-9]+$"
       },
       "additionalProperties": {
-        "$ref": "#/$defs/dropArray"
+        "$ref": "#/$defs/drop"
       }
     },
-    "dropArray": {
-      "type": "array",
-      "uniqueItems": true,
-      "items": {
-        "type": "string",
-        "enum": [
-          "N",
-          "H",
-          "10",
-          "25",
-          "10H",
-          "25H",
-          "horde",
-          "alliance"
-        ]
+    "drop": {
+      "type": "object",
+      "required": [
+        "d"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "d": {
+          "description": "Dificultades en las que cae el objeto; [] significa dificultad no especificada (botín heredado del dataset).",
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "enum": [
+              "N",
+              "H",
+              "10",
+              "25",
+              "10H",
+              "25H"
+            ]
+          }
+        },
+        "f": {
+          "description": "Facción exclusiva del objeto; ausente si es neutral.",
+          "type": "string",
+          "enum": [
+            "horde",
+            "alliance"
+          ]
+        }
       }
     },
     "classMeta": {

@@ -15,9 +15,10 @@ ITEM = {
     "dps": 1.0, "spd": 2.0, "src": {"t": "Otra"}, "sk": "other", "raid": False, "pvp": False,
     "ph": 1, "cl": None, "ra": None, "h": 1, "rg": False,
 }
-LOOT = {"1": {"id": 1, "n": "Zona", "ty": "Dungeon", "lv": [1, 10], "b": {"Boss": {"123": ["N"]}}}}
+LOOT = {"1": {"id": 1, "n": "Zona", "ty": "Dungeon", "lv": [1, 10],
+              "b": {"Boss": {"123": {"d": ["N"]}}, "Zone Drop": {"456": {"d": []}}}}}
 LOOT_WRATH = [{"key": "Zona", "n": "Zona", "id": 1, "type": "Dungeon", "lv": [1, 10],
-               "bosses": {"Boss": {"123": {"d": ["N"]}}}}]
+               "bosses": {"Boss": {"123": {"d": ["N"], "f": "horde"}}}}]
 
 
 def expect_error(artifact, data, path_part, field_part):
@@ -49,6 +50,15 @@ def main():
     bad = copy.deepcopy(LOOT)
     del bad["1"]["b"]
     expect_error("loot", bad, "$['1']", "'b'")
+    bad = copy.deepcopy(LOOT)
+    bad["1"]["b"]["Boss"]["123"]["d"] = ["horde"]
+    expect_error("loot", bad, "$['1']['b']['Boss']['123']['d'][0]", "one of")
+    bad = copy.deepcopy(LOOT)
+    bad["1"]["b"][""] = {"456": {"d": []}}
+    expect_error("loot", bad, "$['1']['b']['']", "más corto")
+    bad = copy.deepcopy(LOOT)
+    bad["1"]["b"]["Boss"]["123"]["f"] = "neutral"
+    expect_error("loot", bad, "$['1']['b']['Boss']['123']['f']", "one of")
     bad = copy.deepcopy(LOOT_WRATH)
     bad[0]["bosses"]["Boss"]["123"]["d"] = ["INVALID"]
     expect_error("loot_wrath", bad, "$[0]['bosses']['Boss']['123']['d'][0]", "INVALID")

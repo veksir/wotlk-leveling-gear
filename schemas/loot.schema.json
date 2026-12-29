@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/veksir/wotlk-leveling-gear/schemas/loot.schema.json",
   "title": "loot.json",
-  "description": "Botín por zona, jefe y objeto generado por build_item_db.py.",
+  "description": "Botín por zona, jefe y objeto generado por build_item_db.py. Cada objeto separa dificultades (d) y facción (f).",
   "type": "object",
   "propertyNames": { "pattern": "^[0-9]+$" },
   "additionalProperties": { "$ref": "#/$defs/zone" },
@@ -17,7 +17,9 @@
         "ty": { "type": "string", "enum": ["Dungeon", "Raid"] },
         "lv": { "$ref": "#/$defs/levelRange" },
         "b": {
+          "description": "Jefes de la zona; la clave 'Zone Drop' agrupa el botín sin jefe asignado.",
           "type": "object",
+          "propertyNames": { "minLength": 1 },
           "additionalProperties": { "$ref": "#/$defs/drops" }
         }
       }
@@ -31,12 +33,25 @@
     "drops": {
       "type": "object",
       "propertyNames": { "pattern": "^[0-9]+$" },
-      "additionalProperties": { "$ref": "#/$defs/dropArray" }
+      "additionalProperties": { "$ref": "#/$defs/drop" }
     },
-    "dropArray": {
-      "type": "array",
-      "uniqueItems": true,
-      "items": { "type": "string", "enum": ["N", "H", "10", "25", "10H", "25H", "horde", "alliance"] }
+    "drop": {
+      "type": "object",
+      "required": ["d"],
+      "additionalProperties": false,
+      "properties": {
+        "d": {
+          "description": "Dificultades en las que cae el objeto; [] significa dificultad no especificada (botín heredado del dataset).",
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "type": "string", "enum": ["N", "H", "10", "25", "10H", "25H"] }
+        },
+        "f": {
+          "description": "Facción exclusiva del objeto; ausente si es neutral.",
+          "type": "string",
+          "enum": ["horde", "alliance"]
+        }
+      }
     }
   }
 }

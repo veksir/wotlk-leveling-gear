@@ -313,7 +313,7 @@ def main():
           const highRecH = Object.values(highRec.slots).flatMap((s) => s.list).filter((e) => isHeroicOnlyDrop(e.it)).length;
           const loot = DATA.loot[206] || {}, byId = {};
           for (const boss in loot) for (const id in loot[boss]) {
-            const tags = loot[boss][id].filter((t) => t !== "horde" && t !== "alliance");
+            const tags = (loot[boss][id] || {}).d || [];
             (byId[id] = byId[id] || []).push(tags);
           }
           const heroicIds = Object.keys(byId).filter((id) => byId[id].every((tags) => tags.includes("H") && !tags.includes("N")));
@@ -331,6 +331,26 @@ def main():
         assert access["highRecH"] > 0, "con iLvl alto las heroicas deben volver a las recomendaciones"
         assert "desbloqueada" in access["highAccess"], access["highAccess"]
         assert "desbloqueadas" in access["highGeneral"], access["highGeneral"]
+
+        toc = page.evaluate("""() => {
+          const out = {};
+          for (const fac of ["horde", "alliance"]) {
+            state.cls = "Warrior"; state.spec = "Arms"; state.level = 80; state.faction = fac;
+            state.dungeon = 4722; state.lootSlot = ""; state.phase = 0; state.onlyUp = false; state.showOffspec = true;
+            render();
+            const ids = new Set([...document.querySelectorAll("#lootBody .loot-row a")].map((a) => a.getAttribute("href").split("=")[1]));
+            const other = fac === "horde" ? "alliance" : "horde";
+            let leaks = 0;
+            for (const boss in DATA.loot[4722]) for (const id in DATA.loot[4722][boss]) {
+              const drop = DATA.loot[4722][boss][id] || {};
+              if (drop.f === other && ids.has(id)) leaks++;
+            }
+            out[fac] = {rows: ids.size, leaks};
+          }
+          return out;
+        }""")
+        assert toc["horde"]["rows"] > 0 and toc["alliance"]["rows"] > 0, toc
+        assert toc["horde"]["leaks"] == 0 and toc["alliance"]["leaks"] == 0, toc
 
         assert not errors, errors
         print("smoke ok:", page.locator(".slot").count(), "slots")
