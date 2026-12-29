@@ -54,7 +54,7 @@ The page works without a local server or external scripts. Tooltips are local; a
 - **How to get it and why**: source for every item, EVOWOW link, score breakdown, armor penalty, next alternative, and hidden/weaker warnings.
 - **Content modes**: "No raids" (default) or "With raids", raid phase 1–4 or All, "PvP only", and "Fresh 80" (hides Frost, T10, raid tokens, and PvP gear).
 - **Leveling coverage**: random-enchant items use the best suffix for your spec; white armor-only items fill empty slots; empty slots show the best available option with a notice.
-- **Legendaries, class relics, and optional heirlooms**: legendaries appear when they rank; relics are normal gear; all 35 heirlooms use exact per-level stats but stay optional.
+- **Legendaries, class relics, and optional heirlooms**: legendaries appear when they rank; relics are normal gear; 33 stat heirlooms scale per level and stay optional, while the two proc-only trinkets are searchable but not auto-recommended.
 
 ### Level 80 and BiS
 

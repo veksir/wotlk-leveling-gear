@@ -17,7 +17,7 @@ Las issues son la fuente de verdad. `ROADMAP.md` es un snapshot para agentes sin
 
 Fecha del snapshot: 2026-12-29.
 
-- Suite: **27/27 pruebas correctas**.
+- Suite: **28/28 pruebas correctas**.
 - Referencia BiS T10: **495/518 aciertos, 436 exactos**.
 - HTML actual: **4,02 MiB** con **2.564 iconos** embebidos.
 - Dataset: **24.265 objetos**, 31 especialidades, 51 mazmorras y 22 bandas.
@@ -78,12 +78,14 @@ No edites `tolltip.html` a mano. Es un artefacto generado.
 12. `python scripts/validate_data.py`.
 13. `python scripts/build_page.py --out tolltip.html --icons assets/icons`.
 
-No omitas los `apply_*`: son los que conservan `fac` y `wg` en el dataset. Cada generador llama a `validate_document()` antes de escribir y `build_all.py` ejecuta `validate_data.py` antes de la página; los esquemas están en `schemas/` (`gear_data`, `items`, `loot`, `loot_wrath`). `data/heirloom_stats.json` es una entrada versionada; solo se regenera con `fetch_heirloom_stats.py` cuando cambian las reliquias.
+No omitas los `apply_*`: son los que conservan `fac` y `wg` en el dataset. Cada generador llama a `validate_document()` antes de escribir y `build_all.py` ejecuta `validate_data.py` antes de la página; los esquemas están en `schemas/` (`gear_data`, `items`, `loot`, `loot_wrath`). `data/heirloom_stats.json` es una entrada versionada; solo se regenera con `fetch_heirloom_stats.py` cuando cambian las reliquias. Ese generador omite los abalorios solo proc (`42991`, `42992`) y cualquier reliquia sin estadísticas reales; `build_recommendations.py` exige `hl` no vacío y marca `x: 1` (no recomendable, pero seleccionable en «Mi equipo actual») cuando falta.
 
 Propiedad de campos:
 
 - `fac`: `scripts/apply_race_masks.py`.
 - `wg`: `scripts/apply_wintergrasp.py`.
+- `ph`: `scripts/build_item_db.py`; fases WotLK 1–5, `0` para contenido sin fase (clásico/TBC, festivales o sin dato).
+- `pvp`: `scripts/build_item_db.py` (nombre de rango/temporada o resiliencia) y `apply_wintergrasp.py`; clasifica el equipo PvP, no su fuente.
 - `src`: `scripts/build_item_db.py`; lo refinan `apply_sources_gp.py`, `apply_crafted.py`, `apply_emblem_vendors.py`, `apply_wintergrasp.py` y `apply_vendor_costs.py` (moneda, importe y fichas desde `data/vendor_costs.json`).
 - `loot`: `scripts/build_item_db.py` a partir de `build_loot.py`; se incrusta en `gear_data.json` desde `build_recommendations.py`.
 
@@ -94,6 +96,9 @@ Propiedad de campos:
 - Toda validación de arma o slot pasa por `canUseInSlot()` en `src/js/engine.js`; no dupliques reglas de armas o manos.
 - No ocultar objetos por máscaras raciales parciales.
 - Mantener `fac` y `wg` en `data/gear_data.json`.
+- `ph` solo admite 0–5; nunca emitir fases > 5 desde `contentPhase`.
+- `pvp` y `src.t` son ejes independientes: `pvp` es la categoría del objeto y `src.t` la vía de obtención; el equipo PvP puede venir de vendedor, botín, raro o misión.
+- Las reliquias con `hl` deben tener estadísticas reales; las de solo proc van con `x: 1` y sin `hl`.
 - Generar el HTML con `--icons assets/icons`.
 - Mantener la paridad ES/EN de los textos nuevos.
 - No introducir secretos, tokens ni URLs privadas.

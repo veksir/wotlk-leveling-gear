@@ -41,6 +41,26 @@ def main():
         }""")
         assert relic, "falta la reliquia de clase en el buscador de equipo"
 
+        # Los abalorios solo proc no tienen estadísticas pasivas: se pueden buscar para «Mi equipo actual»
+        # pero no entran en recomendaciones ni con reliquias activadas (x: 1).
+        proc_only = page.evaluate("""() => {
+          state.showHeirlooms = true;
+          const cand = candidates(DATA.specs["Warrior|Arms"]);
+          const inSearch = (cand.trinket || []).map((e) => e.id).filter((id) => id === "42991" || id === "42992").sort();
+          const rec = [];
+          for (const key of ["Warrior|Arms", "Warrior|Protection", "Mage|Frost", "Priest|Holy"]) {
+            for (const pvp of [false, true]) for (const level of [20, 80]) {
+              const g = computeGear(DATA.specs[key], { level, faction: "horde", scope: "noraid", phase: 0, pvp, fresh: false });
+              Object.values(g.slots).forEach((s) => s.list.forEach((e) => {
+                if (e.id === "42991" || e.id === "42992") rec.push([key, pvp, level, e.id]);
+              }));
+            }
+          }
+          return { inSearch, rec };
+        }""")
+        assert proc_only["inSearch"] == ["42991", "42992"], proc_only
+        assert not proc_only["rec"], proc_only["rec"]
+
         # Por defecto no se recomiendan reliquias de subida: requieren moneda de nivel 80.
         page.evaluate("""() => {
           state.cls = "Warrior"; state.spec = "Protection"; state.level = 20;

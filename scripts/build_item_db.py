@@ -52,6 +52,11 @@ JUNK_RE = re.compile(
 )
 
 
+def normalize_phase(value):
+    """Fases WotLK 1-5; 0 para contenido sin fase (clásico/TBC, festivales o sin dato)."""
+    return value if isinstance(value, int) and 1 <= value <= 5 else 0
+
+
 def infer_req(ilvl):
     if ilvl <= 65:
         return max(1, min(60, ilvl - 5))
@@ -229,6 +234,8 @@ def parse_restrictions(tooltip):
     return classes, races
 
 
+# `pvp` marca el equipo orientado a PvP (nombre de rango/temporada o resiliencia), no su fuente:
+# una pieza Gladiator puede comprarse, caer o salir de una misión. `src.t` sigue siendo la vía de obtención.
 PVP_RE = re.compile(
     r"Gladiator|Field Marshal|Warlord|Marshal's|General's|Champion's|Lieutenant Commander's|"
     r"Knight-Captain|Knight-Lieutenant|Knight's|Legionnaire|Grand Marshal|High Warlord|Sergeant|"
@@ -444,7 +451,7 @@ def main():
         armor_type = sub if cls == "Armor" and sub in ("Cloth", "Leather", "Mail", "Plate", "Shield") else None
         hands = 2 if slot == "twohand" else (1 if slot in ("onehand", "mainhand", "offhand") else 0)
         ranged = slot in ("ranged", "thrown")
-        phase = it.get("contentPhase")
+        phase = normalize_phase(it.get("contentPhase"))
         items[str(it["itemId"])] = {
             "n": it.get("name") or "",
             "i": it.get("icon") or "",
@@ -467,7 +474,7 @@ def main():
             "sk": src_kind,
             "raid": is_raid,
             "pvp": is_pvp,
-            "ph": phase if isinstance(phase, int) else 0,
+            "ph": phase,
             "cl": classes,
             "ra": races,
             "h": hands,

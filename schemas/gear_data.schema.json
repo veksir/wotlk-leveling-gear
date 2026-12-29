@@ -447,7 +447,7 @@
         "ph": {
           "type": "integer",
           "minimum": 0,
-          "maximum": 6
+          "maximum": 5
         }
       }
     },
@@ -481,8 +481,7 @@
         "req",
         "s",
         "sub",
-        "src",
-        "hl"
+        "src"
       ],
       "additionalProperties": false,
       "properties": {
@@ -522,6 +521,7 @@
         },
         "hl": {
           "type": "array",
+          "minItems": 1,
           "items": {
             "type": "array",
             "prefixItems": [
@@ -537,6 +537,9 @@
             "minItems": 2,
             "maxItems": 2
           }
+        },
+        "x": {
+          "const": 1
         }
       }
     },

@@ -41,6 +41,8 @@ RATINGS = [
     (r"spell power", "sp"), (r"healing power|healing done", "heal"), (r"attack power", "ap"),
     (r"block value", "blockval"),
 ]
+# Abalorios cuyo único efecto es un proc al matar: no tienen estadísticas pasivas que puntuar.
+PROC_ONLY = {"42991", "42992"}  # Swift Hand of Justice, Discerning Eye of the Beast
 
 
 def get_json(url, attempts=3):
@@ -147,6 +149,10 @@ def compress(levels):
     return out
 
 
+def has_stats(rows):
+    return any(row.get("st") or row.get("ar") or row.get("dps") for _, row in rows)
+
+
 def scale_weapon_dps(rows, base_dps, base_max):
     """El tooltip de Wowhead escala las estadísticas pero no el daño de las reliquias PvP.
     Todas comparten la curva de DPS de nivel; se normaliza por su DPS a nivel 80."""
@@ -166,13 +172,18 @@ def main():
     base_dps = {level: row.get("dps", 0) for level, row in base}
     base_max = base_dps.get(80, 0)
     for item_id in legacy["heirlooms"]:
+        if item_id in PROC_ONLY:
+            print(item_id, NAMES[item_id], "solo proc; sin estadísticas pasivas")
+            continue
         rows = parse_wiki(item_id)
-        if rows is None and item_id in ("42991", "42992"):
-            rows = [[1, {"st": {}}] for _ in range(80)]
         if rows is None:
             rows = scale_weapon_dps(fetch_wowhead(item_id), base_dps, base_max)
-        result[item_id] = compress(rows)
-        print(item_id, NAMES[item_id], len(result[item_id]), "tramos")
+        rows = compress(rows)
+        if not has_stats(rows):
+            print(item_id, NAMES[item_id], "sin estadísticas; no se versiona")
+            continue
+        result[item_id] = rows
+        print(item_id, NAMES[item_id], len(rows), "tramos")
     OUT.write_text(json.dumps(result, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     print("escrito", OUT, OUT.stat().st_size, "bytes")
 
