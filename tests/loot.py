@@ -64,11 +64,15 @@ def iter_entries(loot):
 def main():
     test_parser()
     gear = json.loads((ROOT / "data" / "gear_data.json").read_text(encoding="utf-8"))
+    gear_loot = gear["loot"]
+    assert len(gear_loot) == 73, len(gear_loot)
     loot_path = ROOT / "data" / "loot.json"
-    loot = json.loads(loot_path.read_text(encoding="utf-8")) if loot_path.exists() else gear["loot"]
-    assert len(loot) == 73, len(loot)
     if loot_path.exists():
-        assert gear["loot"] == {zid: zone["b"] for zid, zone in loot.items()}, "gear_data.loot debe conservar el modelo normalizado"
+        loot = json.loads(loot_path.read_text(encoding="utf-8"))
+        assert gear_loot == {zid: zone["b"] for zid, zone in loot.items()}, "gear_data.loot debe conservar el modelo normalizado"
+    else:
+        loot = {zid: {"b": bosses} for zid, bosses in gear_loot.items()}
+    assert len(loot) == 73, len(loot)
 
     for zid, zone, boss, iid, drop in iter_entries(loot):
         assert boss and boss.strip(), (zid, iid)
